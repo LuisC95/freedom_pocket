@@ -19,5 +19,5 @@ export async function validateDevPin(pin: string, from: string) {
     maxAge: 60 * 60 * 24 * 30,
   })
 
-  return { error: false as const, redirectTo: from || '/dashboard' }
+  return { error: false as const, redirectTo: from || '/home' }
 }

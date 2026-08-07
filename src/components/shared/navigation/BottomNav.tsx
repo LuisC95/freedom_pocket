@@ -7,7 +7,19 @@ import { LogoutButton } from '@/components/shared/LogoutButton'
 
 const navItems = [
   {
-    label: 'Mi Realidad',
+    label: 'Home',
+    href: '/home',
+    icon: (
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="w-5 h-5">
+        <path d="M4 11l8-6 8 6v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z" />
+      </svg>
+    ),
+  },
+  {
+    // Renombrado de "Mi Realidad" a "Realidad" y de "Dashboard" a "Panel":
+    // con Home la nav pasa a 6 ítems y las etiquetas largas no entran en 380px.
+    // El handoff autoriza este renombre antes que sacar cualquier ítem.
+    label: 'Realidad',
     href: '/mi-realidad',
     icon: (
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="w-5 h-5">
@@ -17,7 +29,7 @@ const navItems = [
     ),
   },
   {
-    label: 'Dashboard',
+    label: 'Panel',
     href: '/dashboard',
     icon: (
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="w-5 h-5">
@@ -89,7 +101,7 @@ export function BottomNav({ isAdmin = false }: BottomNavProps) {
             key={item.href}
             href={item.href}
             className={cn(
-              'flex flex-col items-center gap-0.5 px-3.5 py-1.5 rounded-full transition-all duration-150',
+              'flex flex-col items-center gap-0.5 px-2 py-1.5 rounded-full transition-all duration-150 shrink-0',
               isActive
                 ? 'text-[#4DC98A]'
                 : 'text-[rgba(238,245,240,0.35)] hover:text-[rgba(238,245,240,0.65)]'

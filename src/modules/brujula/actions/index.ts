@@ -4,6 +4,7 @@ import { createAdminClient } from '@/lib/supabase/server'
 import { getDevUserId } from '@/lib/dev-user'
 import { getHouseholdScope, getHouseholdVisibilityScope } from '@/lib/household'
 import { adjustLiquidityBalance, getLiquidityAccounts } from '@/lib/liquidity'
+import { usdAmount } from '@/modules/dashboard/lib/metrics'
 import type {
   Asset, AssetInsert, AssetUpdate,
   Liability, LiabilityInsert, LiabilityUpdate,
@@ -19,18 +20,6 @@ import type {
 import { PROGRESS_LEVEL_LABELS } from '../types'
 
 // ─── Helpers internos M1 (replicados para evitar circular imports) ─────────────
-
-function usdAmount(row: {
-  currency?: string | null
-  current_value?: number | null
-  value_in_usd?: number | null
-  current_balance?: number | null
-  balance_in_usd?: number | null
-}): number {
-  const current = Number(row.current_value ?? row.current_balance ?? 0)
-  if ((row.currency ?? 'USD') === 'USD') return current
-  return Number(row.value_in_usd ?? row.balance_in_usd ?? current)
-}
 
 async function getProfileNames(
   supabase: ReturnType<typeof createAdminClient>,

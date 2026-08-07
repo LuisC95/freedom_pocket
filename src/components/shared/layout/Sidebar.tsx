@@ -7,6 +7,15 @@ import { LogoutButton } from '@/components/shared/LogoutButton'
 
 const navItems = [
   {
+    label: 'Home',
+    href: '/home',
+    icon: (
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="w-5 h-5">
+        <path d="M4 11l8-6 8 6v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z" />
+      </svg>
+    ),
+  },
+  {
     label: 'Mi Realidad',
     href: '/mi-realidad',
     icon: (

@@ -13,7 +13,7 @@ import {
   type BalanceCandidate,
   type DetectedBalance,
   type BalanceApplyResult,
-} from '../actions/scan'
+} from '@/modules/brujula/actions/scan'
 import { filesToVisionImages } from '@/lib/client-image'
 
 function fmtMoney(n: number, currency = 'USD') {

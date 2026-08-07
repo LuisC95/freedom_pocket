@@ -1,12 +1,31 @@
 'use client'
 
-import { useRef, useState, useTransition } from 'react'
-import { Camera, Check, ChevronDown, ChevronUp, CreditCard, Loader2, WalletCards } from 'lucide-react'
+import { useRef, useState, useTransition, type CSSProperties } from 'react'
+import { Camera, Check, ChevronDown, ChevronUp, CreditCard, ImagePlus, Loader2, WalletCards } from 'lucide-react'
 import { createTransaction, updateTransaction, createRecurringTemplate, createCategory, deleteCategory, updateDefaultPayment } from '../actions'
 import { scanReceipt } from '../actions/scan'
 import { filesToVisionImages } from '@/lib/client-image'
 import type { CreditCardOption, PaymentSource, Transaction, TransactionCategory, RecurringFrequency } from '../types'
 import type { LiquidityAccount } from '@/types/liquidity'
+
+// Base compartida por los botones de escaneo y por la fila "Analizando factura…",
+// para que el bloque conserve la misma altura durante el escaneo.
+const scanEntryStyle: CSSProperties = {
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  gap: '8px',
+  backgroundColor: '#0E1512',
+  border: '0.5px dashed #2E7D5260',
+  borderRadius: '8px',
+  padding: '10px 12px',
+  fontFamily: 'var(--font-mono)',
+  fontSize: '11px',
+  textTransform: 'uppercase',
+  letterSpacing: '0.08em',
+  whiteSpace: 'nowrap',
+  boxSizing: 'border-box',
+}
 
 const CATEGORY_COLORS = [
   '#6366f1','#f59e0b','#3b82f6','#ef4444','#8b5cf6',
@@ -113,7 +132,11 @@ export function AddTransactionModal({
   // Escaneo de factura con IA
   const [scanning, setScanning] = useState(false)
   const [scanNotice, setScanNotice] = useState<{ tone: 'ok' | 'warn'; text: string } | null>(null)
-  const scanInputRef = useRef<HTMLInputElement>(null)
+  /** Se enciende cuando los datos del formulario vinieron de escanear una factura.
+   *  Alimenta entry_method='receipt_scan' y con eso el contador "% con factura". */
+  const [vinoDeEscaneo, setVinoDeEscaneo] = useState(false)
+  const cameraInputRef = useRef<HTMLInputElement>(null)
+  const galleryInputRef = useRef<HTMLInputElement>(null)
 
   const type = 'expense' as const
   const [amount, setAmount] = useState(transaction?.amount?.toString() ?? '')
@@ -310,6 +333,7 @@ export function AddTransactionModal({
 
       const confLabel = scan.confidence === 'high' ? 'alta' : scan.confidence === 'medium' ? 'media' : 'baja'
       const warnText = scan.warnings.length > 0 ? ` · ${scan.warnings.join(' · ')}` : ''
+      setVinoDeEscaneo(true)
       setScanNotice({
         tone: scan.confidence === 'low' || scan.warnings.length > 0 ? 'warn' : 'ok',
         text: `Factura leída (confianza ${confLabel}). Revisa los datos antes de guardar.${warnText}`,
@@ -318,7 +342,8 @@ export function AddTransactionModal({
       setScanNotice({ tone: 'warn', text: err instanceof Error ? err.message : 'No se pudo procesar la imagen' })
     } finally {
       setScanning(false)
-      if (scanInputRef.current) scanInputRef.current.value = ''
+      if (cameraInputRef.current) cameraInputRef.current.value = ''
+      if (galleryInputRef.current) galleryInputRef.current.value = ''
     }
   }
 
@@ -357,6 +382,7 @@ export function AddTransactionModal({
             liability_id: null,
             liquidity_asset_id: split.asset_id,
             status: 'confirmed',
+            entry_method: vinoDeEscaneo ? 'receipt_scan' : 'manual',
           })
           if (res.error) { setError(res.error); return }
         }
@@ -431,6 +457,7 @@ export function AddTransactionModal({
           liability_id: paymentSource === 'credit_card' ? selectedLiabilityId : null,
           liquidity_asset_id: paymentSource === 'cash_debit' ? selectedLiquidityAssetId : null,
           status: 'confirmed',
+          entry_method: vinoDeEscaneo ? 'receipt_scan' : 'manual',
         })
         if (res.error) return setError(res.error)
 
@@ -474,41 +501,51 @@ export function AddTransactionModal({
           {/* Escanear factura con IA */}
           {!isEdit && (
             <div style={{ marginBottom: '14px' }}>
+              {/* Cámara: capture + sin multiple (capture ignora multiple) */}
               <input
-                ref={scanInputRef}
+                ref={cameraInputRef}
+                type="file"
+                accept="image/*"
+                capture="environment"
+                onChange={e => handleScanFiles(e.target.files)}
+                style={{ display: 'none' }}
+              />
+              {/* Galería / archivos: multiple, sin capture */}
+              <input
+                ref={galleryInputRef}
                 type="file"
                 accept="image/*"
                 multiple
                 onChange={e => handleScanFiles(e.target.files)}
                 style={{ display: 'none' }}
               />
-              <button
-                type="button"
-                onClick={() => scanInputRef.current?.click()}
-                disabled={scanning || pending}
-                style={{
-                  width: '100%',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  gap: '8px',
-                  backgroundColor: '#0E1512',
-                  border: '0.5px dashed #2E7D5260',
-                  borderRadius: '8px',
-                  padding: '10px 12px',
-                  fontFamily: 'var(--font-mono)',
-                  fontSize: '11px',
-                  textTransform: 'uppercase',
-                  letterSpacing: '0.08em',
-                  color: scanning ? '#7A9A8A' : '#3A9E6A',
-                  cursor: scanning ? 'wait' : 'pointer',
-                }}
-              >
-                {scanning
-                  ? <Loader2 size={14} className="animate-spin" />
-                  : <Camera size={14} />}
-                {scanning ? 'Analizando factura…' : 'Escanear factura (foto)'}
-              </button>
+              {scanning ? (
+                <div style={{ ...scanEntryStyle, color: '#7A9A8A', cursor: 'wait' }}>
+                  <Loader2 size={14} className="animate-spin" />
+                  Analizando factura…
+                </div>
+              ) : (
+                <div style={{ display: 'flex', gap: '6px' }}>
+                  <button
+                    type="button"
+                    onClick={() => cameraInputRef.current?.click()}
+                    disabled={scanning || pending}
+                    style={{ ...scanEntryStyle, flex: 2, minWidth: 0, color: '#3A9E6A', cursor: 'pointer' }}
+                  >
+                    <Camera size={14} />
+                    Tomar foto
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => galleryInputRef.current?.click()}
+                    disabled={scanning || pending}
+                    style={{ ...scanEntryStyle, flex: 1, minWidth: 0, color: '#3A9E6A', cursor: 'pointer' }}
+                  >
+                    <ImagePlus size={14} />
+                    Subir
+                  </button>
+                </div>
+              )}
               {scanNotice && (
                 <p style={{
                   fontFamily: 'var(--font-mono)',

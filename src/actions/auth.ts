@@ -15,7 +15,7 @@ export async function signIn(input: LoginInput): Promise<ActionResult> {
   const { error } = await supabase.auth.signInWithPassword(parsed.data)
   if (error) return { error: 'Email o contraseña incorrectos' }
 
-  redirect('/dashboard')
+  redirect('/home')
 }
 
 export async function signUp(input: RegisterInput): Promise<ActionResult> {
@@ -47,7 +47,7 @@ export async function signUp(input: RegisterInput): Promise<ActionResult> {
     .update({ used_by: authData.user.id, used_at: new Date().toISOString() })
     .eq('id', code.id)
 
-  redirect('/dashboard')
+  redirect('/home')
 }
 
 export async function signOut(): Promise<void> {
@@ -78,5 +78,5 @@ export async function resetPassword(input: ResetPasswordInput): Promise<ActionRe
   const { error } = await supabase.auth.updateUser({ password: parsed.data.password })
   if (error) return { error: 'No se pudo actualizar la contraseña' }
 
-  redirect('/dashboard')
+  redirect('/home')
 }

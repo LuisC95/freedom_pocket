@@ -2,15 +2,16 @@
 
 import { useEffect, useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
+import Link from 'next/link'
 import type { BrujulaData, Asset, Liability, Business, FreedomGoal, CreditCardExpenseHistoryItem, AssetMovementHistoryItem, LiabilityPaymentHistoryItem } from '../types'
 import type { LiquidityAccount } from '@/types/liquidity'
 import { ASSET_TYPE_LABELS, BUSINESS_MODEL_LABELS, BUSINESS_STATUS_LABELS, LIABILITY_TYPE_LABELS } from '../types'
-import { deleteAsset, deleteLiability, deleteBusiness, deleteFreedomGoal, updateFreedomGoal, payOffCreditCard, getCreditCardExpenseHistory, getAssetMovementHistory, getLiabilityPaymentHistory } from '../actions'
-import { AssetModal } from './AssetModal'
-import { LiabilityModal } from './LiabilityModal'
+import { deleteAsset, deleteBusiness, deleteFreedomGoal, updateFreedomGoal, getCreditCardExpenseHistory, getAssetMovementHistory, getLiabilityPaymentHistory } from '../actions'
+// Brújula solo monta AssetModal, y solo para activos NO líquidos.
+// LiabilityModal y ScanBalancesModal se montan desde Home. Ver HANDOFF_HOME.md § 8
+import { AssetModal } from '@/modules/core/components'
 import { BusinessModal } from './BusinessModal'
 import { FreedomGoalModal } from './FreedomGoalModal'
-import { ScanBalancesModal } from './ScanBalancesModal'
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
@@ -131,7 +132,7 @@ function DebtMeter({ totalLiabilities, totalAssets }: { totalLiabilities: number
 
 // ─── Asset Bp Item ────────────────────────────────────────────────────────────
 
-function AssetBpItem({ asset, precioHora, isSelected, onToggle, onEdit, onDelete, onViewDetail, deletePending }: {
+function AssetBpItem({ asset, precioHora, isSelected, onToggle, onEdit, onDelete, onViewDetail, deletePending, soloLectura }: {
   asset: Asset
   precioHora: number | null
   isSelected: boolean
@@ -140,6 +141,8 @@ function AssetBpItem({ asset, precioHora, isSelected, onToggle, onEdit, onDelete
   onDelete: () => void
   onViewDetail: () => void
   deletePending: boolean
+  /** Cuentas de liquidez: se administran desde Home. Ver HANDOFF_HOME.md § 8 */
+  soloLectura?: boolean
 }) {
   const usdVal = asset.value_in_usd ?? asset.current_value
   const hrs = precioHora && precioHora > 0 ? Math.round(usdVal / precioHora) : null
@@ -200,8 +203,12 @@ function AssetBpItem({ asset, precioHora, isSelected, onToggle, onEdit, onDelete
           )}
           <div className="bp-expand-actions">
             <button onClick={e => { e.stopPropagation(); onViewDetail() }} className="bp-expand-btn">Historial</button>
-            <button onClick={e => { e.stopPropagation(); onEdit() }} className="bp-expand-btn bp-expand-btn--green">Editar</button>
-            <DeleteBtn onConfirm={onDelete} pending={deletePending} />
+            {!soloLectura && (
+              <>
+                <button onClick={e => { e.stopPropagation(); onEdit() }} className="bp-expand-btn bp-expand-btn--green">Editar</button>
+                <DeleteBtn onConfirm={onDelete} pending={deletePending} />
+              </>
+            )}
           </div>
         </div>
       )}
@@ -211,18 +218,14 @@ function AssetBpItem({ asset, precioHora, isSelected, onToggle, onEdit, onDelete
 
 // ─── Liability Bp Item ────────────────────────────────────────────────────────
 
-function LiabilityBpItem({ liability, precioHora, isSelected, onToggle, onEdit, onDelete, onPay, onViewDetail, deletePending }: {
+/** Modo análisis: lectura pura. Ver HANDOFF_HOME.md § 8 */
+function LiabilityBpItem({ liability, precioHora, isSelected, onToggle, onViewDetail }: {
   liability: Liability
   precioHora: number | null
   isSelected: boolean
   onToggle: () => void
-  onEdit: () => void
-  onDelete: () => void
-  onPay: () => void
   onViewDetail: () => void
-  deletePending: boolean
 }) {
-  const isCC = liability.liability_type === 'credit_card'
   const usage = creditUsage(liability.current_balance, liability.credit_limit)
   const usdVal = liability.balance_in_usd ?? liability.current_balance
   const hrs = precioHora && precioHora > 0 ? Math.round(usdVal / precioHora) : null
@@ -286,14 +289,25 @@ function LiabilityBpItem({ liability, precioHora, isSelected, onToggle, onEdit, 
             </span>
           )}
           <div className="bp-expand-actions">
-            {isCC && <button onClick={e => { e.stopPropagation(); onPay() }} className="bp-expand-btn bp-expand-btn--pay">Pagar</button>}
             <button onClick={e => { e.stopPropagation(); onViewDetail() }} className="bp-expand-btn">Historial</button>
-            <button onClick={e => { e.stopPropagation(); onEdit() }} className="bp-expand-btn">Editar</button>
-            <DeleteBtn onConfirm={onDelete} pending={deletePending} />
           </div>
         </div>
       )}
     </div>
+  )
+}
+
+// ─── Nota al pie de las listas en modo lectura ────────────────────────────────
+
+/** NO se usa en la lista de activos no líquidos — ahí sí se puede editar. */
+function NotaHome({ texto }: { texto: string }) {
+  return (
+    <Link href="/home" style={{
+      display: 'block', marginTop: 8, fontSize: 10,
+      color: 'var(--text-muted)', textAlign: 'center', textDecoration: 'none',
+    }}>
+      {texto} →
+    </Link>
   )
 }
 
@@ -699,39 +713,20 @@ function AssetDetailModal({ asset, onClose, onEdit, onSaved }: {
 
 // ─── Liability Detail Modal ───────────────────────────────────────────────────
 
-function LiabilityDetailModal({ liability, liquidityAccounts, onClose, onEdit, onSaved }: {
+/**
+ * Historial de movimientos de una deuda. MODO ANÁLISIS: lectura pura.
+ * Pagar, editar y eliminar viven en Home. Ver HANDOFF_HOME.md § 8
+ */
+function LiabilityDetailModal({ liability, onClose }: {
   liability: Liability
-  liquidityAccounts: LiquidityAccount[]
   onClose: () => void
-  onEdit: () => void
-  onSaved: () => void
 }) {
   const isCC = liability.liability_type === 'credit_card'
-  const bankAccounts = liquidityAccounts.filter(a => a.liquidity_kind === 'bank')
 
   const [ccItems, setCcItems] = useState<CreditCardExpenseHistoryItem[]>([])
   const [payItems, setPayItems] = useState<LiabilityPaymentHistoryItem[]>([])
   const [loading, setLoading] = useState(true)
   const [histError, setHistError] = useState<string | null>(null)
-
-  // Inline pay form
-  const [view, setView] = useState<'history' | 'paying'>('history')
-  const [paySplits, setPaySplits] = useState<{ asset_id: string; amount: string }[]>([
-    { asset_id: bankAccounts[0]?.id ?? '', amount: '' },
-  ])
-  const [payError, setPayError] = useState<string | null>(null)
-  const [payPending, startPayTransition] = useTransition()
-
-  const payTotal      = paySplits.reduce((s, r) => s + (parseFloat(r.amount) || 0), 0)
-  const isMultiPay    = paySplits.length > 1
-  const addPaySplit    = () => setPaySplits(prev => [...prev, { asset_id: bankAccounts[0]?.id ?? '', amount: '' }])
-  const removePaySplit = (i: number) => setPaySplits(prev => prev.filter((_, idx) => idx !== i))
-  const updatePaySplit = (i: number, field: 'asset_id' | 'amount', val: string) =>
-    setPaySplits(prev => prev.map((s, idx) => idx === i ? { ...s, [field]: val } : s))
-
-  // Delete confirm
-  const [confirming, setConfirming] = useState(false)
-  const [deletePending, startDeleteTransition] = useTransition()
 
   const usage = creditUsage(liability.current_balance, liability.credit_limit)
   const expenseTotal = ccItems.filter(i => i.kind === 'expense').reduce((s, i) => s + i.amount, 0)
@@ -753,32 +748,6 @@ function LiabilityDetailModal({ liability, liquidityAccounts, onClose, onEdit, o
     }
   }, [liability.id, isCC])
 
-  function handleDelete() {
-    startDeleteTransition(async () => {
-      await deleteLiability(liability.id)
-      onSaved()
-    })
-  }
-
-  function handlePay() {
-    if (payTotal <= 0) return setPayError('Ingresá un monto válido')
-    if (payTotal > liability.current_balance) return setPayError(`El monto supera la deuda (${fmtFull(liability.current_balance, liability.currency)})`)
-    for (const split of paySplits) {
-      const acc = bankAccounts.find(a => a.id === split.asset_id)
-      const n = parseFloat(split.amount) || 0
-      if (!acc) return setPayError('Selecciona una cuenta bancaria válida')
-      if (n <= 0) return setPayError(`Ingresá un monto para ${acc.name}`)
-      if (n > acc.current_value) return setPayError(`Saldo insuficiente en ${acc.name} (${fmtFull(acc.current_value, acc.currency)})`)
-    }
-    setPayError(null)
-    const splits = paySplits.map(s => ({ asset_id: s.asset_id, amount: parseFloat(s.amount) || 0 }))
-    startPayTransition(async () => {
-      const res = await payOffCreditCard({ liability_id: liability.id, splits })
-      if (res.error) return setPayError(res.error)
-      onSaved()
-    })
-  }
-
   return (
     <div className="brujula-modal-backdrop fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/70 sm:px-4 backdrop-blur-sm">
       <div className="brujula-modal-card w-full sm:max-w-md bg-[#0D1A12] sm:rounded-2xl shadow-xl border border-white/10 max-h-[90dvh] flex flex-col">
@@ -793,23 +762,12 @@ function LiabilityDetailModal({ liability, liquidityAccounts, onClose, onEdit, o
           <div className="flex items-start justify-between gap-3 mb-4">
             <div className="min-w-0">
               <div className="flex items-center gap-2 mb-0.5 flex-wrap">
-                {view === 'paying' && (
-                  <button onClick={() => { setView('history'); setPayError(null); setPaySplits([{ asset_id: bankAccounts[0]?.id ?? '', amount: '' }]) }}
-                    className="flex items-center justify-center w-9 h-9 rounded-full text-[#7A9A8A] hover:text-white transition-colors shrink-0 mr-1" style={{ background: 'rgba(255,255,255,0.06)' }}>←</button>
-                )}
-                <h2 className="text-[15px] font-semibold text-white truncate">
-                  {view === 'paying' ? 'Pagar deuda' : liability.name}
-                </h2>
-                {view === 'history' && (
-                  <span className="shrink-0 text-[10px] rounded-md px-1.5 py-0.5" style={{ background: 'rgba(232,68,52,0.15)', color: 'var(--text-red)' }}>
-                    {LIABILITY_TYPE_LABELS[liability.liability_type]}
-                  </span>
-                )}
+                <h2 className="text-[15px] font-semibold text-white truncate">{liability.name}</h2>
+                <span className="shrink-0 text-[10px] rounded-md px-1.5 py-0.5" style={{ background: 'rgba(232,68,52,0.15)', color: 'var(--text-red)' }}>
+                  {LIABILITY_TYPE_LABELS[liability.liability_type]}
+                </span>
               </div>
-              {view === 'paying' && (
-                <p className="text-[11px] text-[#7A9A8A] mt-0.5 truncate">{liability.name}</p>
-              )}
-              {view === 'history' && liability.registered_by_name && (
+              {liability.registered_by_name && (
                 <p className="text-[11px] text-[#7A9A8A]">Registró {liability.registered_by_name}</p>
               )}
             </div>
@@ -817,7 +775,7 @@ function LiabilityDetailModal({ liability, liquidityAccounts, onClose, onEdit, o
           </div>
 
           {/* CC Summary */}
-          {isCC && view === 'history' && (
+          {isCC && (
             <>
               <div className="grid grid-cols-1 gap-2 mb-3 min-[380px]:grid-cols-3">
                 <div className="rounded-xl p-3" style={{ background: 'rgba(232,68,52,0.15)', border: '1px solid rgba(232,68,52,0.20)' }}>
@@ -864,7 +822,7 @@ function LiabilityDetailModal({ liability, liquidityAccounts, onClose, onEdit, o
           )}
 
           {/* Non-CC balance */}
-          {!isCC && view === 'history' && (
+          {!isCC && (
             <>
               <div className="rounded-xl p-3 mb-4" style={{ background: 'rgba(232,68,52,0.10)', border: '1px solid rgba(232,68,52,0.20)' }}>
                 <p className="text-[10px] uppercase tracking-widest text-[#E84434] mb-0.5">Deuda actual</p>
@@ -882,21 +840,10 @@ function LiabilityDetailModal({ liability, liquidityAccounts, onClose, onEdit, o
               <p className="text-[10px] uppercase tracking-widest text-[#7A9A8A] mb-2">Pagos registrados</p>
             </>
           )}
-
-          {/* Pay form: deuda actual pill */}
-          {view === 'paying' && (
-            <div className="rounded-xl p-3 mb-4" style={{ background: 'rgba(232,68,52,0.15)', border: '1px solid rgba(232,68,52,0.25)' }}>
-              <p className="text-[10px] uppercase tracking-widest text-[#E84434] mb-0.5">Deuda actual</p>
-              <p className="font-mono text-[22px] font-semibold" style={{ color: 'var(--text-red)' }}>
-                {fmtFull(liability.current_balance, liability.currency)}
-              </p>
-            </div>
-          )}
         </div>
 
         {/* ── Contenido scrolleable ── */}
         <div className="flex-1 overflow-y-auto px-4 pb-4 sm:px-6 min-h-0">
-          {view === 'history' ? (
             <>
               {loading && <p className="text-[13px] text-[#7A9A8A] py-6 text-center">Cargando historial…</p>}
               {!loading && histError && <p className="text-[13px] text-[#E84434] py-6 text-center">{histError}</p>}
@@ -971,112 +918,17 @@ function LiabilityDetailModal({ liability, liquidityAccounts, onClose, onEdit, o
                 </div>
               )}
             </>
-          ) : (
-            /* Pay form */
-            <div className="space-y-4 py-2">
-              <div>
-                <label className="block text-[11px] uppercase tracking-widest text-[#7A9A8A] mb-2">Pagar desde</label>
-                <div className="space-y-2">
-                  {paySplits.map((split, i) => (
-                    <div key={i} className="flex gap-2 items-center">
-                      <select
-                        value={split.asset_id}
-                        onChange={e => { updatePaySplit(i, 'asset_id', e.target.value); setPayError(null) }}
-                        className="flex-1 px-3 py-2.5 rounded-lg border border-white/10 text-[13px] text-white focus:outline-none focus:border-[#3A9E6A] bg-white/[6%]"
-                      >
-                        {bankAccounts.map(acc => (
-                          <option key={acc.id} value={acc.id} className="bg-[#1A2520]">
-                            {acc.name} ({fmtFull(acc.current_value, acc.currency)})
-                          </option>
-                        ))}
-                      </select>
-                      <input
-                        type="number"
-                        value={split.amount}
-                        onChange={e => { updatePaySplit(i, 'amount', e.target.value); setPayError(null) }}
-                        placeholder="0.00"
-                        step="0.01"
-                        min="0.01"
-                        autoFocus={i === 0}
-                        className="w-[96px] px-3 py-2.5 rounded-lg border border-white/10 text-[14px] font-mono text-white text-right focus:outline-none focus:border-[#3A9E6A] bg-white/[6%]"
-                      />
-                      {isMultiPay && (
-                        <button type="button" onClick={() => removePaySplit(i)}
-                          className="w-7 h-7 rounded-lg flex items-center justify-center text-[#E84434] shrink-0"
-                          style={{ background: 'rgba(232,68,52,0.1)', border: '1px solid rgba(232,68,52,0.2)' }}>
-                          −
-                        </button>
-                      )}
-                    </div>
-                  ))}
-                </div>
-                <button type="button" onClick={addPaySplit}
-                  className="mt-2 text-[12px] text-[#3A9E6A] hover:text-white transition-colors">
-                  + Agregar cuenta
-                </button>
-                {payTotal > 0 && (
-                  <div className="mt-2 flex items-center justify-between text-[11px] rounded-lg px-2.5 py-1.5"
-                    style={{ background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.08)' }}>
-                    <span style={{ color: 'var(--text-secondary)' }}>
-                      {isMultiPay ? 'Total asignado' : 'Deuda restante'}
-                    </span>
-                    <span className="font-mono font-medium" style={{
-                      color: isMultiPay
-                        ? (payTotal <= liability.current_balance ? '#3A9E6A' : '#E84434')
-                        : 'var(--text-secondary)',
-                    }}>
-                      {isMultiPay
-                        ? fmtFull(payTotal, liability.currency)
-                        : fmtFull(Math.max(0, liability.current_balance - payTotal), liability.currency)}
-                    </span>
-                  </div>
-                )}
-              </div>
-              {payError && <p className="text-[#E84434] text-[12px]">{payError}</p>}
-            </div>
-          )}
         </div>
 
-        {/* ── Footer ── */}
+        {/* ── Footer: sin acciones. Modo análisis. ── */}
         <div className="shrink-0 px-4 pt-3 sm:px-6 sm:pt-4 border-t border-white/[6%]"
           style={{ paddingBottom: 'max(20px, env(safe-area-inset-bottom, 20px))' }}>
-          {view === 'paying' ? (
-            <div className="brujula-modal-actions flex gap-3">
-              <button type="button" onClick={() => { setView('history'); setPayError(null); setPaySplits([{ asset_id: bankAccounts[0]?.id ?? '', amount: '' }]) }} disabled={payPending}
-                className="flex-1 py-2.5 rounded-xl border border-white/10 text-[13px] font-medium text-[#7A9A8A] hover:text-white transition-colors">
-                Cancelar
-              </button>
-              <button type="button" onClick={handlePay} disabled={payPending || payTotal <= 0}
-                className="flex-1 py-2.5 rounded-xl bg-[#2E7D52] text-white text-[13px] font-medium hover:bg-[#3A9E6A] transition-colors disabled:opacity-60">
-                {payPending ? 'Registrando…' : 'Registrar pago'}
-              </button>
-            </div>
-          ) : (
-            <div className="flex gap-2 items-center">
-              {confirming ? (
-                <button type="button" onClick={handleDelete} disabled={deletePending}
-                  className="py-2.5 px-4 rounded-xl bg-[#E84434] text-white text-[13px] font-medium disabled:opacity-60 transition-colors">
-                  {deletePending ? 'Eliminando…' : '¿Confirmar?'}
-                </button>
-              ) : (
-                <button type="button" onClick={() => setConfirming(true)}
-                  className="py-2.5 px-4 rounded-xl border border-white/10 text-[13px] font-medium text-[#7A9A8A] hover:text-[#E84434] transition-colors">
-                  Eliminar
-                </button>
-              )}
-              <div className="flex-1" />
-              <button type="button" onClick={onEdit}
-                className="py-2.5 px-4 rounded-xl border border-white/10 text-[13px] font-medium text-[#7A9A8A] hover:text-white transition-colors">
-                Editar
-              </button>
-              {bankAccounts.length > 0 && (
-                <button type="button" onClick={() => setView('paying')}
-                  className="py-2.5 px-4 rounded-xl bg-[#2E7D52] text-white text-[13px] font-medium hover:bg-[#3A9E6A] transition-colors">
-                  Pagar
-                </button>
-              )}
-            </div>
-          )}
+          <div className="flex justify-end">
+            <Link href="/home"
+              className="py-2.5 px-4 rounded-xl border border-white/10 text-[13px] font-medium text-[#7A9A8A] hover:text-white transition-colors">
+              Pagar o editar desde Home →
+            </Link>
+          </div>
         </div>
       </div>
     </div>
@@ -1089,14 +941,11 @@ type Modal =
   | { type: 'asset_new' }
   | { type: 'asset_edit'; asset: Asset }
   | { type: 'asset_detail'; asset: Asset }
-  | { type: 'liability_new' }
-  | { type: 'liability_edit'; liability: Liability }
   | { type: 'liability_detail'; liability: Liability }
   | { type: 'business_new' }
   | { type: 'business_edit'; business: Business }
   | { type: 'goal_new' }
   | { type: 'goal_edit'; goal: FreedomGoal }
-  | { type: 'scan_balances' }
   | null
 
 interface BrujulaClientProps {
@@ -1188,28 +1037,8 @@ export function BrujulaClient({ data }: BrujulaClientProps) {
         <DebtMeter totalLiabilities={totalLiabilities} totalAssets={totalAssets} />
       </div>
 
-      {/* ── Actualizar saldos con captura ── */}
-      <button
-        type="button"
-        onClick={() => setModal({ type: 'scan_balances' })}
-        style={{
-          width: '100%', marginBottom: 20,
-          background: 'transparent',
-          border: '1px dashed rgba(58,158,106,0.35)',
-          borderRadius: 10, padding: '9px 12px',
-          color: 'var(--green-bright)',
-          fontFamily: 'var(--font-sans)', fontSize: 11,
-          cursor: 'pointer', letterSpacing: '0.06em',
-          display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6,
-        }}
-      >
-        <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden>
-          <rect x="1" y="3.5" width="12" height="9" rx="1.5" stroke="currentColor" strokeWidth="1.2"/>
-          <circle cx="7" cy="8" r="2.3" stroke="currentColor" strokeWidth="1.2"/>
-          <path d="M5 3.5V2.5A.5.5 0 0 1 5.5 2h3a.5.5 0 0 1 .5.5v1" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round"/>
-        </svg>
-        Actualizar saldos con captura
-      </button>
+      {/* El escaneo de saldos con IA vive en Home, colgado del chip de cuenta
+          y de la fila de deuda. Ver HANDOFF_HOME.md § 6.3 y § 6.5 */}
 
       {/* ── Balance Columns: Activos | Pasivos ── */}
       <div className="balance-cols">
@@ -1236,17 +1065,19 @@ export function BrujulaClient({ data }: BrujulaClientProps) {
                   onDelete={() => startTransition(async () => { await deleteAsset(a.id); setSelectedAssetId(null); router.refresh() })}
                   onViewDetail={() => setModal({ type: 'asset_detail', asset: a })}
                   deletePending={pending}
+                  soloLectura={a.is_liquid}
                 />
               ))}
             </div>
           )}
+          {assets.some(a => a.is_liquid) && <NotaHome texto="Registra y edita tus cuentas desde Home" />}
         </div>
 
         {/* Pasivos */}
         <div>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
+            {/* Sin botón de alta: crear deudas vive en Home (§ 6.5) */}
             <h2 className="section-title">Pasivos</h2>
-            <button className="ghost-btn" onClick={() => setModal({ type: 'liability_new' })}>+</button>
           </div>
           {liabilities.length === 0 ? (
             <div className="glass" style={{ padding: '12px 14px', textAlign: 'center' }}>
@@ -1261,15 +1092,12 @@ export function BrujulaClient({ data }: BrujulaClientProps) {
                   precioHora={precio_real_hora}
                   isSelected={selectedLiabilityId === l.id}
                   onToggle={() => setSelectedLiabilityId(prev => prev === l.id ? null : l.id)}
-                  onEdit={() => setModal({ type: 'liability_edit', liability: l })}
-                  onDelete={() => startTransition(async () => { await deleteLiability(l.id); setSelectedLiabilityId(null); router.refresh() })}
-                  onPay={() => setModal({ type: 'liability_detail', liability: l })}
                   onViewDetail={() => setModal({ type: 'liability_detail', liability: l })}
-                  deletePending={pending}
                 />
               ))}
             </div>
           )}
+          <NotaHome texto="Registra y edita tus deudas desde Home" />
         </div>
       </div>
 
@@ -1354,29 +1182,14 @@ export function BrujulaClient({ data }: BrujulaClientProps) {
           onSaved={refresh}
         />
       )}
-      {modal?.type === 'liability_new' && (
-        <LiabilityModal onClose={() => setModal(null)} onSaved={refresh} />
-      )}
-      {modal?.type === 'liability_edit' && (
-        <LiabilityModal liability={modal.liability} onClose={() => setModal(null)} onSaved={refresh} />
-      )}
       {modal?.type === 'liability_detail' && (
-        <LiabilityDetailModal
-          liability={modal.liability}
-          liquidityAccounts={liquidity_accounts}
-          onClose={() => setModal(null)}
-          onEdit={() => setModal({ type: 'liability_edit', liability: (modal as { type: 'liability_detail'; liability: Liability }).liability })}
-          onSaved={refresh}
-        />
+        <LiabilityDetailModal liability={modal.liability} onClose={() => setModal(null)} />
       )}
       {modal?.type === 'business_new' && (
         <BusinessModal onClose={() => setModal(null)} onSaved={refresh} />
       )}
       {modal?.type === 'business_edit' && (
         <BusinessModal business={modal.business} onClose={() => setModal(null)} onSaved={refresh} />
-      )}
-      {modal?.type === 'scan_balances' && (
-        <ScanBalancesModal onClose={() => setModal(null)} onSaved={refresh} />
       )}
       {modal?.type === 'goal_new' && (
         <FreedomGoalModal onClose={() => setModal(null)} onSaved={refresh} />

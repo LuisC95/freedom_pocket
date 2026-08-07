@@ -5,6 +5,8 @@ export type PaymentSource = 'cash_debit' | 'credit_card'
 export type RecurringFrequency = 'daily' | 'weekly' | 'biweekly' | 'monthly' | 'annual' | 'custom' | 'manual'
 export type ExpenseType = 'fixed' | 'variable'
 export type BudgetSource = 'system' | 'user'
+/** De dónde vino el registro de la transacción. Alimenta el contador "% de gastos con factura". */
+export type EntryMethod = 'manual' | 'receipt_scan' | 'recurring' | 'import'
 
 export interface TransactionCategory {
   id: string
@@ -38,6 +40,7 @@ export interface Transaction {
   split_type: string | null
   split_percentage: number | null
   status: 'pending' | 'confirmed'
+  entry_method: EntryMethod
   created_at: string
   updated_at: string
   // join
@@ -61,6 +64,8 @@ export interface TransactionInsert {
   split_type?: string | null
   split_percentage?: number | null
   status?: 'pending' | 'confirmed'
+  /** Opcional: la columna tiene default 'manual' en DB. */
+  entry_method?: EntryMethod
 }
 
 export interface CreditCardOption {

@@ -7,9 +7,9 @@ import type {
   EntryType,
   PaymentComponent,
   LiquiditySplit,
-} from '../types'
-import { DEDUCTION_CATEGORY_LABELS } from '../types'
-import { registerPayment, scanPaystub, createIncome } from '../actions'
+} from '@/modules/mi-realidad/types'
+import { DEDUCTION_CATEGORY_LABELS } from '@/modules/mi-realidad/types'
+import { registerPayment, scanPaystub, createIncome } from '@/modules/mi-realidad/actions'
 import type { LiquidityAccount } from '@/types/liquidity'
 
 // ─── Tipos internos ───────────────────────────────────────────────────────────

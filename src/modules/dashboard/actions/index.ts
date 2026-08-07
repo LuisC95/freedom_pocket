@@ -6,6 +6,7 @@ import { getDevUserId } from '@/lib/dev-user'
 import { getHouseholdScope, getHouseholdVisibilityScope } from '@/lib/household'
 import { adjustLiquidityBalance, getLiquidityAccounts } from '@/lib/liquidity'
 import type { ActionResult } from '@/types/actions'
+import { countsAsLiquidityExpense, getCompleteExpenseBucket, getPricePerHour, usdAmount, ventanaRodante } from '../lib/metrics'
 import type {
   CreditCardOption,
   DashboardUserSettings,
@@ -28,31 +29,6 @@ import type {
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
 const MONTH_LABELS = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic']
-
-function usdAmount(row: {
-  currency?: string | null
-  current_value?: number | null
-  value_in_usd?: number | null
-  current_balance?: number | null
-  balance_in_usd?: number | null
-}): number {
-  const current = Number(row.current_value ?? row.current_balance ?? 0)
-  if ((row.currency ?? 'USD') === 'USD') return current
-  return Number(row.value_in_usd ?? row.balance_in_usd ?? current)
-}
-
-function calcHorasReales(h: {
-  contracted_hours_per_week: number
-  extra_hours_per_week: number
-  commute_minutes_per_day: number
-  preparation_minutes_per_day: number
-  mental_load_hours_per_week: number
-  working_days_per_week: number
-}): number {
-  const commute = (h.commute_minutes_per_day * 2 * h.working_days_per_week) / 60
-  const prep = (h.preparation_minutes_per_day * h.working_days_per_week) / 60
-  return h.contracted_hours_per_week + h.extra_hours_per_week + commute + prep + h.mental_load_hours_per_week
-}
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 function mapCategory(raw: any): TransactionCategory {
@@ -91,6 +67,7 @@ function mapTransaction(raw: any, ownerNames: Record<string, string> = {}): Tran
     split_type: raw.split_type,
     split_percentage: raw.split_percentage,
     status: raw.status,
+    entry_method: raw.entry_method ?? 'manual',
     created_at: raw.created_at,
     updated_at: raw.updated_at,
     category: raw.transaction_categories ? mapCategory(raw.transaction_categories) : undefined,
@@ -113,56 +90,6 @@ function normalizePaymentFields(input: {
     payment_source: 'cash_debit',
     liability_id: null,
   }
-}
-
-function countsAsLiquidityExpense(tx: {
-  type: string
-  payment_source?: PaymentSource | null
-  exclude_from_metrics?: boolean | null
-}): boolean {
-  if (tx.type !== 'expense') return false
-  // Solo gastos cash/debit cuentan como salida de liquidez real
-  return (tx.payment_source ?? 'cash_debit') === 'cash_debit'
-}
-
-function getCompleteExpenseBucket(tx: {
-  type: string
-  payment_source?: PaymentSource | null
-  exclude_from_metrics?: boolean | null
-}): 'cash' | 'credit' | null {
-  if (tx.type !== 'expense') return null
-  return (tx.payment_source ?? 'cash_debit') === 'credit_card' ? 'credit' : 'cash'
-}
-
-async function getPricePerHour(
-  supabase: ReturnType<typeof createAdminClient>,
-  periodId: string,
-  userId: string
-): Promise<number | null> {
-  const { data: settings } = await supabase
-    .from('user_settings')
-    .select('precio_hora_referencia')
-    .eq('user_id', userId)
-    .single()
-
-  if (settings?.precio_hora_referencia) return Number(settings.precio_hora_referencia)
-
-  const [{ data: incomes }, { data: hours }] = await Promise.all([
-    supabase.from('incomes').select('amount, frequency').eq('user_id', userId).eq('period_id', periodId),
-    supabase.from('real_hours').select('contracted_hours_per_week, extra_hours_per_week, commute_minutes_per_day, preparation_minutes_per_day, mental_load_hours_per_week, working_days_per_week').eq('user_id', userId).eq('period_id', periodId).single(),
-  ])
-
-  if (!incomes?.length || !hours) return null
-
-  const totalMes = incomes.reduce((sum, i) => {
-    const amt = Number(i.amount)
-    if (i.frequency === 'weekly') return sum + amt * 4.33
-    if (i.frequency === 'biweekly') return sum + amt * 2
-    return sum + amt
-  }, 0)
-
-  const horasSemanales = calcHorasReales(hours)
-  return horasSemanales > 0 ? totalMes / (horasSemanales * 4.33) : null
 }
 
 async function getProfileNames(
@@ -380,10 +307,7 @@ export async function getDashboardData(): Promise<DashboardData> {
   const seisAtrasStr = seisAtras.toISOString().slice(0, 10)
 
   // Ventana rodante: días del mes actual - 1
-  const diasDelMes = new Date(hoy.getFullYear(), hoy.getMonth() + 1, 0).getDate()
-  const ventanaInicio = new Date(hoy)
-  ventanaInicio.setDate(ventanaInicio.getDate() - (diasDelMes - 1))
-  const ventanaStr = ventanaInicio.toISOString().slice(0, 10)
+  const { ventanaStr, diasEnVentana } = ventanaRodante(hoy)
 
   const [
     { data: txRaw },
@@ -645,9 +569,8 @@ export async function getDashboardData(): Promise<DashboardData> {
     : 0
   const net_period = total_income_period - total_expense_period
   const retention_rate = total_income_period > 0 ? Math.round((net_period / total_income_period) * 100) : 0
-  const dias_en_ventana = diasDelMes - 1
-  const gasto_diario = dias_en_ventana > 0 && total_expense_period > 0
-    ? total_expense_period / dias_en_ventana
+  const gasto_diario = diasEnVentana > 0 && total_expense_period > 0
+    ? total_expense_period / diasEnVentana
     : null
   const dias_autonomia = gasto_diario && gasto_diario > 0
     ? Math.round((net_period / gasto_diario) * 10) / 10
@@ -806,6 +729,7 @@ export async function createTransaction(
       user_id: DEV_USER_ID,
       price_per_hour_snapshot: data.price_per_hour_snapshot ?? pricePerHour,
       status: data.status ?? 'confirmed',
+      entry_method: data.entry_method ?? 'manual',
     } as any)
     .select('*, transaction_categories(*)')
     .single()

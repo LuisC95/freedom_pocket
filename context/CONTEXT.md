@@ -104,6 +104,21 @@ Pendiente confirmar/aplicar migraciones reales para estas tablas si no existen e
 
 ---
 
+## Deuda técnica abierta — rendimiento de fondos y superficies glass
+
+Anotado durante la Fase 3 de `HANDOFF_HOME.md` (2026-08-06). **Fuera del alcance de esa entrega.**
+
+- Los orbes animados (`.fc-bg-orb*` en `globals.css`) usan `filter: blur(80px)` sobre
+  elementos con animación infinita. Hoy se suprimen **solo en `/home`**, vía el componente
+  `src/components/shared/layout/BackgroundOrbs.tsx` (`usePathname()`).
+  El objetivo final es eliminarlos de toda la app y dejar el gradiente estático `.fc-home-bg`
+  como fondo general.
+- `globals.css` tiene **34 usos de `backdrop-filter`**. El objetivo es bajarlo a 2–3
+  superficies simultáneas. La Home nace ya con ese presupuesto: máximo 2 en toda la pantalla
+  (tira Disponible + barra de acciones).
+
+---
+
 ## Pendientes
 
 - Confirmar que el deploy Vercel está usando `9d06a76` o superior.

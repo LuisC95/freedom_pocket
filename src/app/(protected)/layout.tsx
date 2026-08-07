@@ -2,6 +2,7 @@ import { redirect } from 'next/navigation'
 import { cookies } from 'next/headers'
 import { createClient, createAdminClient } from '@/lib/supabase/server'
 import { Sidebar } from '@/components/shared/layout/Sidebar'
+import { BackgroundOrbs } from '@/components/shared/layout/BackgroundOrbs'
 import { BottomNav } from '@/components/shared/navigation/BottomNav'
 import { VALID_USER_IDS } from '@/lib/dev-auth'
 
@@ -31,12 +32,8 @@ export default async function ProtectedLayout({
 
   return (
     <div className="h-dvh flex flex-col" style={{ backgroundColor: 'var(--bg-base)' }}>
-      {/* Animated glass background */}
-      <div className="fc-bg-canvas" aria-hidden="true">
-        <div className="fc-bg-orb fc-bg-orb-1" />
-        <div className="fc-bg-orb fc-bg-orb-2" />
-        <div className="fc-bg-orb fc-bg-orb-3" />
-      </div>
+      {/* Animated glass background — se suprime en /home (ver BackgroundOrbs) */}
+      <BackgroundOrbs />
 
       <Sidebar isAdmin={isAdmin} />
       <main className="md:ml-[68px] flex-1 flex flex-col min-h-0 overflow-y-auto relative">

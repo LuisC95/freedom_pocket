@@ -1,9 +1,9 @@
 'use client'
 
 import { useState, useTransition } from 'react'
-import type { Asset, AssetInsert, AssetType } from '../types'
-import { ASSET_TYPE_LABELS } from '../types'
-import { createAsset, updateAsset } from '../actions'
+import type { Asset, AssetInsert, AssetType } from '@/modules/brujula/types'
+import { ASSET_TYPE_LABELS } from '@/modules/brujula/types'
+import { createAsset, updateAsset } from '@/modules/brujula/actions'
 
 interface AssetModalProps {
   asset?: Asset

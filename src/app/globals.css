@@ -210,6 +210,19 @@
     to   { transform: translate(40px,30px) scale(1.08); }
   }
 
+  /* ── Fondo de la Home ──
+     Reemplaza a los orbes en /home: gradiente estático, se pinta una vez,
+     costo de GPU cero. Sin blur ni animación. Ver HANDOFF_HOME.md § 3.3 */
+  .fc-home-bg {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background:
+      radial-gradient(115% 55% at 50% -8%, rgba(46,125,82,0.22), rgba(7,14,10,0) 62%),
+      linear-gradient(180deg, #0D1810 0%, #070E0A 46%);
+  }
+
   /* ── Page layout shells ── */
   .ideas-chat-shell {
     height: calc(100dvh - var(--fc-bottomnav-height) - 24px);
@@ -1702,12 +1715,15 @@
     margin-top: 1px;
   }
 
-  /* DebtMeter gradient track */
+  /* Track del ratio de deuda — usado por DebtMeter (Brújula) y NetWorthBar (Home).
+     ORIENTACIÓN: el marcador se posiciona en `left: {ratio de deuda}%`, así que
+     el extremo izquierdo (0% de deuda) es el bueno y el derecho (100%) el malo.
+     El gradiente va verde → ámbar → rojo para acompañar esa lectura. */
   .meter-track {
     position: relative;
     height: 6px;
     border-radius: 3px;
-    background: linear-gradient(90deg, #E84434 0%, #C69B30 50%, #3A9E6A 100%);
+    background: linear-gradient(90deg, #3A9E6A 0%, #C69B30 50%, #E84434 100%);
     overflow: visible;
   }
   .meter-marker {

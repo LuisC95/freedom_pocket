@@ -62,11 +62,19 @@ export interface Asset {
   quantity: number | null
   is_liquid: boolean
   is_active: boolean
+  /** Titular visible de la cuenta. Distinto de registered_by_name (quien la cargó en la app). */
+  holder_name: string | null
+  /** Si el saldo se actualiza solo o a mano. Se muestra en el chip expandido de la Home. */
+  sync_mode: 'manual' | 'auto'
   created_at: string
   updated_at: string
 }
 
-export type AssetInsert = Omit<Asset, 'id' | 'created_at' | 'updated_at'>
+/** Los campos operativos de la Home son opcionales al insertar: la DB los completa
+ *  (sync_mode default 'manual', holder_name nullable). Ver migración home_operational_fields. */
+export type AssetInsert =
+  Omit<Asset, 'id' | 'created_at' | 'updated_at' | 'holder_name' | 'sync_mode'>
+  & Partial<Pick<Asset, 'holder_name' | 'sync_mode'>>
 export type AssetUpdate = Partial<Omit<Asset, 'id' | 'user_id' | 'created_at'>> & { id: string }
 
 // ─── Liabilities ──────────────────────────────────────────────────────────────
@@ -87,11 +95,33 @@ export interface Liability {
   interest_rate_pct: number | null
   monthly_payment: number | null
   is_active: boolean
+  /** Día del mes en que vence. Motor de todo el sistema de urgencia de la Home. */
+  due_day: number | null
+  /** Fecha de corte. NO es lo mismo que due_day — confundirlas causa cobros sorpresa. */
+  statement_day: number | null
+  /** Separa "informarte" de "pedirte algo". Una deuda automática solo requiere verificación. */
+  payment_mode: 'auto' | 'manual'
+  late_fee_amount: number | null
+  /** Distinto de monthly_payment: el mínimo evita el cargo pero dispara intereses sobre el saldo. */
+  minimum_payment: number | null
+  /** Fecha del último pago que cubrió el compromiso del ciclo. Apaga el color al pagar. */
+  last_paid_cycle: string | null   // ISO date
+  last_four: string | null
+  /** Cuenta bancaria de la que se debita cuando payment_mode = 'auto'.
+   *  Permite registrar el cargo contra la cuenta correcta al verificarlo. */
+  auto_debit_asset_id: string | null
   created_at: string
   updated_at: string
 }
 
-export type LiabilityInsert = Omit<Liability, 'id' | 'created_at' | 'updated_at'>
+/** Ídem AssetInsert: payment_mode tiene default 'manual' en DB y el resto es nullable. */
+export type LiabilityInsert =
+  Omit<Liability, 'id' | 'created_at' | 'updated_at'
+    | 'due_day' | 'statement_day' | 'payment_mode' | 'late_fee_amount'
+    | 'minimum_payment' | 'last_paid_cycle' | 'last_four' | 'auto_debit_asset_id'>
+  & Partial<Pick<Liability,
+      'due_day' | 'statement_day' | 'payment_mode' | 'late_fee_amount'
+      | 'minimum_payment' | 'last_paid_cycle' | 'last_four' | 'auto_debit_asset_id'>>
 export type LiabilityUpdate = Partial<Omit<Liability, 'id' | 'user_id' | 'created_at'>> & { id: string }
 
 export interface CreditCardExpenseHistoryItem {

@@ -1,0 +1,450 @@
+'use server'
+
+// ============================================================
+// MÓDULO HOME — server actions de la pantalla de operación diaria
+// Ver HANDOFF_HOME.md § 5
+// ============================================================
+import { revalidatePath } from 'next/cache'
+import { createAdminClient } from '@/lib/supabase/server'
+import { getDevUserId } from '@/lib/dev-user'
+import { getHouseholdScope, getHouseholdVisibilityScope } from '@/lib/household'
+import { getLiquidityAccounts } from '@/lib/liquidity'
+import { countsAsLiquidityExpense, getPricePerHour, usdAmount, ventanaRodante } from '@/modules/dashboard/lib/metrics'
+import { registerLiabilityPayment } from '@/modules/dashboard/actions'
+import { payOffCreditCard } from '@/modules/brujula/actions'
+import type { Liability } from '@/modules/brujula/types'
+import type { CreditCardOption, TransactionCategory } from '@/modules/dashboard/types'
+import type { HomeAccountChip, HomeData, HomeDebtRow } from '../types'
+import { buildCostOfInaction, getDebtStatus, ORDEN_ESTADO } from '@/modules/core/lib/debt-status'
+
+/**
+ * Fecha en que se aplicó la migración `home_operational_fields`.
+ * Todo gasto anterior quedó con entry_method = 'manual' por el default de la
+ * columna. Contarlos hundiría el indicador de cobertura de facturas a ~0% y
+ * parecería un bug. Ver HANDOFF_HOME.md § 5.1 paso 6.
+ */
+const FECHA_MIGRACION_ENTRY_METHOD = '2026-08-06'
+
+/** Muestra mínima para que el porcentaje de cobertura signifique algo. */
+const MINIMO_GASTOS_PARA_COBERTURA = 10
+
+// ─── getHomeData ──────────────────────────────────────────────────────────────
+
+export async function getHomeData(): Promise<HomeData> {
+  const DEV_USER_ID = await getDevUserId()
+  const supabase = createAdminClient()
+  const scope = await getHouseholdVisibilityScope(supabase, DEV_USER_ID)
+  const period = scope.activePeriod
+
+  const vacio: HomeData = {
+    periodo_activo: null,
+    ingresos_periodo: 0,
+    gastos_periodo: 0,
+    neto_periodo: 0,
+    retention_rate: 0,
+    precio_real_hora: null,
+    receipt_coverage_pct: null,
+    activos_total: 0,
+    pasivos_total: 0,
+    patrimonio_neto: 0,
+    debt_ratio: 0,
+    cuentas: [],
+    disponible_total: 0,
+    deudas: [],
+    deudas_total: 0,
+    atencion: [],
+    currency: 'USD',
+  }
+
+  const { ventanaStr } = ventanaRodante()
+
+  // ── Cuentas de liquidez + pasivos + movimientos del período, en paralelo ──
+  const [cuentasLiquidez, pasivosRes, activosRes, txRes, entriesRes] = await Promise.all([
+    getLiquidityAccounts(supabase, DEV_USER_ID, true),
+    supabase
+      .from('liabilities')
+      .select('*')
+      .in('user_id', scope.visibleExpenseUserIds)
+      .eq('is_active', true),
+    // Patrimonio neto: TODOS los activos, incluidos los no líquidos
+    // (propiedades, inversiones). getLiquidityAccounts filtra esos afuera.
+    supabase
+      .from('assets')
+      .select('current_value, value_in_usd, currency')
+      .in('user_id', scope.visibleExpenseUserIds)
+      .eq('is_active', true),
+    period
+      ? supabase
+          .from('transactions')
+          .select('type, amount, payment_source, exclude_from_metrics, transaction_date, entry_method')
+          .in('user_id', scope.visibleExpenseUserIds)
+          .gte('transaction_date', ventanaStr)
+      : Promise.resolve({ data: [] as never[] }),
+    period
+      ? supabase
+          .from('income_entries')
+          .select('amount, entry_type, entry_date')
+          .in('user_id', scope.visibleIncomeUserIds)
+          .gte('entry_date', ventanaStr)
+      : Promise.resolve({ data: [] as never[] }),
+  ])
+
+  // ── Patrimonio neto ──
+  const activos_total = ((activosRes.data ?? []) as Array<Record<string, unknown>>)
+    .reduce((s, a) => s + usdAmount(a as Parameters<typeof usdAmount>[0]), 0)
+  const pasivos_total = ((pasivosRes.data ?? []) as Array<Record<string, unknown>>)
+    .reduce((s, l) => s + usdAmount(l as Parameters<typeof usdAmount>[0]), 0)
+  const patrimonio_neto = activos_total - pasivos_total
+  const debt_ratio = activos_total > 0 ? pasivos_total / activos_total : 0
+
+  if (!period) {
+    return {
+      ...vacio,
+      activos_total,
+      pasivos_total,
+      patrimonio_neto,
+      debt_ratio,
+      cuentas: await construirChips(supabase, cuentasLiquidez),
+      disponible_total: cuentasLiquidez.reduce((s, c) => s + Number(c.current_value), 0),
+    }
+  }
+
+  // ── Agregados del período ──
+  const transacciones = (txRes.data ?? []) as Array<{
+    type: string
+    amount: number | string
+    payment_source: string | null
+    exclude_from_metrics: boolean | null
+    transaction_date: string
+    entry_method: string | null
+  }>
+
+  const ingresos_periodo = ((entriesRes.data ?? []) as Array<{ amount: number | string; entry_type: string }>)
+    .reduce((s, e) => {
+      const amt = Number(e.amount)
+      return e.entry_type === 'deduction' ? s - amt : s + amt
+    }, 0)
+
+  const gastosLiquidez = transacciones.filter(t =>
+    countsAsLiquidityExpense({
+      type: t.type,
+      payment_source: t.payment_source as never,
+      exclude_from_metrics: t.exclude_from_metrics,
+    })
+  )
+  const gastos_periodo = gastosLiquidez.reduce((s, t) => s + Number(t.amount), 0)
+  const neto_periodo = ingresos_periodo - gastos_periodo
+  const retention_rate = ingresos_periodo > 0 ? neto_periodo / ingresos_periodo : 0
+
+  const precio_real_hora = await getPricePerHour(supabase, period.id, DEV_USER_ID)
+
+  // ── Cobertura de facturas: solo gastos posteriores a la migración ──
+  const gastosPostMigracion = transacciones.filter(
+    t => t.type === 'expense' && t.transaction_date >= FECHA_MIGRACION_ENTRY_METHOD
+  )
+  const receipt_coverage_pct =
+    gastosPostMigracion.length >= MINIMO_GASTOS_PARA_COBERTURA
+      ? Math.round(
+          (gastosPostMigracion.filter(t => t.entry_method === 'receipt_scan').length /
+            gastosPostMigracion.length) * 100
+        )
+      : null
+
+  // ── Deudas ──
+  const hoy = new Date()
+  // Nombre de la cuenta de débito automático: se resuelve contra las cuentas
+  // de liquidez que ya cargamos, sin una query extra.
+  const nombrePorCuenta = new Map(cuentasLiquidez.map(c => [c.id, c.name]))
+  const pasivos = (pasivosRes.data ?? []) as Liability[]
+
+  const deudas: HomeDebtRow[] = pasivos.map(raw => {
+    const liability: Liability = {
+      ...raw,
+      current_balance: Number(raw.current_balance),
+      credit_limit: raw.credit_limit != null ? Number(raw.credit_limit) : null,
+      interest_rate_pct: raw.interest_rate_pct != null ? Number(raw.interest_rate_pct) : null,
+      monthly_payment: raw.monthly_payment != null ? Number(raw.monthly_payment) : null,
+      late_fee_amount: raw.late_fee_amount != null ? Number(raw.late_fee_amount) : null,
+      minimum_payment: raw.minimum_payment != null ? Number(raw.minimum_payment) : null,
+    }
+
+    const { status, daysUntilDue, autoFallido } = getDebtStatus(liability, hoy)
+    const remaining = liability.current_balance
+
+    const creditUsagePct =
+      liability.liability_type === 'credit_card' && liability.credit_limit && liability.credit_limit > 0
+        ? Math.round((remaining / liability.credit_limit) * 100)
+        : null
+
+    const costOfInaction =
+      status === 'hoy' || status === 'pronto'
+        ? buildCostOfInaction(liability, remaining, daysUntilDue)
+        : null
+
+    const hoursOfLife =
+      precio_real_hora && precio_real_hora > 0 ? Math.round(remaining / precio_real_hora) : null
+
+    const autoDebitAccountName = liability.auto_debit_asset_id
+      ? nombrePorCuenta.get(liability.auto_debit_asset_id) ?? null
+      : null
+
+    return { liability, status, daysUntilDue, remaining, creditUsagePct, costOfInaction, hoursOfLife, autoFallido, autoDebitAccountName }
+  })
+
+  // Orden por urgencia; dentro de cada grupo, por daysUntilDue ascendente.
+  deudas.sort((a, b) => {
+    const orden = ORDEN_ESTADO[a.status] - ORDEN_ESTADO[b.status]
+    if (orden !== 0) return orden
+    const da = a.daysUntilDue ?? Number.MAX_SAFE_INTEGER
+    const db = b.daysUntilDue ?? Number.MAX_SAFE_INTEGER
+    return da - db
+  })
+
+  const cuentas = await construirChips(supabase, cuentasLiquidez)
+
+  return {
+    periodo_activo: { id: period.id, start_date: period.start_date, end_date: period.end_date ?? null },
+    ingresos_periodo,
+    gastos_periodo,
+    neto_periodo,
+    retention_rate,
+    precio_real_hora,
+    receipt_coverage_pct,
+    activos_total,
+    pasivos_total,
+    patrimonio_neto,
+    debt_ratio,
+    cuentas,
+    disponible_total: cuentas.reduce((s, c) => s + Number(c.account.current_value), 0),
+    deudas,
+    deudas_total: deudas.reduce((s, d) => s + d.remaining, 0),
+    atencion: deudas.filter(d => d.status === 'hoy' || d.status === 'pronto'),
+    currency: 'USD',
+  }
+}
+
+/**
+ * getLiquidityAccounts no trae holder_name / sync_mode / is_shared —
+ * se completan desde assets. Ver HANDOFF_HOME.md § 5.1 paso 3.
+ */
+async function construirChips(
+  supabase: ReturnType<typeof createAdminClient>,
+  cuentas: Awaited<ReturnType<typeof getLiquidityAccounts>>
+): Promise<HomeAccountChip[]> {
+  if (cuentas.length === 0) return []
+
+  const { data: extra } = await supabase
+    .from('assets')
+    .select('id, holder_name, sync_mode, is_shared')
+    .in('id', cuentas.map(c => c.id))
+
+  const porId = new Map(
+    (extra ?? []).map(a => [a.id, a as { id: string; holder_name: string | null; sync_mode: 'manual' | 'auto'; is_shared: boolean }])
+  )
+
+  return cuentas.map(account => {
+    const meta = porId.get(account.id)
+    return {
+      account: { ...account, current_value: Number(account.current_value) },
+      holderName: meta?.holder_name ?? null,
+      syncMode: meta?.sync_mode ?? 'manual',
+      isShared: Boolean(meta?.is_shared),
+    }
+  })
+}
+
+// ─── getExpenseFormData ───────────────────────────────────────────────────────
+
+/**
+ * Datos mínimos que necesita AddTransactionModal para el botón "Gasto".
+ * Se carga bajo demanda al abrir el modal — no en getHomeData, que tiene que
+ * ser rápido por ser la pantalla de arranque.
+ */
+export async function getExpenseFormData(): Promise<{
+  periodId: string | null
+  pricePerHour: number | null
+  categories: TransactionCategory[]
+  creditCardOptions: CreditCardOption[]
+  liquidityAccounts: Awaited<ReturnType<typeof getLiquidityAccounts>>
+  defaultPaymentSource: 'cash_debit' | 'credit_card'
+  defaultLiabilityId: string | null
+}> {
+  const DEV_USER_ID = await getDevUserId()
+  const supabase = createAdminClient()
+  const scope = await getHouseholdVisibilityScope(supabase, DEV_USER_ID)
+  const period = scope.activePeriod
+
+  const [catRes, cardsRes, cuentas, settingsRes] = await Promise.all([
+    supabase
+      .from('transaction_categories')
+      .select('*')
+      .or(`user_id.is.null,user_id.eq.${DEV_USER_ID}`)
+      .in('applies_to', ['expense', 'both']),
+    supabase
+      .from('liabilities')
+      .select('id, name, liability_type, current_balance, credit_limit, monthly_payment, currency')
+      .in('user_id', scope.visibleExpenseUserIds)
+      .eq('is_active', true)
+      .eq('liability_type', 'credit_card'),
+    getLiquidityAccounts(supabase, DEV_USER_ID, true),
+    supabase
+      .from('user_settings')
+      .select('default_payment_source, default_liability_id')
+      .eq('user_id', DEV_USER_ID)
+      .maybeSingle(),
+  ])
+
+  const creditCardOptions = ((cardsRes.data ?? []) as Array<Record<string, unknown>>).map(c => ({
+    id: String(c.id),
+    name: String(c.name),
+    liability_type: c.liability_type as string | undefined,
+    current_balance: Number(c.current_balance ?? 0),
+    credit_limit: c.credit_limit != null ? Number(c.credit_limit) : null,
+    monthly_payment: c.monthly_payment != null ? Number(c.monthly_payment) : null,
+    currency: String(c.currency ?? 'USD'),
+  })) as CreditCardOption[]
+
+  const defaultLiabilityId = (settingsRes.data?.default_liability_id as string | null) ?? null
+  const cardSigueDisponible = creditCardOptions.some(c => c.id === defaultLiabilityId)
+
+  return {
+    periodId: period?.id ?? null,
+    pricePerHour: period ? await getPricePerHour(supabase, period.id, DEV_USER_ID) : null,
+    categories: (catRes.data ?? []) as TransactionCategory[],
+    creditCardOptions,
+    liquidityAccounts: cuentas.map(c => ({ ...c, current_value: Number(c.current_value) })),
+    defaultPaymentSource:
+      settingsRes.data?.default_payment_source === 'credit_card' && cardSigueDisponible
+        ? 'credit_card'
+        : 'cash_debit',
+    defaultLiabilityId: cardSigueDisponible ? defaultLiabilityId : null,
+  }
+}
+
+// ─── payDebtFromAccount ───────────────────────────────────────────────────────
+
+/**
+ * Envoltorio delgado sobre las acciones que YA existen. No reimplementa lógica
+ * financiera: rutea a payOffCreditCard o a registerLiabilityPayment.
+ */
+export async function payDebtFromAccount(input: {
+  liability_id: string
+  liquidity_asset_id: string
+  amount: number
+  currency: string
+}): Promise<{ error: string | null; parcial?: boolean; restante?: number }> {
+  if (input.amount <= 0) return { error: 'El monto debe ser mayor a 0' }
+
+  const DEV_USER_ID = await getDevUserId()
+  const supabase = createAdminClient()
+  const household = await getHouseholdScope(supabase, DEV_USER_ID)
+
+  const { data: liability } = await supabase
+    .from('liabilities')
+    .select('*')
+    .eq('id', input.liability_id)
+    .eq('is_active', true)
+    .in('user_id', household.householdId ? household.memberUserIds : [DEV_USER_ID])
+    .maybeSingle()
+
+  if (!liability) return { error: 'Deuda no encontrada' }
+
+  const saldo = Number(liability.current_balance)
+  if (input.amount > saldo) return { error: 'El monto supera la deuda actual' }
+
+  // period_id sale del período activo. Sin período no se intenta el pago.
+  const scope = await getHouseholdVisibilityScope(supabase, DEV_USER_ID)
+  if (!scope.activePeriod) return { error: 'No hay un período activo' }
+
+  const resultado =
+    liability.liability_type === 'credit_card'
+      ? await payOffCreditCard({
+          liability_id: input.liability_id,
+          splits: [{ asset_id: input.liquidity_asset_id, amount: input.amount }],
+        }).then(r => ({ error: r.error }))
+      : await registerLiabilityPayment({
+          liability_id: input.liability_id,
+          liquidity_asset_id: input.liquidity_asset_id,
+          amount: input.amount,
+          currency: input.currency || liability.currency || 'USD',
+          transaction_date: new Date().toISOString().slice(0, 10),
+          period_id: scope.activePeriod.id,
+        })
+
+  if (resultado.error) return { error: resultado.error }
+
+  // ⚠️ Un pago parcial NO apaga la alerta.
+  // Sin esta condición, pagar $50 de una Visa de $890 marcaría la deuda como
+  // pagada, apagaría el color y la sacaría de "necesita tu atención" — llegando
+  // al vencimiento con $840 sin pagar y sin ninguna señal.
+  const umbral =
+    liability.minimum_payment != null
+      ? Number(liability.minimum_payment)
+      : liability.monthly_payment != null
+        ? Number(liability.monthly_payment)
+        : saldo
+
+  const cubreElCiclo = input.amount >= umbral
+  if (cubreElCiclo) {
+    await supabase
+      .from('liabilities')
+      .update({ last_paid_cycle: new Date().toISOString().slice(0, 10) })
+      .eq('id', input.liability_id)
+  }
+
+  revalidatePath('/home')
+  return {
+    error: null,
+    parcial: !cubreElCiclo,
+    restante: Math.max(0, saldo - input.amount),
+  }
+}
+
+// ─── markDebtVerified ─────────────────────────────────────────────────────────
+
+/** Para deudas en modo automático: el usuario no paga, confirma que el débito salió. */
+/**
+ * El usuario no paga: confirma que el débito automático salió. Y como salió de
+ * verdad, la app tiene que registrarlo — si solo marcáramos una bandera, el
+ * banco habría cobrado y el saldo de la cuenta quedaría inflado para siempre.
+ *
+ * Delega en payDebtFromAccount, que ya inserta la transacción, descuenta la
+ * cuenta con adjustLiquidityBalance (dejando la fila en liquidity_movements con
+ * related_liability_id) y baja el saldo de la deuda.
+ */
+export async function markDebtVerified(
+  liabilityId: string
+): Promise<{ error: string | null; parcial?: boolean; restante?: number }> {
+  const DEV_USER_ID = await getDevUserId()
+  const supabase = createAdminClient()
+  const household = await getHouseholdScope(supabase, DEV_USER_ID)
+
+  const { data: liability } = await supabase
+    .from('liabilities')
+    .select('*')
+    .eq('id', liabilityId)
+    .eq('is_active', true)
+    .in('user_id', household.householdId ? household.memberUserIds : [DEV_USER_ID])
+    .maybeSingle()
+
+  if (!liability) return { error: 'Deuda no encontrada' }
+  if (!liability.auto_debit_asset_id) {
+    return { error: 'Esta deuda no tiene una cuenta de débito atada. Editala y elegí de qué cuenta se debita.' }
+  }
+
+  // Mismo orden de preferencia que usa el botón en DebtRow (montoAutoDebito),
+  // para que el monto prometido y el cobrado no puedan divergir.
+  const monto =
+    liability.monthly_payment != null
+      ? Number(liability.monthly_payment)
+      : liability.minimum_payment != null
+        ? Number(liability.minimum_payment)
+        : Number(liability.current_balance)
+
+  return payDebtFromAccount({
+    liability_id: liabilityId,
+    liquidity_asset_id: liability.auto_debit_asset_id,
+    amount: monto,
+    currency: liability.currency || 'USD',
+  })
+}

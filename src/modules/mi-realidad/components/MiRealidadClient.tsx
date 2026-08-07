@@ -21,7 +21,7 @@ import {
   deleteIncomeEntry,
   deleteIncomeEntries,
 } from '../actions'
-import { RegisterPaymentModal } from './RegisterPaymentModal'
+import { RegisterPaymentModal } from '@/modules/core/components'
 import { IncomeSlider } from './IncomeSlider'
 import { useRouter } from 'next/navigation'
 

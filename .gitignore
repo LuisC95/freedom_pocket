@@ -34,3 +34,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Windows: metadata de "archivo descargado de internet" (alternate data streams)
+*:Zone.Identifier
