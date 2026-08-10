@@ -1,6 +1,7 @@
 import { createAdminClient } from '@/lib/supabase/server'
 import { assertServerRuntime } from '@/lib/assert-server-runtime'
 import { getHouseholdScope } from '@/lib/household'
+import { redondear2 } from '@/modules/dashboard/lib/metrics'
 import type { LiquidityAccount, LiquidityKind } from '@/types/liquidity'
 
 assertServerRuntime('liquidity')
@@ -156,7 +157,9 @@ export async function adjustLiquidityBalance(
   if (!canManage) return { error: 'Esta cuenta no permite manejo por otros miembros del household' }
 
   const currentBalance = Number(asset.current_value)
-  const nextBalance = currentBalance + input.delta
+  // Redondear antes de comparar y de guardar: sin esto un saldo que debería
+  // quedar en 0 puede dar -0.000000001 y disparar "saldo insuficiente".
+  const nextBalance = redondear2(currentBalance + input.delta)
   if (nextBalance < 0) return { error: `Saldo insuficiente en ${asset.name}` }
 
   const { error: updateError } = await supabase

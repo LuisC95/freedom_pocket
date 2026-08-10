@@ -9,13 +9,13 @@ import { createAdminClient } from '@/lib/supabase/server'
 import { getDevUserId } from '@/lib/dev-user'
 import { getHouseholdScope, getHouseholdVisibilityScope } from '@/lib/household'
 import { getLiquidityAccounts } from '@/lib/liquidity'
-import { countsAsLiquidityExpense, getPricePerHour, usdAmount, ventanaRodante } from '@/modules/dashboard/lib/metrics'
+import { countsAsLiquidityExpense, getPricePerHour, redondear2, usdAmount, ventanaRodante } from '@/modules/dashboard/lib/metrics'
 import { registerLiabilityPayment } from '@/modules/dashboard/actions'
 import { payOffCreditCard } from '@/modules/brujula/actions'
 import type { Liability } from '@/modules/brujula/types'
-import type { CreditCardOption, TransactionCategory } from '@/modules/dashboard/types'
-import type { HomeAccountChip, HomeData, HomeDebtRow } from '../types'
-import { buildCostOfInaction, getDebtStatus, ORDEN_ESTADO } from '@/modules/core/lib/debt-status'
+import type { CreditCardOption, RecurringTemplate, TransactionCategory } from '@/modules/dashboard/types'
+import type { HomeAccountChip, HomeData, HomeDebtRow, HomeFixedRow } from '../types'
+import { buildCostOfInaction, cubiertoEnCicloActual, diasHastaVencimiento, getDebtStatus, minimoDelCiclo, ORDEN_ESTADO } from '@/modules/core/lib/debt-status'
 
 /**
  * Fecha en que se aplicó la migración `home_operational_fields`.
@@ -50,6 +50,8 @@ export async function getHomeData(): Promise<HomeData> {
     debt_ratio: 0,
     cuentas: [],
     disponible_total: 0,
+    fijos: [],
+    fijos_total: 0,
     deudas: [],
     deudas_total: 0,
     atencion: [],
@@ -59,7 +61,7 @@ export async function getHomeData(): Promise<HomeData> {
   const { ventanaStr } = ventanaRodante()
 
   // ── Cuentas de liquidez + pasivos + movimientos del período, en paralelo ──
-  const [cuentasLiquidez, pasivosRes, activosRes, txRes, entriesRes] = await Promise.all([
+  const [cuentasLiquidez, pasivosRes, activosRes, fijosRes, txRes, entriesRes] = await Promise.all([
     getLiquidityAccounts(supabase, DEV_USER_ID, true),
     supabase
       .from('liabilities')
@@ -73,6 +75,13 @@ export async function getHomeData(): Promise<HomeData> {
       .select('current_value, value_in_usd, currency')
       .in('user_id', scope.visibleExpenseUserIds)
       .eq('is_active', true),
+    // Gastos fijos: viven en recurring_templates, no en liabilities.
+    supabase
+      .from('recurring_templates')
+      .select('*')
+      .in('user_id', scope.visibleExpenseUserIds)
+      .eq('is_active', true)
+      .eq('type', 'expense'),
     period
       ? supabase
           .from('transactions')
@@ -90,11 +99,13 @@ export async function getHomeData(): Promise<HomeData> {
   ])
 
   // ── Patrimonio neto ──
-  const activos_total = ((activosRes.data ?? []) as Array<Record<string, unknown>>)
-    .reduce((s, a) => s + usdAmount(a as Parameters<typeof usdAmount>[0]), 0)
-  const pasivos_total = ((pasivosRes.data ?? []) as Array<Record<string, unknown>>)
-    .reduce((s, l) => s + usdAmount(l as Parameters<typeof usdAmount>[0]), 0)
-  const patrimonio_neto = activos_total - pasivos_total
+  // Todos los totales se redondean a centavos: sumar floats en JS arrastra
+  // error binario y el número termina en pantalla con doce decimales.
+  const activos_total = redondear2(((activosRes.data ?? []) as Array<Record<string, unknown>>)
+    .reduce((s, a) => s + usdAmount(a as Parameters<typeof usdAmount>[0]), 0))
+  const pasivos_total = redondear2(((pasivosRes.data ?? []) as Array<Record<string, unknown>>)
+    .reduce((s, l) => s + usdAmount(l as Parameters<typeof usdAmount>[0]), 0))
+  const patrimonio_neto = redondear2(activos_total - pasivos_total)
   const debt_ratio = activos_total > 0 ? pasivos_total / activos_total : 0
 
   if (!period) {
@@ -105,7 +116,7 @@ export async function getHomeData(): Promise<HomeData> {
       patrimonio_neto,
       debt_ratio,
       cuentas: await construirChips(supabase, cuentasLiquidez),
-      disponible_total: cuentasLiquidez.reduce((s, c) => s + Number(c.current_value), 0),
+      disponible_total: redondear2(cuentasLiquidez.reduce((s, c) => s + Number(c.current_value), 0)),
     }
   }
 
@@ -119,11 +130,11 @@ export async function getHomeData(): Promise<HomeData> {
     entry_method: string | null
   }>
 
-  const ingresos_periodo = ((entriesRes.data ?? []) as Array<{ amount: number | string; entry_type: string }>)
+  const ingresos_periodo = redondear2(((entriesRes.data ?? []) as Array<{ amount: number | string; entry_type: string }>)
     .reduce((s, e) => {
       const amt = Number(e.amount)
       return e.entry_type === 'deduction' ? s - amt : s + amt
-    }, 0)
+    }, 0))
 
   const gastosLiquidez = transacciones.filter(t =>
     countsAsLiquidityExpense({
@@ -132,8 +143,8 @@ export async function getHomeData(): Promise<HomeData> {
       exclude_from_metrics: t.exclude_from_metrics,
     })
   )
-  const gastos_periodo = gastosLiquidez.reduce((s, t) => s + Number(t.amount), 0)
-  const neto_periodo = ingresos_periodo - gastos_periodo
+  const gastos_periodo = redondear2(gastosLiquidez.reduce((s, t) => s + Number(t.amount), 0))
+  const neto_periodo = redondear2(ingresos_periodo - gastos_periodo)
   const retention_rate = ingresos_periodo > 0 ? neto_periodo / ingresos_periodo : 0
 
   const precio_real_hora = await getPricePerHour(supabase, period.id, DEV_USER_ID)
@@ -200,6 +211,27 @@ export async function getHomeData(): Promise<HomeData> {
     return da - db
   })
 
+  // ── Gastos fijos ──
+  // Mismo motor de urgencia que las deudas: day_of_month hace de due_day, y
+  // last_confirmed_at hace de last_paid_cycle.
+  const fijos: HomeFixedRow[] = ((fijosRes.data ?? []) as RecurringTemplate[]).map(raw => {
+    const template = { ...raw, amount: Number(raw.amount) }
+    return {
+      template,
+      daysUntilDue: diasHastaVencimiento(template.day_of_month, hoy),
+      pendiente: !cubiertoEnCicloActual(template.last_confirmed_at, template.day_of_month, hoy),
+      accountName: template.liquidity_asset_id
+        ? nombrePorCuenta.get(template.liquidity_asset_id) ?? null
+        : null,
+    }
+  })
+
+  // Los pendientes primero, y dentro de cada grupo por cercanía al vencimiento.
+  fijos.sort((a, b) => {
+    if (a.pendiente !== b.pendiente) return a.pendiente ? -1 : 1
+    return (a.daysUntilDue ?? Number.MAX_SAFE_INTEGER) - (b.daysUntilDue ?? Number.MAX_SAFE_INTEGER)
+  })
+
   const cuentas = await construirChips(supabase, cuentasLiquidez)
 
   return {
@@ -215,9 +247,13 @@ export async function getHomeData(): Promise<HomeData> {
     patrimonio_neto,
     debt_ratio,
     cuentas,
-    disponible_total: cuentas.reduce((s, c) => s + Number(c.account.current_value), 0),
+    disponible_total: redondear2(cuentas.reduce((s, c) => s + Number(c.account.current_value), 0)),
+    fijos,
+    // Total propio. NO se suma a deudas_total ni afecta patrimonio_neto:
+    // un gasto fijo es un compromiso del mes, no un saldo que debas.
+    fijos_total: redondear2(fijos.reduce((s, f) => s + f.template.amount, 0)),
     deudas,
-    deudas_total: deudas.reduce((s, d) => s + d.remaining, 0),
+    deudas_total: redondear2(deudas.reduce((s, d) => s + d.remaining, 0)),
     atencion: deudas.filter(d => d.status === 'hoy' || d.status === 'pronto'),
     currency: 'USD',
   }
@@ -377,13 +413,7 @@ export async function payDebtFromAccount(input: {
   // Sin esta condición, pagar $50 de una Visa de $890 marcaría la deuda como
   // pagada, apagaría el color y la sacaría de "necesita tu atención" — llegando
   // al vencimiento con $840 sin pagar y sin ninguna señal.
-  const umbral =
-    liability.minimum_payment != null
-      ? Number(liability.minimum_payment)
-      : liability.monthly_payment != null
-        ? Number(liability.monthly_payment)
-        : saldo
-
+  const { monto: umbral } = minimoDelCiclo(liability as Liability)
   const cubreElCiclo = input.amount >= umbral
   if (cubreElCiclo) {
     await supabase

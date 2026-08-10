@@ -4,7 +4,8 @@ import { createAdminClient } from '@/lib/supabase/server'
 import { getDevUserId } from '@/lib/dev-user'
 import { getHouseholdScope, getHouseholdVisibilityScope } from '@/lib/household'
 import { adjustLiquidityBalance, getLiquidityAccounts } from '@/lib/liquidity'
-import { usdAmount } from '@/modules/dashboard/lib/metrics'
+import { getPricePerHour, usdAmount } from '@/modules/dashboard/lib/metrics'
+import { getOrCreateLiabilityPaymentCategory } from '@/modules/dashboard/lib/categories'
 import type {
   Asset, AssetInsert, AssetUpdate,
   Liability, LiabilityInsert, LiabilityUpdate,
@@ -464,11 +465,19 @@ export async function payOffCreditCard({
     .eq('is_active', true)
     .single()
 
+  // transactions.category_id es NOT NULL: sin esto el insert lo rechaza la DB
+  // y el pago de cualquier tarjeta falla entero.
+  const category = await getOrCreateLiabilityPaymentCategory(supabase, DEV_USER_ID)
+  if (!category) return { data: null, error: 'No se pudo preparar la categoría de pago de deuda' }
+
+  const pricePerHour = period ? await getPricePerHour(supabase, period.id, DEV_USER_ID) : null
+
   const { data: txn, error: txnError } = await supabase
     .from('transactions')
     .insert({
       user_id: DEV_USER_ID,
       period_id: period?.id ?? null,
+      category_id: category.id,
       type: 'expense',
       amount: totalAmount,
       currency: lib.currency ?? 'USD',
@@ -477,6 +486,7 @@ export async function payOffCreditCard({
       liability_id: null,
       liquidity_asset_id: splits[0].asset_id,
       exclude_from_metrics: true,
+      price_per_hour_snapshot: pricePerHour,
       notes: `Pago de deuda: ${lib.name}`,
     } as any)
     .select('id')

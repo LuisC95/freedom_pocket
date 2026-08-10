@@ -6,7 +6,8 @@ import { getDevUserId } from '@/lib/dev-user'
 import { getHouseholdScope, getHouseholdVisibilityScope } from '@/lib/household'
 import { adjustLiquidityBalance, getLiquidityAccounts } from '@/lib/liquidity'
 import type { ActionResult } from '@/types/actions'
-import { countsAsLiquidityExpense, getCompleteExpenseBucket, getPricePerHour, usdAmount, ventanaRodante } from '../lib/metrics'
+import { countsAsLiquidityExpense, getCompleteExpenseBucket, getPricePerHour, redondear2, usdAmount, ventanaRodante } from '../lib/metrics'
+import { getOrCreateLiabilityPaymentCategory } from '../lib/categories'
 import type {
   CreditCardOption,
   DashboardUserSettings,
@@ -686,7 +687,7 @@ async function adjustLiabilityBalance(
     .eq('id', liability_id)
     .single()
   if (!lib) return
-  const newBalance = Math.max(0, Number(lib.current_balance) + delta)
+  const newBalance = Math.max(0, redondear2(Number(lib.current_balance) + delta))
   await supabase
     .from('liabilities')
     .update({
@@ -909,40 +910,6 @@ export async function deleteTransaction(id: string): Promise<{ error: string | n
 }
 
 // ─── registerCCPayment ────────────────────────────────────────────────────────
-
-async function getOrCreateLiabilityPaymentCategory(
-  supabase: ReturnType<typeof createAdminClient>,
-  userId: string
-): Promise<{ id: string } | null> {
-  let { data: category } = await supabase
-    .from('transaction_categories')
-    .select('id')
-    .eq('user_id', userId)
-    .eq('name', 'Pago de deuda')
-    .maybeSingle()
-
-  if (!category) {
-    const { data: legacyCategory } = await supabase
-      .from('transaction_categories')
-      .select('id')
-      .eq('user_id', userId)
-      .eq('name', 'Pago de tarjeta')
-      .maybeSingle()
-    category = legacyCategory
-  }
-
-  if (!category) {
-    const { data: created, error } = await supabase
-      .from('transaction_categories')
-      .insert({ user_id: userId, name: 'Pago de deuda', applies_to: 'expense', is_custom: true })
-      .select('id')
-      .single()
-    if (error) return null
-    category = created
-  }
-
-  return category
-}
 
 export async function registerLiabilityPayment({
   liability_id,

@@ -12,6 +12,16 @@ import type { PaymentSource } from '../types'
 type AdminClient = ReturnType<typeof createAdminClient>
 
 /**
+ * Redondea a centavos. Toda aritmética de dinero en JS arrastra error binario
+ * (0.1 + 0.2 = 0.30000000000000004); sin esto termina guardado en la DB.
+ * Las columnas de monto son numeric(12,2) y redondean igual, pero el valor que
+ * sale de acá también se muestra y se compara, así que se redondea en origen.
+ */
+export function redondear2(n: number): number {
+  return Math.round((n + Number.EPSILON) * 100) / 100
+}
+
+/**
  * Valor de un activo o pasivo en USD. Si la moneda ya es USD usa el monto
  * nominal; si no, el convertido, con fallback al nominal.
  * Sirve para assets (current_value/value_in_usd) y liabilities (current_balance/balance_in_usd).

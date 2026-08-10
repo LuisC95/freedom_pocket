@@ -23,14 +23,32 @@ export const ESTADO_COLOR: Record<DebtStatus, { dot: string; text: string; bg: s
   pagado: { dot: '#2E7D52',                text: 'rgba(58,158,106,0.85)',  bg: 'rgba(46,125,82,0.15)',  border: 'rgba(46,125,82,0.42)' },
 }
 
+/** Piso y porcentaje de la fórmula de mínimo más común entre emisores. */
+const MINIMO_PISO = 25
+const MINIMO_PCT = 0.02
+
 /**
- * Color de la fila. Se deriva de la FECHA, no del modo de pago.
+ * Cuánto hay que pagar para dar el ciclo por cubierto.
  *
- * `status` dice qué acción hace falta (Verificar vs. Pagar); el color dice qué
- * tan inminente es. Son dos cosas distintas: una deuda automática que vence en
- * dos días es tan inminente como una manual, y antes se veía gris porque el
- * estado `auto` tapaba la fecha. Que es automática lo aclara el texto.
+ * El dato real SIEMPRE gana sobre el estimado. El estimado existe solo porque
+ * el fallback anterior era el saldo completo: una tarjeta sin mínimo ni cuota
+ * cargados solo se cerraba pagándola entera, que no es cómo funciona una
+ * tarjeta. `estimado` viaja para que la UI pueda decir que el número es
+ * derivado — el mínimo verdadero lo fija el emisor y puede incluir intereses
+ * y cargos del mes.
  */
+export function minimoDelCiclo(l: Liability): { monto: number; estimado: boolean } {
+  const saldo = Number(l.current_balance)
+  if (l.minimum_payment != null) return { monto: Number(l.minimum_payment), estimado: false }
+  if (l.monthly_payment != null) return { monto: Number(l.monthly_payment), estimado: false }
+  if (l.liability_type === 'credit_card') {
+    // Topeado al saldo: una tarjeta con $10 no puede tener un mínimo de $25.
+    return { monto: Math.min(Math.max(MINIMO_PISO, saldo * MINIMO_PCT), saldo), estimado: true }
+  }
+  // Préstamos y demás sin datos: no hay concepto de mínimo, se pide el total.
+  return { monto: saldo, estimado: false }
+}
+
 export type NivelUrgencia = 'pagado' | 'alta' | 'media' | 'ninguna'
 
 export function nivelDeUrgencia(status: DebtStatus, daysUntilDue: number | null): NivelUrgencia {
@@ -48,6 +66,14 @@ const COLOR_POR_NIVEL: Record<NivelUrgencia, keyof typeof ESTADO_COLOR> = {
   ninguna: 'neutro',
 }
 
+/**
+ * Color de la fila. Se deriva de la FECHA, no del modo de pago.
+ *
+ * `status` dice qué acción hace falta (Verificar vs. Pagar); el color dice qué
+ * tan inminente es. Son dos cosas distintas: una deuda automática que vence en
+ * dos días es tan inminente como una manual, y antes se veía gris porque el
+ * estado `auto` tapaba la fecha. Que es automática lo aclara el texto.
+ */
 export function colorDeEstado(
   status: DebtStatus,
   daysUntilDue: number | null
@@ -98,7 +124,7 @@ function aMedianoche(d: Date): Date {
   return new Date(d.getFullYear(), d.getMonth(), d.getDate())
 }
 
-function diferenciaEnDias(desde: Date, hasta: Date): number {
+export function diferenciaEnDias(desde: Date, hasta: Date): number {
   const MS_DIA = 24 * 60 * 60 * 1000
   return Math.round((aMedianoche(hasta).getTime() - aMedianoche(desde).getTime()) / MS_DIA)
 }
@@ -122,10 +148,21 @@ function parseISODate(iso: string): Date | null {
 }
 
 /**
- * ¿El último pago registrado cae dentro del ciclo actual?
+ * Días hasta el vencimiento de ESTE mes. Negativo = ya venció.
+ * Lo usan las deudas y los gastos fijos: un fijo que vence en dos días es tan
+ * inminente como una deuda, y tiene que verse igual.
+ */
+export function diasHastaVencimiento(dueDay: number | null, today: Date): number | null {
+  if (dueDay == null) return null
+  return diferenciaEnDias(today, vencimientoEnMes(today.getFullYear(), today.getMonth(), dueDay))
+}
+
+/**
+ * ¿La obligación ya quedó cubierta en el ciclo actual?
+ * Para deudas mira last_paid_cycle; para gastos fijos, last_confirmed_at.
  * Sin due_day no hay ciclo definido: se usa el mes calendario como aproximación.
  */
-function pagadoEnCicloActual(
+export function cubiertoEnCicloActual(
   lastPaidCycle: string | null,
   dueDay: number | null,
   today: Date
@@ -156,11 +193,9 @@ export function getDebtStatus(
   const esAuto = liability.payment_mode === 'auto'
 
   // daysUntilDue se mide contra el vencimiento de ESTE mes. Negativo = ya venció.
-  const daysUntilDue = dueDay == null
-    ? null
-    : diferenciaEnDias(today, vencimientoEnMes(today.getFullYear(), today.getMonth(), dueDay))
+  const daysUntilDue = diasHastaVencimiento(dueDay, today)
 
-  const yaPagado = pagadoEnCicloActual(liability.last_paid_cycle, dueDay, today)
+  const yaPagado = cubiertoEnCicloActual(liability.last_paid_cycle, dueDay, today)
 
   // Regla 1 — pagado en el ciclo actual.
   if (yaPagado) return { status: 'pagado', daysUntilDue, autoFallido: false }

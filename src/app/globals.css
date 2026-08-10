@@ -114,6 +114,12 @@
     /* Layout */
     --fc-sidebar-width:    68px;
     --fc-bottomnav-height: 60px;
+    /* Huella REAL del nav inferior: h-[66px] + mb-3 (12px).
+       --fc-bottomnav-height quedó en 60px y otras cinco pantallas lo usan como
+       colchón (siempre con +104px de holgura), así que no se toca para no
+       moverlas. Lo que se ancle pegado al nav tiene que usar este token. */
+    --fc-bottomnav-outer:  78px;
+    --fc-actionbar-height: 66px;
     --fc-content-max:      672px;
 
     /* ── shadcn/ui tokens ── */
@@ -208,6 +214,32 @@
   @keyframes fcOrbDrift {
     from { transform: translate(0,0) scale(1); }
     to   { transform: translate(40px,30px) scale(1.08); }
+  }
+
+  /* ── Barra de acciones de la Home ──
+     Va apoyada JUSTO encima del nav inferior. Antes se anclaba a
+     --fc-bottomnav-height (60px) mientras el nav ocupa 78px, y se pisaban 18px;
+     como el nav va en z-40 y la barra en z-30, el nav le tapaba la base.
+     Ahora comparten token, así que no pueden volver a desfasarse. */
+  .fc-home-actionbar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    /* +8px: si se apoyan sin aire las dos píldoras se leen como una sola pieza partida. */
+    bottom: calc(var(--fc-bottomnav-outer) + 8px + env(safe-area-inset-bottom, 0px));
+    z-index: 30;
+    padding: 0 16px;
+    /* El contenedor cruza toda la pantalla pero solo la píldora es visible:
+       sin esto, los costados transparentes se comerían el scroll. */
+    pointer-events: none;
+  }
+  .fc-home-actionbar > * { pointer-events: auto; }
+
+  @media (min-width: 768px) {
+    /* En desktop el nav inferior no se renderiza (md:hidden). */
+    .fc-home-actionbar {
+      bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+    }
   }
 
   /* ── Fondo de la Home ──

@@ -4,6 +4,7 @@
 // ============================================================
 import type { Liability } from '@/modules/brujula/types'
 import type { LiquidityAccount } from '@/types/liquidity'
+import type { RecurringTemplate } from '@/modules/dashboard/types'
 import type { DebtStatus } from '@/modules/core/lib/debt-status'
 
 // El estado y su paleta viven en core: los comparten la Home y LiabilityModal.
@@ -21,6 +22,21 @@ export interface HomeDebtRow {
   autoFallido: boolean
   /** Nombre de la cuenta de la que se debita. Solo en modo automático. */
   autoDebitAccountName: string | null
+}
+
+/**
+ * Gasto fijo recurrente: renta, seguros, suscripciones.
+ *
+ * Se modelan como recurring_templates y NO como pasivos, a propósito: no son
+ * deuda, y al vivir en otra tabla no pueden colarse en deudas_total,
+ * patrimonio_neto ni debt_ratio por descuido.
+ */
+export interface HomeFixedRow {
+  template: RecurringTemplate
+  daysUntilDue: number | null
+  /** Todavía no se registró el pago de este ciclo. */
+  pendiente: boolean
+  accountName: string | null
 }
 
 export interface HomeAccountChip {
@@ -50,6 +66,10 @@ export interface HomeData {
   // Tira Disponible
   cuentas: HomeAccountChip[]
   disponible_total: number
+
+  // Gastos fijos — total aparte, NO se suma a las deudas
+  fijos: HomeFixedRow[]
+  fijos_total: number
 
   // Deudas
   deudas: HomeDebtRow[]

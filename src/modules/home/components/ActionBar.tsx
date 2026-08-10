@@ -46,15 +46,21 @@ export function ActionBar({
   ]
 
   return (
-    <div style={{
-      position: 'fixed', left: 0, right: 0,
-      bottom: 'var(--fc-bottomnav-height, 60px)',
-      zIndex: 15, padding: '10px 12px 12px',
-      background: 'linear-gradient(180deg, rgba(7,14,10,0) 0%, rgba(7,14,10,0.92) 34%, #070E0A 100%)',
-      backdropFilter: 'blur(10px)',
-      WebkitBackdropFilter: 'blur(10px)',
-    }}>
-      <div style={{ display: 'flex', gap: '7px', alignItems: 'stretch', maxWidth: '640px', margin: '0 auto' }}>
+    // El posicionamiento vive en .fc-home-actionbar para poder compartir el
+    // token de altura del nav y ajustar el anclaje en desktop.
+    <div className="fc-home-actionbar">
+      {/* Mismo material que el nav: vidrio translúcido flotante, no una franja
+          opaca. Así las dos barras se leen como un sistema y no como dos pisos. */}
+      <div style={{
+        display: 'flex', gap: '7px', alignItems: 'stretch',
+        maxWidth: '640px', margin: '0 auto',
+        padding: '8px', borderRadius: '20px',
+        background: 'rgba(8,18,12,0.80)',
+        backdropFilter: 'blur(24px)',
+        WebkitBackdropFilter: 'blur(24px)',
+        border: '1px solid rgba(255,255,255,0.10)',
+        boxShadow: '0 8px 32px rgba(0,0,0,0.4)',
+      }}>
         {acciones.map(a => {
           const deshabilitado = a.motivo != null
           return (

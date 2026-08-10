@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import type { HomeAccountChip, HomeDebtRow } from '../types'
 import { TEXTO, money } from './estilos'
+import { minimoDelCiclo } from '@/modules/core/lib/debt-status'
 
 export interface EstadoPago {
   deuda: HomeDebtRow
@@ -33,7 +34,7 @@ export function InlinePayFlow({
   const { deuda, cuenta, monto } = estado
   const saldoDeuda = deuda.remaining
   const totalSugerido = deuda.liability.monthly_payment ?? saldoDeuda
-  const minimo = deuda.liability.minimum_payment
+  const minimo = minimoDelCiclo(deuda.liability)
 
   // Validaciones: el monto no puede superar la deuda ni el saldo de la cuenta.
   let error: string | null = null
@@ -47,11 +48,13 @@ export function InlinePayFlow({
 
   const puedeConfirmar = Boolean(cuenta) && monto != null && monto > 0 && !error && !pendiente
 
+  // El mínimo ahora existe siempre: si no está cargado se estima. Antes esta
+  // opción desaparecía y quedaba "Otro monto", así que no había forma de pagar
+  // el mínimo de una tarjeta sin cargarlo a mano primero.
   const opciones: { label: string; valor: number | null; libre?: boolean }[] = [
     { label: 'Pago total', valor: Math.min(totalSugerido, saldoDeuda) },
-    minimo != null
-      ? { label: 'Pago mínimo', valor: Math.min(minimo, saldoDeuda) }
-      : { label: 'Otro monto', valor: null, libre: true },
+    { label: 'Pago mínimo', valor: Math.min(minimo.monto, saldoDeuda) },
+    { label: 'Otro monto', valor: null, libre: true },
   ]
 
   return (
@@ -96,6 +99,14 @@ export function InlinePayFlow({
           )
         })}
       </div>
+
+      {/* Si el mínimo es derivado hay que decirlo: el real lo fija el emisor y
+          puede incluir intereses y cargos del mes. */}
+      {minimo.estimado && (
+        <div style={{ fontSize: '10px', color: TEXTO.tenue, marginTop: '-4px', marginBottom: '10px', lineHeight: 1.4 }}>
+          El mínimo es estimado. Cargá el de tu estado de cuenta para que sea exacto.
+        </div>
+      )}
 
       {abrirLibre && (
         <input

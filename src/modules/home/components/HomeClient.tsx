@@ -3,12 +3,13 @@
 import { useEffect, useRef, useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
-import { AssetModal, LiabilityModal, ScanBalancesModal, RegisterPaymentModal } from '@/modules/core/components'
+import { AssetModal, LiabilityModal, ScanBalancesModal, RegisterPaymentModal, FixedExpenseModal } from '@/modules/core/components'
 import { AddTransactionModal } from '@/modules/dashboard/components/AddTransactionModal'
 import { deleteLiability } from '@/modules/brujula/actions'
+import { approveRecurringTransaction, deleteRecurringTemplate } from '@/modules/dashboard/actions'
 import type { Asset } from '@/modules/brujula/types'
 import type { Income } from '@/modules/mi-realidad/types'
-import type { HomeAccountChip, HomeData, HomeDebtRow } from '../types'
+import type { HomeAccountChip, HomeData, HomeDebtRow, HomeFixedRow } from '../types'
 import { getExpenseFormData, markDebtVerified, payDebtFromAccount } from '../actions'
 import { TEXTO, labelMicro, money } from './estilos'
 import { NetWorthBar } from './NetWorthBar'
@@ -16,6 +17,7 @@ import { PeriodSummaryCard } from './PeriodSummaryCard'
 import { AvailableStrip } from './AvailableStrip'
 import { AttentionSection } from './AttentionSection'
 import { DebtRow, montoAutoDebito } from './DebtRow'
+import { FixedRow } from './FixedRow'
 import { ActionBar } from './ActionBar'
 import { InlinePayFlow, type EstadoPago } from './InlinePayFlow'
 
@@ -24,6 +26,8 @@ type Modal =
   | { tipo: 'cuenta-editar'; asset: Asset }
   | { tipo: 'deuda-nueva' }
   | { tipo: 'deuda-editar'; row: HomeDebtRow }
+  | { tipo: 'fijo-nuevo' }
+  | { tipo: 'fijo-editar'; row: HomeFixedRow }
   | { tipo: 'escanear-saldo' }
   | { tipo: 'gasto' }
   | { tipo: 'ingreso' }
@@ -119,6 +123,34 @@ export function HomeClient({ data, incomes }: { data: HomeData; incomes: Income[
     })
   }
 
+  function registrarFijo(row: HomeFixedRow) {
+    setError(null)
+    startTransition(async () => {
+      const res = await approveRecurringTransaction(row.template.id)
+      if (res.error) { setError(res.error); return }
+      const desde = row.accountName ? ` desde ${row.accountName}` : ''
+      setToast({ title: `Registrado · ${row.template.name}`, sub: `${money(row.template.amount)}${desde}` })
+      router.refresh()
+    })
+  }
+
+  function eliminarFijo(row: HomeFixedRow) {
+    startTransition(async () => {
+      const res = await deleteRecurringTemplate(row.template.id)
+      if (res.error) { setError(res.error); return }
+      setToast({ title: `Eliminado · ${row.template.name}`, sub: 'ya no aparece en la app' })
+      router.refresh()
+    })
+  }
+
+  /** El modal de fijos necesita categorías y cuentas; se cargan bajo demanda. */
+  function abrirFijo(modalPedido: Modal) {
+    startTransition(async () => {
+      if (!datosGasto) setDatosGasto(await getExpenseFormData())
+      setModal(modalPedido)
+    })
+  }
+
   function verDetalle(row: HomeDebtRow) {
     setPago(null)
     setDeudaExpandida(row.liability.id)
@@ -164,7 +196,12 @@ export function HomeClient({ data, incomes }: { data: HomeData; incomes: Income[
       {/* Fondo estático — reemplaza a los orbes en /home (costo de GPU cero) */}
       <div className="fc-home-bg" aria-hidden="true" />
 
-      <div style={{ position: 'relative', zIndex: 1, paddingBottom: '172px' }}>
+      <div style={{
+        position: 'relative', zIndex: 1,
+        // Despeja el nav + la barra de acciones. Derivado de los tokens para que
+        // no vuelva a quedar desfasado si alguna de las dos cambia de alto.
+        paddingBottom: 'calc(var(--fc-bottomnav-outer) + var(--fc-actionbar-height) + 24px + env(safe-area-inset-bottom, 0px))',
+      }}>
         <NetWorthBar patrimonioNeto={data.patrimonio_neto} debtRatio={data.debt_ratio} />
         <PeriodSummaryCard data={data} />
 
@@ -251,6 +288,50 @@ export function HomeClient({ data, incomes }: { data: HomeData; incomes: Income[
           )}
         </div>
 
+        {/* ── Gastos fijos ── total propio, NO se suma a las deudas ── */}
+        <div style={{ padding: '20px 16px 0' }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '9px' }}>
+            <div style={labelMicro}>fijos del mes</div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+              <div style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', color: TEXTO.medio }}>
+                {money(data.fijos_total)}
+              </div>
+              <button type="button" className="ghost-btn" onClick={() => abrirFijo({ tipo: 'fijo-nuevo' })} aria-label="Agregar gasto fijo">
+                +
+              </button>
+            </div>
+          </div>
+
+          {data.fijos.length > 0 ? (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+              {data.fijos.map(row => (
+                <FixedRow
+                  key={row.template.id}
+                  row={row}
+                  pendiente={pendiente}
+                  onRegistrar={() => registrarFijo(row)}
+                  onEditar={() => abrirFijo({ tipo: 'fijo-editar', row })}
+                  onEliminar={() => eliminarFijo(row)}
+                />
+              ))}
+            </div>
+          ) : (
+            <div style={{ padding: '18px 16px', borderRadius: '14px', border: '1px dashed rgba(255,255,255,0.12)', background: 'rgba(255,255,255,0.03)', textAlign: 'center' }}>
+              <div style={{ fontSize: '13px', color: TEXTO.primario, marginBottom: '5px' }}>Sin gastos fijos cargados</div>
+              <div style={{ fontSize: '11px', color: TEXTO.medio, lineHeight: 1.5 }}>
+                Renta, seguros, suscripciones. No son deuda, así que no suman a tu total.
+              </div>
+              <button
+                type="button"
+                onClick={() => abrirFijo({ tipo: 'fijo-nuevo' })}
+                style={{ marginTop: '12px', padding: '9px 14px', borderRadius: '10px', background: 'rgba(46,125,82,0.22)', border: '1px solid rgba(58,158,106,0.40)', fontSize: '12px', color: TEXTO.verde, cursor: 'pointer' }}
+              >
+                + Agregar gasto fijo
+              </button>
+            </div>
+          )}
+        </div>
+
         <div style={{ padding: '16px 16px 0', textAlign: 'center' }}>
           <div style={{ fontSize: '11px', color: TEXTO.tenue }}>
             Historial, gráficas y presupuestos en{' '}
@@ -262,7 +343,8 @@ export function HomeClient({ data, incomes }: { data: HomeData; incomes: Income[
       {toast && (
         <div style={{
           position: 'fixed', left: '16px', right: '16px',
-          bottom: 'calc(var(--fc-bottomnav-height, 60px) + 86px)', zIndex: 30,
+          bottom: 'calc(var(--fc-bottomnav-outer) + var(--fc-actionbar-height) + 12px + env(safe-area-inset-bottom, 0px))',
+          zIndex: 35,
           padding: '12px 14px', borderRadius: '12px',
           background: 'rgba(46,125,82,0.92)', border: '1px solid rgba(77,201,138,0.5)',
           display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px',
@@ -292,6 +374,16 @@ export function HomeClient({ data, incomes }: { data: HomeData; incomes: Income[
       {modal?.tipo === 'deuda-nueva' && <LiabilityModal liquidityAccounts={cuentasPlanas} onClose={() => setModal(null)} onSaved={refrescar} />}
       {modal?.tipo === 'deuda-editar' && <LiabilityModal liability={modal.row.liability} liquidityAccounts={cuentasPlanas} onClose={() => setModal(null)} onSaved={refrescar} />}
       {modal?.tipo === 'escanear-saldo' && <ScanBalancesModal onClose={() => setModal(null)} onSaved={refrescar} />}
+
+      {(modal?.tipo === 'fijo-nuevo' || modal?.tipo === 'fijo-editar') && datosGasto && (
+        <FixedExpenseModal
+          template={modal.tipo === 'fijo-editar' ? modal.row.template : undefined}
+          categories={datosGasto.categories}
+          liquidityAccounts={datosGasto.liquidityAccounts}
+          onClose={() => setModal(null)}
+          onSaved={refrescar}
+        />
+      )}
 
       {modal?.tipo === 'gasto' && datosGasto?.periodId && (
         <AddTransactionModal
