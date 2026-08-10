@@ -1,18 +1,85 @@
 # Freedom Pocket — Contexto de Desarrollo
 
-## Estado Actual (29-abr-2026)
+## Estado Actual (10-ago-2026)
 
 ### Git
-- Branch: `main`
-- Base vigente: `9d06a76` — `Redesign M4 ideas workflow`
-- Ajuste posterior: responsive/espaciado de M4 v2 con shell `ideas-v2-page` y mini chat reposicionado
+- Branch de trabajo: `feat/home-operacion-diaria` (`main` local apunta al mismo commit)
+- **`origin/main` está en `755594b`: al remoto le faltan los dos commits de la Home.**
+  El push queda pendiente porque la clave SSH tiene passphrase y no hay `ssh-agent`.
 
 ### Commits recientes relevantes
 | SHA | Descripción |
 |-----|-------------|
+| `4016524` | Pago de tarjetas, decimales, gastos fijos y mínimo estimado |
+| `69d4a4a` | Home — pantalla de operación diaria (fases 1–8 de `HANDOFF_HOME.md`) |
+| `755594b` | Último commit en el remoto |
 | `9d06a76` | Rediseña M4 Ideas como flujo Mapa/Cazador/Banco/Sprint |
-| `0bc9190` | Ajusta layout móvil del chat de ideas previo |
-| `d0c91f9` | Último commit de M4 v1 conversacional en remoto antes del rediseño |
+
+---
+
+## Home — pantalla de operación diaria
+
+`/home` es el destino post-login y concentra las acciones diarias. Dashboard y
+Brújula pasaron a ser **vistas de análisis**. Fuente de verdad del diseño:
+`Handoff/HANDOFF_HOME.md`.
+
+### Estructura
+- `src/modules/home/` — `actions/`, `components/` (11 componentes), `types/`
+- `src/modules/core/` — módulo **compartido**: los 4 modales de alta/edición
+  (`AssetModal`, `LiabilityModal`, `ScanBalancesModal`, `RegisterPaymentModal`),
+  el nuevo `FixedExpenseModal`, y `lib/debt-status.ts`
+- `src/modules/dashboard/lib/` — helpers que no pueden vivir en un módulo
+  `'use server'` porque este solo exporta funciones async: `metrics.ts`
+  (`countsAsLiquidityExpense`, `getPricePerHour`, `usdAmount`, `redondear2`,
+  `ventanaRodante`) y `categories.ts`
+
+### Motor de urgencia (`core/lib/debt-status.ts`)
+Lógica pura, sin DB. Lo comparten la Home, `LiabilityModal` y los gastos fijos.
+
+- `getDebtStatus()` — 6 reglas **en orden**. La regla 2 (débito automático
+  vencido hace más de 3 días y sin registrar → `hoy` + `autoFallido`) no es
+  opcional: sin ella una deuda automática que nunca se cobró no pide nada.
+- `colorDeEstado()` — el color sale de la **fecha**, no del modo de pago. Una
+  deuda automática que vence en dos días es tan inminente como una manual.
+- `minimoDelCiclo()` — dato real primero; para tarjetas sin datos estima
+  `max($25, 2% del saldo)` topeado al saldo, y marca el resultado como estimado.
+- Meses cortos: `due_day 31` en un mes de 30 vence el último día.
+
+### Reglas de dinero que no se deben aflojar
+- **Un pago parcial no apaga la alerta**: `last_paid_cycle` solo se setea si el
+  monto llega al mínimo del ciclo.
+- **Verificar un débito automático registra el cargo real** contra la cuenta
+  atada (`liabilities.auto_debit_asset_id`). Si solo marcara una bandera, el
+  banco cobraría y el saldo de la cuenta quedaría inflado.
+- **Los gastos fijos no son deuda.** Van en `recurring_templates`, no en
+  `liabilities`, justamente para que no puedan sumar a `deudas_total`,
+  `patrimonio_neto` ni `debt_ratio`.
+
+### Migraciones aplicadas (por MCP; los `.sql` locales son registro documental)
+| Nombre | Qué hace |
+|---|---|
+| `home_operational_fields` | 10 campos operativos + índice por `due_day` |
+| `liability_auto_debit_account` | `auto_debit_asset_id` con FK a `assets` |
+| `amounts_two_decimals` | 6 columnas de monto a `numeric(12,2)` |
+| `recurring_amount_two_decimals` | ídem para `recurring_templates` |
+
+`liability_auto_debit_account` **no lleva CHECK** que exija cuenta cuando
+`payment_mode = 'auto'`: ya existían pasivos en ese estado sin cuenta, y un
+CHECK haría fallar cualquier `update` sobre esas filas con un error crudo de
+Postgres. La regla se valida en `LiabilityModal`.
+
+### Pruebas
+Suite pura de **56 casos** en `test-debt-status.js` (scratchpad, no versionada):
+estados, meses cortos, cruce de año, bordes del ciclo, color por urgencia y
+mínimo estimado. Recompilar con:
+```
+npx tsc src/modules/core/lib/debt-status.ts --outDir <dir> --module commonjs --target es2020 --skipLibCheck
+```
+
+### ⚠️ `tsc` puede mentir con el dev server corriendo
+Next genera `.next/dev/types/validator.ts` con un comentario mal formado que
+**aborta `tsc` y enmascara errores reales del código**. Verificar siempre con un
+tsconfig que excluya `.next/`, o con el dev server apagado y `.next` borrado.
 
 ---
 
@@ -99,14 +166,18 @@ Pendiente confirmar/aplicar migraciones reales para estas tablas si no existen e
 
 ## Verificación Reciente
 
-- `npx tsc --noEmit` pasa limpio después del rediseño y después del ajuste responsive.
+- `tsc` en 0 y `npm run build` limpio (20 rutas) al cierre de `4016524`.
+- Las 6 pantallas responden 200 sin errores en el log del dev server.
+- Probado contra la DB real y revertido a la línea base: alta/edición/borrado de
+  cuentas y deudas, registro de pago, cargo de un débito automático, pago de
+  tarjeta y de préstamo, y que un gasto fijo no mueva ningún total de deuda.
 - El código local ya no referencia componentes principales de M4 v1 como `IdeaChat`, `IdeasPage`, `ChatPageClient`, `PhaseBar`, etc.
 
 ---
 
 ## Deuda técnica abierta — rendimiento de fondos y superficies glass
 
-Anotado durante la Fase 3 de `HANDOFF_HOME.md` (2026-08-06). **Fuera del alcance de esa entrega.**
+Anotado durante la Fase 3 de `HANDOFF_HOME.md` (2026-08-06). **Sigue abierto.**
 
 - Los orbes animados (`.fc-bg-orb*` en `globals.css`) usan `filter: blur(80px)` sobre
   elementos con animación infinita. Hoy se suprimen **solo en `/home`**, vía el componente
@@ -121,6 +192,20 @@ Anotado durante la Fase 3 de `HANDOFF_HOME.md` (2026-08-06). **Fuera del alcance
 
 ## Pendientes
 
+### Home
+- **Pushear los dos commits**: `origin/main` está en `755594b`. Requiere
+  `ssh-agent` con la passphrase de `~/.ssh/id_ed25519`.
+- Verificación visual en móvil real a 380px: la nav con 6 ítems, la barra de
+  acciones, y la sección de fijos con las 13 plantillas ya cargadas — puede
+  quedar larga y quizás convenga colapsarla.
+- Probar a mano lo que no se puede automatizar sin navegador: que los activos
+  **no líquidos** conserven Editar/Eliminar en Brújula, y el flujo de pago de
+  3 toques de punta a punta.
+- `Handoff/HANDOFF_HOME.md` § Cabos sueltos: decidir si la foto de la factura se
+  guarda en la nube o se descarta (solo está decidido que **no** va al
+  dispositivo); alta rápida de cuenta con 3 campos; motor de conciliación.
+
+### Anteriores
 - Confirmar que el deploy Vercel está usando `9d06a76` o superior.
 - Aplicar/verificar schema DB para M4 v2.
 - Probar end-to-end:
