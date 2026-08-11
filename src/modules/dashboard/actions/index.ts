@@ -20,6 +20,7 @@ import type {
   RecurringTemplate,
   RecurringFrequency,
   RecurringTemplateInsert,
+  EntryMethod,
   TransactionGroup,
   MonthlySnapshot,
   DashboardMetrics,
@@ -30,6 +31,16 @@ import type {
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
 const MONTH_LABELS = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic']
+
+/**
+ * Casi todo lo que se registra acá se ve en las DOS pantallas. Antes varias de
+ * estas acciones no revalidaban nada y otras solo /dashboard, así que la Home
+ * mostraba datos viejos hasta recargar de nuevo.
+ */
+function revalidarPantallas() {
+  revalidatePath('/dashboard')
+  revalidatePath('/home')
+}
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 function mapCategory(raw: any): TransactionCategory {
@@ -758,7 +769,7 @@ export async function createTransaction(
   }
 
   await recalculateBudgetAvgs(DEV_USER_ID)
-  revalidatePath('/dashboard')
+  revalidarPantallas()
   return { data: mapTransaction(row), error: null }
 }
 
@@ -833,7 +844,7 @@ export async function updateTransaction(
     }
   }
 
-  revalidatePath('/dashboard')
+  revalidarPantallas()
   return { data: mapTransaction(row), error: null }
 }
 
@@ -905,7 +916,7 @@ export async function deleteTransaction(id: string): Promise<{ error: string | n
   }
 
   await recalculateBudgetAvgs(DEV_USER_ID)
-  revalidatePath('/dashboard')
+  revalidarPantallas()
   return { error: null }
 }
 
@@ -988,6 +999,7 @@ export async function registerLiabilityPayment({
 
   await adjustLiabilityBalance(supabase, liability_id, -amount)
   await recalculateBudgetAvgs(DEV_USER_ID)
+  revalidarPantallas()
   return { error: null }
 }
 
@@ -1294,8 +1306,15 @@ export async function getPendingRecurringTransactions(): Promise<RecurringTempla
 // ─── approveRecurringTransaction ─────────────────────────────────────────────
 
 export async function approveRecurringTransaction(
-  template_id: string
+  template_id: string,
+  /** Permite registrar el monto REAL (una factura de luz nunca coincide con la
+   *  plantilla) y de dónde vino el dato. Opcional: sin esto se comporta igual
+   *  que antes, así que los llamadores del Dashboard no cambian. */
+  opciones?: { amount?: number; entry_method?: EntryMethod }
 ): Promise<{ error: string | null }> {
+  if (opciones?.amount != null && !(opciones.amount > 0)) {
+    return { error: 'El monto debe ser mayor a 0' }
+  }
   const DEV_USER_ID = await getDevUserId()
   const supabase = createAdminClient()
 
@@ -1306,6 +1325,10 @@ export async function approveRecurringTransaction(
 
   if (!template) return { error: 'Plantilla no encontrada' }
   if (!period) return { error: 'Sin período activo' }
+
+  // Un solo monto para TODO el flujo. Si el insert y los ajustes de saldo
+  // usaran números distintos, la transacción y la cuenta dirían cosas distintas.
+  const monto = redondear2(opciones?.amount ?? Number(template.amount))
 
   const pricePerHour = await getPricePerHour(supabase, period.id, DEV_USER_ID)
   const isLiabilityPayment =
@@ -1322,13 +1345,14 @@ export async function approveRecurringTransaction(
     liability_id: isLiabilityPayment ? null : template.liability_id ?? null,
     liquidity_asset_id: template.liquidity_asset_id ?? null,
     type: template.type,
-    amount: template.amount,
+    amount: monto,
     currency: template.currency,
     transaction_date: new Date().toISOString().slice(0, 10),
     notes: template.name,
     price_per_hour_snapshot: pricePerHour,
     status: 'confirmed',
     exclude_from_metrics: isLiabilityPayment,
+    entry_method: opciones?.entry_method ?? 'recurring',
   })
   .select('id')
   .single()
@@ -1340,7 +1364,7 @@ export async function approveRecurringTransaction(
     const liquidityResult = await adjustLiquidityBalance(supabase, {
       assetId: template.liquidity_asset_id,
       currentUserId: DEV_USER_ID,
-      delta: -Number(template.amount),
+      delta: -monto,
       movementType: 'credit_card_payment',
       currency: template.currency,
       allowCash: false,
@@ -1352,24 +1376,25 @@ export async function approveRecurringTransaction(
       await supabase.from('transactions').delete().eq('id', txRow.id)
       return { error: liquidityResult.error }
     }
-    await adjustLiabilityBalance(supabase, template.liability_id, -Number(template.amount))
+    await adjustLiabilityBalance(supabase, template.liability_id, -monto)
     await supabase
       .from('recurring_templates')
       .update({ last_confirmed_at: new Date().toISOString() })
       .eq('id', template_id)
     await recalculateBudgetAvgs(DEV_USER_ID)
+    revalidarPantallas()
     return { error: null }
   }
 
   if (template.type === 'expense' && (template.payment_source ?? 'cash_debit') === 'credit_card' && template.liability_id) {
-    await adjustLiabilityBalance(supabase, template.liability_id, Number(template.amount))
+    await adjustLiabilityBalance(supabase, template.liability_id, monto)
   }
   if (template.type === 'expense' && (template.payment_source ?? 'cash_debit') === 'cash_debit') {
     if (!template.liquidity_asset_id) return { error: 'Esta recurrencia no tiene cuenta o cash configurado' }
     const liquidityResult = await adjustLiquidityBalance(supabase, {
       assetId: template.liquidity_asset_id,
       currentUserId: DEV_USER_ID,
-      delta: -Number(template.amount),
+      delta: -monto,
       movementType: 'expense_payment',
       currency: template.currency,
       allowCash: true,
@@ -1384,6 +1409,7 @@ export async function approveRecurringTransaction(
     .eq('id', template_id)
 
   await recalculateBudgetAvgs(DEV_USER_ID)
+  revalidarPantallas()
   return { error: null }
 }
 
@@ -1427,6 +1453,7 @@ export async function updateRecurringTemplate(
     .eq('id', id)
     .eq('user_id', DEV_USER_ID)
 
+  if (!error) revalidarPantallas()
   return { error: error?.message ?? null }
 }
 
@@ -1515,5 +1542,6 @@ export async function transferBetweenLiquidityAccounts(input: {
     return addResult
   }
 
+  revalidarPantallas()
   return { error: null }
 }

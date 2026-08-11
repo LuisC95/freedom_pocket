@@ -15,7 +15,7 @@ import { payOffCreditCard } from '@/modules/brujula/actions'
 import type { Liability } from '@/modules/brujula/types'
 import type { CreditCardOption, RecurringTemplate, TransactionCategory } from '@/modules/dashboard/types'
 import type { HomeAccountChip, HomeData, HomeDebtRow, HomeFixedRow } from '../types'
-import { buildCostOfInaction, cubiertoEnCicloActual, diasHastaVencimiento, getDebtStatus, minimoDelCiclo, ORDEN_ESTADO } from '@/modules/core/lib/debt-status'
+import { buildCostOfInaction, cubiertoEnCicloActual, diasHastaVencimiento, getDebtStatus, inicioDeCicloActual, minimoDelCiclo, ORDEN_ESTADO } from '@/modules/core/lib/debt-status'
 
 /**
  * Fecha en que se aplicó la migración `home_operational_fields`.
@@ -477,4 +477,148 @@ export async function markDebtVerified(
     amount: monto,
     currency: liability.currency || 'USD',
   })
+}
+
+// ─── Merge: vincular una transacción que YA existe con su gasto fijo ──────────
+
+export interface MergeCandidate {
+  id: string
+  amount: number
+  transaction_date: string
+  notes: string | null
+  /** Por qué se propone. Se muestra para que la decisión no sea a ciegas. */
+  motivo: string
+  mismaCategoria: boolean
+}
+
+/**
+ * Transacciones sueltas que PODRÍAN ser el pago de este gasto fijo.
+ *
+ * El filtro pesa más que el ranking: `exclude_from_metrics = false` descarta
+ * los pagos de deuda y los ajustes de saldo, que son la mayoría del ruido.
+ * Emparejar por monto es engañoso — una cena de $81,59 queda a 4% de un seguro
+ * de $85,08 — así que el monto solo desempata: primero manda la categoría y
+ * después que el nombre de la plantilla aparezca en la nota.
+ *
+ * NUNCA vincula sola. Devuelve candidatas para que el usuario elija.
+ */
+export async function getMergeCandidates(templateId: string): Promise<MergeCandidate[]> {
+  const DEV_USER_ID = await getDevUserId()
+  const supabase = createAdminClient()
+  const scope = await getHouseholdVisibilityScope(supabase, DEV_USER_ID)
+
+  const { data: template } = await supabase
+    .from('recurring_templates')
+    .select('id, name, amount, category_id, day_of_month, liquidity_asset_id')
+    .eq('id', templateId)
+    .in('user_id', scope.visibleExpenseUserIds)
+    .maybeSingle()
+  if (!template) return []
+
+  const desde = inicioDeCicloActual(template.day_of_month, new Date())
+    .toISOString()
+    .slice(0, 10)
+
+  const { data: filas } = await supabase
+    .from('transactions')
+    .select('id, amount, transaction_date, notes, category_id, liquidity_asset_id')
+    .in('user_id', scope.visibleExpenseUserIds)
+    .eq('type', 'expense')
+    .is('recurring_template_id', null)
+    .eq('exclude_from_metrics', false)
+    .gte('transaction_date', desde)
+
+  const esperado = Number(template.amount)
+  const nombre = template.name.trim().toLowerCase()
+
+  return (filas ?? [])
+    .map(t => {
+      const mismaCategoria = t.category_id === template.category_id
+      const nota = (t.notes ?? '').toLowerCase()
+      const nombreCoincide = nombre.length >= 3 && nota.includes(nombre)
+      const monto = Number(t.amount)
+      const difPct = esperado > 0 ? Math.abs(monto - esperado) / esperado : 1
+
+      // Se ordena por señal, no por monto: el monto es el dato más engañoso.
+      const puntaje = (mismaCategoria ? 100 : 0) + (nombreCoincide ? 50 : 0) + (1 - Math.min(difPct, 1)) * 10
+
+      const motivos: string[] = []
+      if (nombreCoincide) motivos.push('el nombre coincide')
+      if (mismaCategoria) motivos.push('misma categoría')
+      if (difPct <= 0.02) motivos.push('mismo monto')
+      else if (difPct <= 0.15) motivos.push(`${Math.round(difPct * 100)}% de diferencia`)
+
+      return {
+        id: t.id,
+        amount: redondear2(monto),
+        transaction_date: t.transaction_date,
+        notes: t.notes,
+        mismaCategoria,
+        motivo: motivos.join(' · ') || 'mismo ciclo',
+        puntaje,
+        nombreCoincide,
+        difPct,
+      }
+    })
+    // Hace falta una señal fuerte Y que el monto sea plausible. Medido contra
+    // datos reales: la categoría sola le proponía a "Chordify" ($9) un gasto de
+    // $94,91 — diez veces el monto — solo por compartir categoría.
+    .filter(c =>
+      c.nombreCoincide ||                             // el nombre manda
+      (c.mismaCategoria && c.difPct <= 0.5) ||        // categoría + monto plausible
+      c.difPct <= 0.10                                // monto casi exacto
+    )
+    .sort((a, b) => b.puntaje - a.puntaje)
+    .slice(0, 4)
+    .map(({ puntaje: _p, nombreCoincide: _n, difPct: _d, ...c }) => c)
+}
+
+/**
+ * Marca que una transacción existente cubre el gasto fijo del ciclo.
+ *
+ * ⚠️ NO mueve plata, a propósito. Esa transacción ya descontó de la cuenta
+ * cuando se creó; ajustar saldos acá cobraría dos veces. Es solo escribir el
+ * vínculo en los dos lados.
+ */
+export async function linkTransactionToTemplate(
+  transactionId: string,
+  templateId: string
+): Promise<{ error: string | null }> {
+  const DEV_USER_ID = await getDevUserId()
+  const supabase = createAdminClient()
+  const scope = await getHouseholdVisibilityScope(supabase, DEV_USER_ID)
+
+  const { data: tx } = await supabase
+    .from('transactions')
+    .select('id, recurring_template_id')
+    .eq('id', transactionId)
+    .in('user_id', scope.visibleExpenseUserIds)
+    .maybeSingle()
+
+  if (!tx) return { error: 'Transacción no encontrada' }
+  // Dos toques rápidos no pueden vincularla dos veces.
+  if (tx.recurring_template_id) return { error: 'Esa transacción ya está vinculada a un gasto fijo' }
+
+  const { error: txError } = await supabase
+    .from('transactions')
+    .update({ recurring_template_id: templateId })
+    .eq('id', transactionId)
+  if (txError) return { error: txError.message }
+
+  const { error: tplError } = await supabase
+    .from('recurring_templates')
+    .update({ last_confirmed_at: new Date().toISOString() })
+    .eq('id', templateId)
+    .in('user_id', scope.visibleExpenseUserIds)
+
+  if (tplError) {
+    // Deshacer el vínculo para no dejar la transacción marcada sin que el fijo
+    // quede cerrado: sería invisible y no se podría reintentar.
+    await supabase.from('transactions').update({ recurring_template_id: null }).eq('id', transactionId)
+    return { error: tplError.message }
+  }
+
+  revalidatePath('/home')
+  revalidatePath('/dashboard')
+  return { error: null }
 }
