@@ -63,6 +63,27 @@ export interface HomeData {
   patrimonio_neto: number           // activos − pasivos
   debt_ratio: number                // 0–1; 0 si no hay activos
 
+  /**
+   * Desglose de `pasivos_total` para la leyenda del medidor. Suman exactamente
+   * `pasivos_total`: la dona sería mentira si las dos partes no cerraran.
+   */
+  tarjetas_total: number
+  prestamos_total: number
+  /** Suma de límites de las tarjetas. 0 si ninguna tiene límite cargado. */
+  credito_limite_total: number
+  /** Uso agregado del crédito, 0–100. null si no hay límites contra los que medir. */
+  uso_credito_pct: number | null
+
+  /**
+   * Patrimonio neto de los meses anteriores, del más viejo al más reciente y
+   * SIN incluir el actual. Vacío = no hay historial que graficar todavía.
+   *
+   * Requiere fotos mensuales de activos Y pasivos. Hoy solo se guardan las de
+   * activos (`asset_snapshots`), así que esto viene vacío y la tarjeta muestra
+   * su estado "sin historial" en vez de inventar una curva.
+   */
+  historial_patrimonio: number[]
+
   // Tira Disponible
   cuentas: HomeAccountChip[]
   disponible_total: number

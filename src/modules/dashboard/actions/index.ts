@@ -8,6 +8,7 @@ import { adjustLiquidityBalance, getLiquidityAccounts } from '@/lib/liquidity'
 import type { ActionResult } from '@/types/actions'
 import { countsAsLiquidityExpense, getCompleteExpenseBucket, getPricePerHour, redondear2, usdAmount, ventanaRodante } from '../lib/metrics'
 import { getOrCreateLiabilityPaymentCategory } from '../lib/categories'
+import { isTemplatePending } from '../lib/recurrencia'
 import type {
   CreditCardOption,
   DashboardUserSettings,
@@ -120,58 +121,6 @@ async function getProfileNames(
     acc[profile.id] = profile.display_name || 'Miembro'
     return acc
   }, {})
-}
-
-// ─── isTemplatePending ────────────────────────────────────────────────────────
-
-function isTemplatePending(
-  t: { frequency?: string; day_of_month: number; month_of_year?: number | null; custom_interval_days?: number | null; last_confirmed_at: string | null },
-  hoy: Date,
-  confirmedTemplateIds: Set<string>,
-  templateId?: string
-): boolean {
-  const freq = t.frequency ?? 'monthly'
-  const last = t.last_confirmed_at ? new Date(t.last_confirmed_at) : null
-
-  switch (freq) {
-    case 'daily': {
-      const todayStr = hoy.toISOString().slice(0, 10)
-      return !last || last.toISOString().slice(0, 10) !== todayStr
-    }
-    case 'weekly': {
-      const targetDay = t.day_of_month === 7 ? 0 : t.day_of_month // 1=Lun..6=Sab, 7=Dom→0
-      if (hoy.getDay() !== targetDay) return false
-      const startOfWeek = new Date(hoy)
-      startOfWeek.setDate(hoy.getDate() - hoy.getDay())
-      startOfWeek.setHours(0, 0, 0, 0)
-      return !last || last < startOfWeek
-    }
-    case 'biweekly': {
-      const targetDay = t.day_of_month === 7 ? 0 : t.day_of_month
-      if (hoy.getDay() !== targetDay) return false
-      if (!last) return true
-      const daysSince = Math.floor((hoy.getTime() - last.getTime()) / 86400000)
-      return daysSince >= 14
-    }
-    case 'monthly':
-      return !(templateId ? confirmedTemplateIds.has(templateId) : false) && t.day_of_month <= hoy.getDate()
-    case 'annual': {
-      const monthOk = (hoy.getMonth() + 1) === (t.month_of_year ?? 1)
-      const dayOk = hoy.getDate() >= t.day_of_month
-      const yearStart = new Date(hoy.getFullYear(), 0, 1)
-      return monthOk && dayOk && (!last || last < yearStart)
-    }
-    case 'custom': {
-      const interval = t.custom_interval_days ?? 30
-      if (!last) return true
-      const daysSince = Math.floor((hoy.getTime() - last.getTime()) / 86400000)
-      return daysSince >= interval
-    }
-    case 'manual':
-      return false
-    default:
-      return false
-  }
 }
 
 // ─── Payment source helpers ──────────────────────────────────────────────────
@@ -1310,7 +1259,13 @@ export async function approveRecurringTransaction(
   /** Permite registrar el monto REAL (una factura de luz nunca coincide con la
    *  plantilla) y de dónde vino el dato. Opcional: sin esto se comporta igual
    *  que antes, así que los llamadores del Dashboard no cambian. */
-  opciones?: { amount?: number; entry_method?: EntryMethod }
+  opciones?: {
+    amount?: number
+    entry_method?: EntryMethod
+    /** Anotar el gasto SIN tocar el saldo de la cuenta. Para quien actualiza
+     *  los saldos por captura: descontar acá lo contaría dos veces. */
+    ajustarSaldo?: boolean
+  }
 ): Promise<{ error: string | null }> {
   if (opciones?.amount != null && !(opciones.amount > 0)) {
     return { error: 'El monto debe ser mayor a 0' }
@@ -1329,6 +1284,7 @@ export async function approveRecurringTransaction(
   // Un solo monto para TODO el flujo. Si el insert y los ajustes de saldo
   // usaran números distintos, la transacción y la cuenta dirían cosas distintas.
   const monto = redondear2(opciones?.amount ?? Number(template.amount))
+  const ajustarSaldo = opciones?.ajustarSaldo ?? true
 
   const pricePerHour = await getPricePerHour(supabase, period.id, DEV_USER_ID)
   const isLiabilityPayment =
@@ -1360,8 +1316,8 @@ export async function approveRecurringTransaction(
   if (error) return { error: error.message }
 
   if (isLiabilityPayment) {
-    if (!template.liquidity_asset_id) return { error: 'Esta recurrencia no tiene cuenta bancaria configurada' }
-    const liquidityResult = await adjustLiquidityBalance(supabase, {
+    if (ajustarSaldo && !template.liquidity_asset_id) return { error: 'Esta recurrencia no tiene cuenta bancaria configurada' }
+    const liquidityResult = !ajustarSaldo ? { error: null } : await adjustLiquidityBalance(supabase, {
       assetId: template.liquidity_asset_id,
       currentUserId: DEV_USER_ID,
       delta: -monto,
@@ -1389,7 +1345,7 @@ export async function approveRecurringTransaction(
   if (template.type === 'expense' && (template.payment_source ?? 'cash_debit') === 'credit_card' && template.liability_id) {
     await adjustLiabilityBalance(supabase, template.liability_id, monto)
   }
-  if (template.type === 'expense' && (template.payment_source ?? 'cash_debit') === 'cash_debit') {
+  if (ajustarSaldo && template.type === 'expense' && (template.payment_source ?? 'cash_debit') === 'cash_debit') {
     if (!template.liquidity_asset_id) return { error: 'Esta recurrencia no tiene cuenta o cash configurado' }
     const liquidityResult = await adjustLiquidityBalance(supabase, {
       assetId: template.liquidity_asset_id,

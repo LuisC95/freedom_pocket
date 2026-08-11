@@ -13,13 +13,13 @@ import type { Income } from '@/modules/mi-realidad/types'
 import type { HomeAccountChip, HomeData, HomeDebtRow, HomeFixedRow } from '../types'
 import { getExpenseFormData, markDebtVerified, payDebtFromAccount } from '../actions'
 import { TEXTO, labelMicro, money } from './estilos'
-import { NetWorthBar } from './NetWorthBar'
-import { PeriodSummaryCard } from './PeriodSummaryCard'
+import { NetWorthCard } from './NetWorthCard'
+import { HomeHeader, PeriodRingsCard } from './PeriodRingsCard'
 import { AvailableStrip } from './AvailableStrip'
 import { AttentionSection } from './AttentionSection'
 import { DebtRow, montoAutoDebito } from './DebtRow'
 import { FixedRow } from './FixedRow'
-import { ActionBar } from './ActionBar'
+import { ActionFab } from './ActionFab'
 import { InlinePayFlow, type EstadoPago } from './InlinePayFlow'
 
 type Modal =
@@ -225,12 +225,13 @@ export function HomeClient({ data, incomes }: { data: HomeData; incomes: Income[
 
       <div style={{
         position: 'relative', zIndex: 1,
-        // Despeja el nav + la barra de acciones. Derivado de los tokens para que
-        // no vuelva a quedar desfasado si alguna de las dos cambia de alto.
-        paddingBottom: 'calc(var(--fc-bottomnav-outer) + var(--fc-actionbar-height) + 24px + env(safe-area-inset-bottom, 0px))',
+        // Despeja el nav + el botón flotante. Derivado de los tokens para que
+        // no vuelva a quedar desfasado si alguno de los dos cambia de alto.
+        paddingBottom: 'calc(var(--fc-bottomnav-outer) + var(--fc-fab-height) + 24px + env(safe-area-inset-bottom, 0px))',
       }}>
-        <NetWorthBar patrimonioNeto={data.patrimonio_neto} debtRatio={data.debt_ratio} />
-        <PeriodSummaryCard data={data} />
+        <HomeHeader />
+        <NetWorthCard data={data} />
+        <PeriodRingsCard data={data} />
 
         <AvailableStrip
           cuentas={data.cuentas}
@@ -263,8 +264,8 @@ export function HomeClient({ data, incomes }: { data: HomeData; incomes: Income[
         <AttentionSection atencion={data.atencion} onPay={arrancarPago} onVerDetalle={verDetalle} />
 
         {/* ── Sección DEUDAS ── */}
-        <div style={{ padding: '20px 16px 0' }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '9px' }}>
+        <div style={{ padding: '22px 16px 0' }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '10px' }}>
             <div style={labelMicro}>deudas</div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
               <div style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', color: TEXTO.medio }}>
@@ -280,7 +281,7 @@ export function HomeClient({ data, incomes }: { data: HomeData; incomes: Income[
           </div>
 
           {data.deudas.length > 0 ? (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '9px' }}>
               {data.deudas.map(row => (
                 <div key={row.liability.id} ref={el => { filasRef.current[row.liability.id] = el }}>
                   <DebtRow
@@ -299,7 +300,7 @@ export function HomeClient({ data, incomes }: { data: HomeData; incomes: Income[
               ))}
             </div>
           ) : (
-            <div style={{ padding: '20px 16px', borderRadius: '14px', border: '1px dashed rgba(255,255,255,0.12)', background: 'rgba(255,255,255,0.03)', textAlign: 'center' }}>
+            <div style={{ padding: '20px 16px', borderRadius: '16px', border: '1px dashed rgba(255,255,255,0.12)', background: 'rgba(255,255,255,0.03)', textAlign: 'center' }}>
               <div style={{ fontSize: '13px', color: TEXTO.primario, marginBottom: '5px' }}>Todavía no cargaste deudas</div>
               <div style={{ fontSize: '11px', color: TEXTO.medio, lineHeight: 1.5 }}>
                 Agrega una tarjeta o préstamo y vas a ver acá los vencimientos antes de que lleguen.
@@ -316,8 +317,8 @@ export function HomeClient({ data, incomes }: { data: HomeData; incomes: Income[
         </div>
 
         {/* ── Gastos fijos ── total propio, NO se suma a las deudas ── */}
-        <div style={{ padding: '20px 16px 0' }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '9px' }}>
+        <div style={{ padding: '22px 16px 0' }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '10px' }}>
             <div style={labelMicro}>fijos del mes</div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
               <div style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', color: TEXTO.medio }}>
@@ -330,7 +331,7 @@ export function HomeClient({ data, incomes }: { data: HomeData; incomes: Income[
           </div>
 
           {data.fijos.length > 0 ? (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '9px' }}>
               {data.fijos.map(row => (
                 <FixedRow
                   key={row.template.id}
@@ -345,7 +346,7 @@ export function HomeClient({ data, incomes }: { data: HomeData; incomes: Income[
               ))}
             </div>
           ) : (
-            <div style={{ padding: '18px 16px', borderRadius: '14px', border: '1px dashed rgba(255,255,255,0.12)', background: 'rgba(255,255,255,0.03)', textAlign: 'center' }}>
+            <div style={{ padding: '18px 16px', borderRadius: '16px', border: '1px dashed rgba(255,255,255,0.12)', background: 'rgba(255,255,255,0.03)', textAlign: 'center' }}>
               <div style={{ fontSize: '13px', color: TEXTO.primario, marginBottom: '5px' }}>Sin gastos fijos cargados</div>
               <div style={{ fontSize: '11px', color: TEXTO.medio, lineHeight: 1.5 }}>
                 Renta, seguros, suscripciones. No son deuda, así que no suman a tu total.
@@ -372,7 +373,7 @@ export function HomeClient({ data, incomes }: { data: HomeData; incomes: Income[
       {toast && (
         <div style={{
           position: 'fixed', left: '16px', right: '16px',
-          bottom: 'calc(var(--fc-bottomnav-outer) + var(--fc-actionbar-height) + 12px + env(safe-area-inset-bottom, 0px))',
+          bottom: 'calc(var(--fc-bottomnav-outer) + var(--fc-fab-height) + 12px + env(safe-area-inset-bottom, 0px))',
           zIndex: 35,
           padding: '12px 14px', borderRadius: '12px',
           background: 'rgba(46,125,82,0.92)', border: '1px solid rgba(77,201,138,0.5)',
@@ -384,7 +385,7 @@ export function HomeClient({ data, incomes }: { data: HomeData; incomes: Income[
         </div>
       )}
 
-      <ActionBar
+      <ActionFab
         sinDeudas={data.deudas.length === 0}
         menosDeDosCuentas={data.cuentas.length < 2}
         sinIngresos={incomes.length === 0}
@@ -395,6 +396,7 @@ export function HomeClient({ data, incomes }: { data: HomeData; incomes: Income[
         }}
         onTransferir={() => router.push('/dashboard')}
         onIngreso={() => setModal({ tipo: 'ingreso' })}
+        onGastoFijo={() => abrirFijo({ tipo: 'fijo-nuevo' })}
       />
 
       {/* ── Modales ── */}

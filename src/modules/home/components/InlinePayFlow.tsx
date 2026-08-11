@@ -59,7 +59,7 @@ export function InlinePayFlow({
 
   return (
     <div style={{
-      margin: '11px 14px 0', padding: '12px', borderRadius: '12px',
+      margin: '11px 14px 0', padding: '12px', borderRadius: '14px',
       background: 'rgba(46,125,82,0.16)', border: '1px solid rgba(58,158,106,0.40)',
     }}>
       <div style={{ fontSize: '12px', color: TEXTO.primario, marginBottom: '10px' }}>

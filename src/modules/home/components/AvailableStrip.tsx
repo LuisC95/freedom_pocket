@@ -49,9 +49,9 @@ export function AvailableStrip({
   const detalle = chipAbierto ? cuentas.find(c => c.account.id === chipAbierto) ?? null : null
 
   return (
-    <div style={{ position: 'sticky', top: 0, zIndex: 10, padding: '10px 0 0' }}>
+    <div style={{ position: 'sticky', top: 0, zIndex: 10, padding: '12px 0 0' }}>
       <div style={{
-        margin: '0 12px', borderRadius: '16px', padding: '12px 0',
+        margin: '0 12px', borderRadius: '18px', padding: '12px 0',
         background: 'rgba(13,24,16,0.82)',
         backdropFilter: 'blur(14px)',
         WebkitBackdropFilter: 'blur(14px)',
@@ -90,7 +90,7 @@ export function AvailableStrip({
             onClick={onAgregarCuenta}
             style={{
               flex: '0 0 auto', display: 'flex', alignItems: 'center',
-              padding: '0 12px', borderRadius: '12px',
+              padding: '0 14px', borderRadius: '14px',
               border: '1px dashed rgba(255,255,255,0.16)', background: 'transparent',
               color: TEXTO.medio, fontSize: '11px', whiteSpace: 'nowrap', cursor: 'pointer',
             }}

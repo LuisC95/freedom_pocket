@@ -1,7 +1,8 @@
 'use client'
 
 import type { HomeAccountChip } from '../types'
-import { TEXTO, labelMicro, money, moneyCorto } from './estilos'
+import { TEXTO, btnSecundario, labelMicro, money, moneyCorto } from './estilos'
+import { iconoCuenta } from './iconos'
 
 const KIND_LABEL: Record<string, string> = {
   bank: 'Cuenta bancaria',
@@ -30,25 +31,39 @@ export function AccountChip({
       ? { fondo: 'rgba(255,255,255,0.10)', borde: 'rgba(255,255,255,0.22)' }
       : { fondo: 'rgba(255,255,255,0.055)', borde: 'rgba(255,255,255,0.10)' }
 
+  const Icono = iconoCuenta(chip.account.liquidity_kind)
+
   return (
     <button
       type="button"
       onClick={onClick}
       style={{
         flex: '0 0 auto',
-        display: 'flex', flexDirection: 'column', gap: '2px',
-        padding: '8px 12px', borderRadius: '12px',
+        display: 'flex', alignItems: 'center', gap: '9px',
+        padding: '8px 12px', borderRadius: '14px',
         background: fondo,
         border: `1px solid ${borde}`,
         cursor: 'pointer', textAlign: 'left',
         transition: 'background 0.15s, border-color 0.15s',
       }}
     >
-      <div style={{ fontSize: '11px', fontWeight: 500, color: TEXTO.pleno, whiteSpace: 'nowrap' }}>
-        {chip.account.name}
+      {/* Banco o efectivo de un vistazo: en modo pago hay que elegir de dónde
+          sale la plata y el nombre solo no siempre lo dice. */}
+      <div style={{
+        width: '32px', height: '32px', borderRadius: '10px', flex: '0 0 auto',
+        display: 'flex', alignItems: 'center', justifyContent: 'center',
+        color: TEXTO.verde, background: 'rgba(46,125,82,0.18)',
+      }}>
+        <Icono size={17} />
       </div>
-      <div style={{ fontFamily: 'var(--font-mono)', fontSize: '13px', color: TEXTO.pleno, whiteSpace: 'nowrap' }}>
-        {moneyCorto(chip.account.current_value)}
+
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '1px' }}>
+        <div style={{ fontSize: '10px', color: TEXTO.medio, whiteSpace: 'nowrap' }}>
+          {chip.account.name}
+        </div>
+        <div style={{ fontFamily: 'var(--font-mono)', fontSize: '14px', color: TEXTO.pleno, whiteSpace: 'nowrap' }}>
+          {moneyCorto(chip.account.current_value)}
+        </div>
       </div>
     </button>
   )
@@ -75,7 +90,7 @@ export function AccountChipDetail({
 
   return (
     <div style={{
-      margin: '11px 14px 0', padding: '11px 12px', borderRadius: '12px',
+      margin: '11px 14px 0', padding: '11px 12px', borderRadius: '14px',
       background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.09)',
     }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: '9px', gap: '10px' }}>
@@ -95,15 +110,9 @@ export function AccountChipDetail({
       </div>
 
       <div style={{ display: 'flex', gap: '8px', marginTop: '12px' }}>
-        <button type="button" onClick={onActualizarSaldo} style={botonSecundario}>Actualizar saldo</button>
-        <button type="button" onClick={onEditar} style={botonSecundario}>Editar</button>
+        <button type="button" onClick={onActualizarSaldo} style={btnSecundario}>Actualizar saldo</button>
+        <button type="button" onClick={onEditar} style={btnSecundario}>Editar</button>
       </div>
     </div>
   )
-}
-
-const botonSecundario: React.CSSProperties = {
-  padding: '8px 13px', borderRadius: '9px',
-  border: '1px solid rgba(255,255,255,0.10)', background: 'transparent',
-  fontSize: '11px', color: TEXTO.medio, cursor: 'pointer',
 }

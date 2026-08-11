@@ -48,6 +48,11 @@ export async function getHomeData(): Promise<HomeData> {
     pasivos_total: 0,
     patrimonio_neto: 0,
     debt_ratio: 0,
+    tarjetas_total: 0,
+    prestamos_total: 0,
+    credito_limite_total: 0,
+    uso_credito_pct: null,
+    historial_patrimonio: [],
     cuentas: [],
     disponible_total: 0,
     fijos: [],
@@ -103,18 +108,48 @@ export async function getHomeData(): Promise<HomeData> {
   // error binario y el número termina en pantalla con doce decimales.
   const activos_total = redondear2(((activosRes.data ?? []) as Array<Record<string, unknown>>)
     .reduce((s, a) => s + usdAmount(a as Parameters<typeof usdAmount>[0]), 0))
-  const pasivos_total = redondear2(((pasivosRes.data ?? []) as Array<Record<string, unknown>>)
+  const pasivosCrudos = (pasivosRes.data ?? []) as Array<Record<string, unknown>>
+  const pasivos_total = redondear2(pasivosCrudos
     .reduce((s, l) => s + usdAmount(l as Parameters<typeof usdAmount>[0]), 0))
   const patrimonio_neto = redondear2(activos_total - pasivos_total)
   const debt_ratio = activos_total > 0 ? pasivos_total / activos_total : 0
 
+  // ── Desglose tarjetas / préstamos ──
+  // Se calcula sobre las MISMAS filas que pasivos_total (no sobre los saldos ya
+  // formateados de más abajo) para que las dos partes cierren exactamente con
+  // el total: el medidor pinta un arco continuo y un centavo de diferencia se
+  // ve como una franja de color que no corresponde a nada.
+  const esTarjeta = (l: Record<string, unknown>) => l.liability_type === 'credit_card'
+  const tarjetas_total = redondear2(pasivosCrudos.filter(esTarjeta)
+    .reduce((s, l) => s + usdAmount(l as Parameters<typeof usdAmount>[0]), 0))
+  const prestamos_total = redondear2(pasivos_total - tarjetas_total)
+
+  const credito_limite_total = redondear2(pasivosCrudos.filter(esTarjeta)
+    .reduce((s, l) => s + Number(l.credit_limit ?? 0), 0))
+  const uso_credito_pct = credito_limite_total > 0
+    ? Math.round((tarjetas_total / credito_limite_total) * 100)
+    : null
+
+  // Sin fotos mensuales de pasivos no hay serie de patrimonio que graficar.
+  // Ver el comentario de historial_patrimonio en los types.
+  const historial_patrimonio: number[] = []
+
+  const acumulado = {
+    activos_total,
+    pasivos_total,
+    patrimonio_neto,
+    debt_ratio,
+    tarjetas_total,
+    prestamos_total,
+    credito_limite_total,
+    uso_credito_pct,
+    historial_patrimonio,
+  }
+
   if (!period) {
     return {
       ...vacio,
-      activos_total,
-      pasivos_total,
-      patrimonio_neto,
-      debt_ratio,
+      ...acumulado,
       cuentas: await construirChips(supabase, cuentasLiquidez),
       disponible_total: redondear2(cuentasLiquidez.reduce((s, c) => s + Number(c.current_value), 0)),
     }
@@ -242,10 +277,7 @@ export async function getHomeData(): Promise<HomeData> {
     retention_rate,
     precio_real_hora,
     receipt_coverage_pct,
-    activos_total,
-    pasivos_total,
-    patrimonio_neto,
-    debt_ratio,
+    ...acumulado,
     cuentas,
     disponible_total: redondear2(cuentas.reduce((s, c) => s + Number(c.account.current_value), 0)),
     fijos,

@@ -4,7 +4,11 @@ import { useState } from 'react'
 import { ChevronDown } from 'lucide-react'
 import { LIABILITY_TYPE_LABELS } from '@/modules/brujula/types'
 import type { HomeDebtRow } from '../types'
-import { TEXTO, colorDeEstado, labelMicro, money, textoVencimiento } from './estilos'
+import {
+  TEXTO, badge, btnApagado, btnEliminar, btnPrimario, btnSecundario, colorDeEstado,
+  labelMicro, money, textoVencimiento,
+} from './estilos'
+import { iconoDeuda } from './iconos'
 import { nivelDeUrgencia } from '@/modules/core/lib/debt-status'
 
 /**
@@ -39,22 +43,22 @@ export function DebtRow({
   const color = colorDeEstado(status, daysUntilDue)
   const urgencia = nivelDeUrgencia(status, daysUntilDue)
 
-  // Subtítulo compacto: se arma con los campos que existan, sin separadores colgando.
+  // Subtítulo compacto: se arma con los campos que existan, sin separadores
+  // colgando. Arranca SIEMPRE por lo que la fila pide (o por qué no pide nada),
+  // que es lo único que se alcanza a leer al barrer la lista.
   const partes: string[] = []
-  if (autoFallido) {
-    partes.push('El débito automático no se registró')
-  } else if (status === 'auto') {
-    partes.push('Automático')
-    if (l.due_day) partes.push(`vence ${l.due_day}`)
-  } else {
-    if (l.due_day) partes.push(`Vence ${l.due_day}`)
-    partes.push(l.payment_mode === 'auto' ? 'automático' : 'manual')
+  if (autoFallido) partes.push('Débito sin registrar')
+  else if (status === 'pagado') partes.push('Pagado este ciclo')
+  else {
+    const vence = textoVencimiento(daysUntilDue)
+    if (vence) partes.push(vence)
+    else if (l.due_day) partes.push(`vence el ${l.due_day}`)
   }
-  // De qué cuenta sale la plata: solo aplica a las automáticas.
-  if (l.payment_mode === 'auto' && row.autoDebitAccountName) {
-    partes.push(row.autoDebitAccountName)
+  // Que es automática ya lo dicen el badge y la fila "modo" del detalle: en las
+  // filas con uso de crédito se omite para que el subtítulo no se corte.
+  if (l.payment_mode === 'auto' && !autoFallido && status !== 'pagado' && creditUsagePct == null) {
+    partes.push(row.autoDebitAccountName ? `auto · ${row.autoDebitAccountName}` : 'automático')
   }
-  if (l.interest_rate_pct != null) partes.push(`${l.interest_rate_pct}%`)
   if (creditUsagePct != null) partes.push(`${creditUsagePct}% de uso`)
   const subtitulo = partes.join(' · ')
 
@@ -68,6 +72,8 @@ export function DebtRow({
   detalle.push({ k: 'corte', v: l.statement_day ? `día ${l.statement_day}` : '—' })
   if (l.interest_rate_pct != null) detalle.push({ k: 'tasa', v: `${l.interest_rate_pct}% anual` })
   if (l.late_fee_amount != null) detalle.push({ k: 'cargo por atraso', v: money(l.late_fee_amount) })
+  // El titular salió de la fila colapsada: ahí compite con el monto y se corta.
+  if (l.registered_by_name) detalle.push({ k: 'titular', v: l.registered_by_name })
   detalle.push({ k: 'modo', v: l.payment_mode === 'auto' ? 'Automático' : 'Manual' })
   if (l.payment_mode === 'auto') {
     detalle.push({ k: 'se debita de', v: row.autoDebitAccountName ?? 'sin cuenta' })
@@ -87,16 +93,23 @@ export function DebtRow({
     : status === 'auto' ? { label: `Verificar ${money(montoAutoDebito(row))}`, accion: onVerify ?? null, apagado: false }
     : { label: `Pagar ${money(l.monthly_payment ?? remaining)}`, accion: onPay ?? null, apagado: false }
 
+  const Icono = iconoDeuda(l.liability_type)
+
   return (
     <div style={{
-      borderRadius: '14px', background: color.bg,
+      borderRadius: '16px', background: color.bg,
       border: `1px solid ${color.border}`, overflow: 'hidden',
     }}>
       {/* Fila colapsada */}
       <div onClick={onToggle} style={{ padding: '12px 13px', cursor: 'pointer' }}>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', minWidth: 0 }}>
-            <div style={{ width: '7px', height: '7px', borderRadius: '50%', background: color.dot, flex: '0 0 auto' }} />
+        <div style={{ display: 'flex', alignItems: 'center', gap: '11px' }}>
+          {/* El icono dice QUÉ es (tarjeta, auto, estudio) y su color dice
+              cuán urgente: las dos preguntas que se contestan de un vistazo. */}
+          <div style={badge(color.text, color.bg)}>
+            <Icono size={19} />
+          </div>
+
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '3px', minWidth: 0, flex: '1 1 auto' }}>
             <div style={{
               fontSize: '13px', fontWeight: 600,
               // Una deuda pagada deja de pedir algo: su nombre se apaga.
@@ -105,12 +118,19 @@ export function DebtRow({
             }}>
               {l.name}{l.last_four ? ` ·${l.last_four}` : ''}
             </div>
+            {/* El subtítulo toma el color del estado solo cuando hay urgencia.
+                Sin esto la fila se lee gris y el vencimiento pasa desapercibido. */}
+            <div style={{
+              fontSize: '11px',
+              color: urgencia === 'alta' || urgencia === 'media' ? color.text : TEXTO.fondo,
+              whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis',
+            }}>
+              {subtitulo}
+            </div>
           </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '9px', flex: '0 0 auto' }}>
-            {l.registered_by_name && (
-              <div style={{ fontSize: '10px', color: TEXTO.tenue }}>{l.registered_by_name}</div>
-            )}
-            <div style={{ fontFamily: 'var(--font-mono)', fontSize: '15px', color: color.text }}>
+
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flex: '0 0 auto' }}>
+            <div style={{ fontFamily: 'var(--font-mono)', fontSize: '16px', color: color.text }}>
               {money(remaining)}
             </div>
             <ChevronDown
@@ -120,15 +140,13 @@ export function DebtRow({
             />
           </div>
         </div>
-        {/* El subtítulo toma el color del estado solo cuando hay urgencia. Sin
-            esto la fila entera se lee gris y el vencimiento pasa desapercibido. */}
-        <div style={{
-          fontSize: '11px',
-          color: urgencia === 'alta' || urgencia === 'media' ? color.text : TEXTO.fondo,
-          marginTop: '6px',
-        }}>
-          {subtitulo}
-        </div>
+
+        {/* Cuánto de la tarjeta está usado, sin tener que abrir la fila. */}
+        {creditUsagePct != null && (
+          <div style={{ height: '3px', borderRadius: '2px', marginTop: '11px', background: 'rgba(255,255,255,0.07)', overflow: 'hidden' }}>
+            <div style={{ width: `${Math.min(100, creditUsagePct)}%`, height: '100%', background: utilColor }} />
+          </div>
+        )}
       </div>
 
       {/* Fila expandida */}
@@ -211,11 +229,7 @@ export function DebtRow({
                     <button type="button" onClick={() => setConfirmarBorrado(false)} style={btnSecundario}>Cancelar</button>
                   </div>
                 ) : (
-                  <button
-                    type="button"
-                    onClick={() => setConfirmarBorrado(true)}
-                    style={{ ...btnSecundario, border: 'none', padding: '6px 0', color: TEXTO.tenue }}
-                  >
+                  <button type="button" onClick={() => setConfirmarBorrado(true)} style={btnEliminar}>
                     Eliminar
                   </button>
                 )}
@@ -226,22 +240,6 @@ export function DebtRow({
       )}
     </div>
   )
-}
-
-const btnPrimario: React.CSSProperties = {
-  padding: '8px 13px', borderRadius: '9px', border: '1px solid rgba(58,158,106,0.40)',
-  background: 'rgba(46,125,82,0.22)', fontSize: '11px', fontWeight: 600,
-  color: '#4DC98A', cursor: 'pointer',
-}
-
-const btnSecundario: React.CSSProperties = {
-  padding: '8px 13px', borderRadius: '9px', border: '1px solid rgba(255,255,255,0.10)',
-  background: 'transparent', fontSize: '11px', color: 'rgba(238,245,240,0.55)', cursor: 'pointer',
-}
-
-const btnApagado: React.CSSProperties = {
-  padding: '8px 13px', borderRadius: '9px', border: '1px solid rgba(46,125,82,0.22)',
-  background: 'transparent', fontSize: '11px', color: 'rgba(58,158,106,0.75)', cursor: 'not-allowed',
 }
 
 /** Reexport para que Brújula arme filas en modo analítico sin importar el tipo completo. */

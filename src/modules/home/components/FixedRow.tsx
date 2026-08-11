@@ -5,7 +5,10 @@ import { Camera } from 'lucide-react'
 import { nivelDeUrgencia, colorDeEstado } from '@/modules/core/lib/debt-status'
 import { getMergeCandidates, type MergeCandidate } from '../actions'
 import type { HomeFixedRow } from '../types'
-import { TEXTO, money } from './estilos'
+import {
+  TEXTO, badge, btnApagado, btnEliminar, btnPrimario, btnSecundario, money, textoVencimiento,
+} from './estilos'
+import { iconoFijo } from './iconos'
 import { FixedScanFlow } from './FixedScanFlow'
 
 /**
@@ -53,36 +56,52 @@ export function FixedRow({
   const color = colorDeEstado(estado, daysUntilDue)
   const urgencia = nivelDeUrgencia(estado, daysUntilDue)
 
-  const partes = [`Vence ${t.day_of_month}`]
+  // Igual que en las deudas: primero lo que la fila pide, después el detalle.
+  const partes: string[] = [
+    row.pendiente
+      ? textoVencimiento(daysUntilDue) ?? `vence el ${t.day_of_month}`
+      : 'registrado este mes',
+  ]
   if (row.accountName) partes.push(row.accountName)
-  if (!row.pendiente) partes.push('registrado este mes')
+
+  const Icono = iconoFijo(t.name, t.category?.name)
+  // Un fijo cubierto se pinta con el verde del estado; uno pendiente queda
+  // neutro porque el color de urgencia ya lo aporta el motor compartido.
+  const colorBadge = row.pendiente ? TEXTO.suave : 'rgba(58,158,106,0.85)'
+  const fondoBadge = row.pendiente ? 'rgba(255,255,255,0.07)' : color.bg
 
   return (
     <div style={{
-      borderRadius: '14px', background: color.bg,
+      borderRadius: '16px', background: color.bg,
       border: `1px solid ${color.border}`, overflow: 'hidden',
     }}>
-      <div onClick={() => setExpandido(v => !v)} style={{ padding: '12px 13px', cursor: 'pointer' }}>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', minWidth: 0 }}>
-            <div style={{ width: '7px', height: '7px', borderRadius: '50%', background: color.dot, flex: '0 0 auto' }} />
-            <div style={{
-              fontSize: '13px', fontWeight: 600,
-              color: row.pendiente ? TEXTO.pleno : TEXTO.apagado,
-              whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis',
-            }}>
-              {t.name}
-            </div>
+      <div
+        onClick={() => setExpandido(v => !v)}
+        style={{ padding: '12px 13px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '11px' }}
+      >
+        <div style={badge(colorBadge, fondoBadge)}>
+          <Icono size={19} />
+        </div>
+
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '3px', minWidth: 0, flex: '1 1 auto' }}>
+          <div style={{
+            fontSize: '13px', fontWeight: 600,
+            color: row.pendiente ? TEXTO.pleno : TEXTO.apagado,
+            whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis',
+          }}>
+            {t.name}
           </div>
-          <div style={{ fontFamily: 'var(--font-mono)', fontSize: '15px', color: color.text, flex: '0 0 auto' }}>
-            {money(t.amount)}
+          <div style={{
+            fontSize: '11px',
+            color: urgencia === 'alta' || urgencia === 'media' ? color.text : TEXTO.fondo,
+            whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis',
+          }}>
+            {partes.join(' · ')}
           </div>
         </div>
-        <div style={{
-          fontSize: '11px', marginTop: '6px',
-          color: urgencia === 'alta' || urgencia === 'media' ? color.text : TEXTO.fondo,
-        }}>
-          {partes.join(' · ')}
+
+        <div style={{ fontFamily: 'var(--font-mono)', fontSize: '16px', color: color.text, flex: '0 0 auto' }}>
+          {money(t.amount)}
         </div>
       </div>
 
@@ -169,11 +188,7 @@ export function FixedRow({
                 <button type="button" onClick={() => setConfirmarBorrado(false)} style={btnSecundario}>Cancelar</button>
               </div>
             ) : (
-              <button
-                type="button"
-                onClick={() => setConfirmarBorrado(true)}
-                style={{ ...btnSecundario, border: 'none', padding: '6px 0', color: TEXTO.tenue }}
-              >
+              <button type="button" onClick={() => setConfirmarBorrado(true)} style={btnEliminar}>
                 Eliminar
               </button>
             )}
@@ -182,20 +197,4 @@ export function FixedRow({
       )}
     </div>
   )
-}
-
-const btnPrimario: React.CSSProperties = {
-  padding: '8px 13px', borderRadius: '9px', border: '1px solid rgba(58,158,106,0.40)',
-  background: 'rgba(46,125,82,0.22)', fontSize: '11px', fontWeight: 600,
-  color: '#4DC98A', cursor: 'pointer',
-}
-
-const btnSecundario: React.CSSProperties = {
-  padding: '8px 13px', borderRadius: '9px', border: '1px solid rgba(255,255,255,0.10)',
-  background: 'transparent', fontSize: '11px', color: 'rgba(238,245,240,0.55)', cursor: 'pointer',
-}
-
-const btnApagado: React.CSSProperties = {
-  padding: '8px 13px', borderRadius: '9px', border: '1px solid rgba(46,125,82,0.22)',
-  background: 'transparent', fontSize: '11px', color: 'rgba(58,158,106,0.85)', cursor: 'not-allowed',
 }
