@@ -7,7 +7,7 @@ import { AssetModal, LiabilityModal, ScanBalancesModal, RegisterPaymentModal, Fi
 import { AddTransactionModal } from '@/modules/dashboard/components/AddTransactionModal'
 import { deleteLiability } from '@/modules/brujula/actions'
 import { approveRecurringTransaction, deleteRecurringTemplate } from '@/modules/dashboard/actions'
-import { linkTransactionToTemplate } from '../actions'
+import { linkTransactionToTemplate, registrarFijoSinDescontar } from '../actions'
 import type { Asset } from '@/modules/brujula/types'
 import type { Income } from '@/modules/mi-realidad/types'
 import type { HomeAccountChip, HomeData, HomeDebtRow, HomeFixedRow } from '../types'
@@ -146,6 +146,17 @@ export function HomeClient({ data, incomes }: { data: HomeData; incomes: Income[
       if (res.error) { setError(res.error); return }
       const desde = row.accountName ? ` desde ${row.accountName}` : ''
       setToast({ title: `Registrado · ${row.template.name}`, sub: `${money(monto)}${desde}` })
+      router.refresh()
+    })
+  }
+
+  /** Anota el gasto y cierra el mes, pero deja el saldo como está. */
+  function anotarSinDescontar(row: HomeFixedRow) {
+    setError(null)
+    startTransition(async () => {
+      const res = await registrarFijoSinDescontar(row.template.id)
+      if (res.error) { setError(res.error); return }
+      setToast({ title: `Anotado · ${row.template.name}`, sub: `${money(row.template.amount)} · sin tocar el saldo` })
       router.refresh()
     })
   }
@@ -338,6 +349,7 @@ export function HomeClient({ data, incomes }: { data: HomeData; incomes: Income[
                   row={row}
                   pendiente={pendiente}
                   onRegistrar={() => registrarFijo(row)}
+                  onAnotarSinDescontar={() => anotarSinDescontar(row)}
                   onRegistrarConMonto={(monto, vinoDeEscaneo) => registrarFijoConMonto(row, monto, vinoDeEscaneo)}
                   onVincular={txId => vincularFijo(row, txId)}
                   onEditar={() => abrirFijo({ tipo: 'fijo-editar', row })}
@@ -411,6 +423,7 @@ export function HomeClient({ data, incomes }: { data: HomeData; incomes: Income[
           template={modal.tipo === 'fijo-editar' ? modal.row.template : undefined}
           categories={datosGasto.categories}
           liquidityAccounts={datosGasto.liquidityAccounts}
+          creditCardOptions={datosGasto.creditCardOptions}
           onClose={() => setModal(null)}
           onSaved={refrescar}
         />

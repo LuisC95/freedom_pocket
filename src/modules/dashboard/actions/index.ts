@@ -697,9 +697,9 @@ export async function createTransaction(
 
   if (error) return { data: null, error: error.message }
 
-  if (paymentFields.payment_source === 'credit_card' && paymentFields.liability_id && data.type === 'expense') {
-    await adjustLiabilityBalance(supabase, paymentFields.liability_id, Number(data.amount))
-  }
+  // El saldo de la tarjeta lo mantiene el disparador trg_credit_card_balance
+  // en la base de datos, que ya cubre alta, edición y borrado. Ajustarlo acá
+  // también hacía que un gasto de $30 subiera la deuda $60.
   if (paymentFields.payment_source === 'cash_debit' && data.type === 'expense' && data.liquidity_asset_id) {
     const result = await adjustLiquidityBalance(supabase, {
       assetId: data.liquidity_asset_id,
@@ -759,9 +759,6 @@ export async function updateTransaction(
   if (error) return { data: null, error: error.message }
 
   if (previous?.type === 'expense') {
-    if (previous.payment_source === 'credit_card' && previous.liability_id) {
-      await adjustLiabilityBalance(supabase, previous.liability_id, -Number(previous.amount))
-    }
     if (previous.payment_source === 'cash_debit' && previous.liquidity_asset_id) {
       await adjustLiquidityBalance(supabase, {
         assetId: previous.liquidity_asset_id,
@@ -775,9 +772,6 @@ export async function updateTransaction(
   }
 
   if (row.type === 'expense') {
-    if (row.payment_source === 'credit_card' && row.liability_id) {
-      await adjustLiabilityBalance(supabase, row.liability_id, Number(row.amount))
-    }
     if (row.payment_source === 'cash_debit' && row.liquidity_asset_id) {
       const result = await adjustLiquidityBalance(supabase, {
         assetId: row.liquidity_asset_id,
@@ -839,13 +833,6 @@ export async function deleteTransaction(id: string): Promise<{ error: string | n
   if (error) return { error: error.message }
   if (!deleted?.length) return { error: 'No se pudo eliminar la transacción' }
 
-  if (
-    txn?.type === 'expense' &&
-    txn.payment_source === 'credit_card' &&
-    txn.liability_id
-  ) {
-    await adjustLiabilityBalance(supabase, txn.liability_id, -Number(txn.amount))
-  }
   if (txn?.type === 'expense' && txn.payment_source === 'cash_debit' && txn.liquidity_asset_id) {
     await adjustLiquidityBalance(supabase, {
       assetId: txn.liquidity_asset_id,
@@ -1342,8 +1329,12 @@ export async function approveRecurringTransaction(
     return { error: null }
   }
 
-  if (template.type === 'expense' && (template.payment_source ?? 'cash_debit') === 'credit_card' && template.liability_id) {
-    await adjustLiabilityBalance(supabase, template.liability_id, monto)
+  // Cargar a una tarjeta sube la deuda, pero de eso ya se encarga el disparador
+  // al insertar la transacción. Si pediste NO tocar saldos, hay que
+  // contrarrestarlo: es la única forma, porque el disparador no se puede saltear.
+  if (!ajustarSaldo && template.type === 'expense'
+      && (template.payment_source ?? 'cash_debit') === 'credit_card' && template.liability_id) {
+    await adjustLiabilityBalance(supabase, template.liability_id, -monto)
   }
   if (ajustarSaldo && template.type === 'expense' && (template.payment_source ?? 'cash_debit') === 'cash_debit') {
     if (!template.liquidity_asset_id) return { error: 'Esta recurrencia no tiene cuenta o cash configurado' }

@@ -9,6 +9,7 @@ import {
   TEXTO, badge, btnApagado, btnEliminar, btnPrimario, btnSecundario, money, textoVencimiento,
 } from './estilos'
 import { iconoFijo } from './iconos'
+import { textoDeVencimiento } from '@/modules/dashboard/lib/recurrencia'
 import { FixedScanFlow } from './FixedScanFlow'
 
 /**
@@ -21,6 +22,7 @@ import { FixedScanFlow } from './FixedScanFlow'
 export function FixedRow({
   row,
   onRegistrar,
+  onAnotarSinDescontar,
   onRegistrarConMonto,
   onVincular,
   onEditar,
@@ -29,6 +31,8 @@ export function FixedRow({
 }: {
   row: HomeFixedRow
   onRegistrar: () => void
+  /** Anota el gasto y cierra el mes sin tocar el saldo de la cuenta. */
+  onAnotarSinDescontar: () => void
   onRegistrarConMonto: (monto: number, vinoDeEscaneo: boolean) => void
   onVincular: (transactionId: string) => void
   onEditar: () => void
@@ -57,9 +61,12 @@ export function FixedRow({
   const urgencia = nivelDeUrgencia(estado, daysUntilDue)
 
   // Igual que en las deudas: primero lo que la fila pide, después el detalle.
+  // Cada frecuencia dice su fecha en su idioma. Antes decía "vence el 2" para
+  // un gasto de los martes, porque en los semanales ese campo guarda el día de
+  // la semana, no el del mes.
   const partes: string[] = [
     row.pendiente
-      ? textoVencimiento(daysUntilDue) ?? `vence el ${t.day_of_month}`
+      ? textoVencimiento(daysUntilDue) ?? textoDeVencimiento(t).toLowerCase()
       : 'registrado este mes',
   ]
   if (row.accountName) partes.push(row.accountName)
@@ -121,6 +128,17 @@ export function FixedRow({
               <button type="button" onClick={() => setEscaneando(v => !v)} style={btnSecundario}>
                 <Camera size={12} style={{ verticalAlign: '-1px', marginRight: 4 }} />
                 Con factura
+              </button>
+            )}
+            {row.pendiente && (
+              <button
+                type="button"
+                onClick={onAnotarSinDescontar}
+                disabled={pendiente}
+                style={btnSecundario}
+                title="Anota el gasto y cierra el mes, pero deja el saldo de la cuenta como está"
+              >
+                Anotar sin descontar
               </button>
             )}
             <button type="button" onClick={onEditar} style={btnSecundario}>Editar</button>

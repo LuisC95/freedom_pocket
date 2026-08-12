@@ -83,17 +83,9 @@ export function BottomNav({ isAdmin = false }: BottomNavProps) {
   )
 
   return (
-    <nav
-      className="flex-shrink-0 flex md:hidden items-center justify-around h-[66px] mx-4 mb-3 px-2 relative z-40"
-      style={{
-        background: 'rgba(8,18,12,0.80)',
-        backdropFilter: 'blur(24px)',
-        WebkitBackdropFilter: 'blur(24px)',
-        border: '1px solid rgba(255,255,255,0.10)',
-        borderRadius: '9999px',
-        boxShadow: '0 8px 32px rgba(0,0,0,0.4)',
-      }}
-    >
+    // Toda la piel del nav (alto, huella y la hairline superior) vive en
+    // .fc-bottomnav: es la que tiene que cuadrar con --fc-bottomnav-outer.
+    <nav className="fc-bottomnav flex-shrink-0 flex md:hidden items-center justify-around px-2 z-40">
       {visibleItems.map((item) => {
         const isActive = pathname.startsWith(item.href)
         return (

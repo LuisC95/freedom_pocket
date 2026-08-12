@@ -10,7 +10,8 @@ import { getDevUserId } from '@/lib/dev-user'
 import { getHouseholdScope, getHouseholdVisibilityScope } from '@/lib/household'
 import { getLiquidityAccounts } from '@/lib/liquidity'
 import { countsAsLiquidityExpense, getPricePerHour, redondear2, usdAmount, ventanaRodante } from '@/modules/dashboard/lib/metrics'
-import { registerLiabilityPayment } from '@/modules/dashboard/actions'
+import { diasHastaProximo, isTemplatePending } from '@/modules/dashboard/lib/recurrencia'
+import { approveRecurringTransaction, registerLiabilityPayment } from '@/modules/dashboard/actions'
 import { payOffCreditCard } from '@/modules/brujula/actions'
 import type { Liability } from '@/modules/brujula/types'
 import type { CreditCardOption, RecurringTemplate, TransactionCategory } from '@/modules/dashboard/types'
@@ -201,6 +202,9 @@ export async function getHomeData(): Promise<HomeData> {
   // Nombre de la cuenta de débito automático: se resuelve contra las cuentas
   // de liquidez que ya cargamos, sin una query extra.
   const nombrePorCuenta = new Map(cuentasLiquidez.map(c => [c.id, c.name]))
+  const nombrePorPasivo = new Map(
+    ((pasivosRes.data ?? []) as Array<{ id: string; name: string }>).map(l => [l.id, l.name])
+  )
   const pasivos = (pasivosRes.data ?? []) as Liability[]
 
   const deudas: HomeDebtRow[] = pasivos.map(raw => {
@@ -247,17 +251,20 @@ export async function getHomeData(): Promise<HomeData> {
   })
 
   // ── Gastos fijos ──
-  // Mismo motor de urgencia que las deudas: day_of_month hace de due_day, y
-  // last_confirmed_at hace de last_paid_cycle.
+  // Usa la MISMA lógica de frecuencias que el Dashboard. Antes calculaba todo
+  // como si fuera mensual, y en los semanales llegaba a leer mal el dato:
+  // ahí day_of_month guarda el día de la SEMANA, no el del mes.
   const fijos: HomeFixedRow[] = ((fijosRes.data ?? []) as RecurringTemplate[]).map(raw => {
     const template = { ...raw, amount: Number(raw.amount) }
     return {
       template,
-      daysUntilDue: diasHastaVencimiento(template.day_of_month, hoy),
-      pendiente: !cubiertoEnCicloActual(template.last_confirmed_at, template.day_of_month, hoy),
-      accountName: template.liquidity_asset_id
-        ? nombrePorCuenta.get(template.liquidity_asset_id) ?? null
-        : null,
+      daysUntilDue: diasHastaProximo(template, hoy),
+      pendiente: isTemplatePending(template, hoy, new Set()),
+      // Un gasto fijo puede salir de una cuenta O cobrarse a una tarjeta.
+      // Buscar solo entre cuentas dejaba a los de tarjeta sin nombre.
+      accountName: template.payment_source === 'credit_card'
+        ? (template.liability_id ? nombrePorPasivo.get(template.liability_id) ?? null : null)
+        : (template.liquidity_asset_id ? nombrePorCuenta.get(template.liquidity_asset_id) ?? null : null),
     }
   })
 
@@ -653,4 +660,22 @@ export async function linkTransactionToTemplate(
   revalidatePath('/home')
   revalidatePath('/dashboard')
   return { error: null }
+}
+
+/**
+ * Anota el gasto fijo del mes SIN tocar el saldo de la cuenta.
+ *
+ * Para quien actualiza los saldos por captura de pantalla: el saldo ya refleja
+ * el pago, así que descontarlo acá lo contaría dos veces. El gasto igual queda
+ * registrado, así cuenta para los totales del mes y para las categorías.
+ */
+export async function registrarFijoSinDescontar(
+  templateId: string,
+  monto?: number
+): Promise<{ error: string | null }> {
+  return approveRecurringTransaction(templateId, {
+    amount: monto,
+    entry_method: 'recurring',
+    ajustarSaldo: false,
+  })
 }

@@ -218,6 +218,46 @@
     to   { transform: translate(40px,30px) scale(1.08); }
   }
 
+  /* ── Nav inferior ──
+     Se funde con el fondo: sin caja, sin sombra y sin blur. Detrás del nav no
+     pasa contenido (es un hermano flex de <main>, no un overlay), así que el
+     relleno translúcido y el backdrop-filter no difuminaban nada — solo
+     dibujaban un panel flotante y costaban GPU en cada frame.
+
+     La única separación es la hairline superior: fuerte en el centro y disuelta
+     en los extremos, para que se lea como un corte y no como el borde de una
+     caja. */
+  .fc-bottomnav {
+    position: relative;
+    background: transparent;
+    /* content-box a propósito: la altura declarada es la del CONTENIDO y el
+       padding se suma, así el total sigue siendo los 78px que asume
+       --fc-bottomnav-outer. Con el border-box de Tailwind el padding comería
+       altura de los íconos y la barra encogería. */
+    box-sizing: content-box;
+    height: 66px;
+    /* Reemplaza al mb-3. Como el fondo ahora llega al borde de la pantalla, en
+       equipos con notch la barra crece para que las etiquetas no queden debajo
+       del indicador de home. */
+    padding-bottom: max(12px, env(safe-area-inset-bottom, 0px));
+  }
+
+  .fc-bottomnav::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 1px;
+    pointer-events: none;
+    background: linear-gradient(
+      90deg,
+      rgba(255,255,255,0) 0%,
+      rgba(255,255,255,0.16) 50%,
+      rgba(255,255,255,0) 100%
+    );
+  }
+
   /* ── Acciones de la Home (v2) ──
      La barra de cuatro botones se reemplazó por un botón flotante en la
      esquina. Se ancla al MISMO token que el nav inferior (--fc-bottomnav-outer,
