@@ -6,19 +6,19 @@ import type { Transaction, TransactionGroup, Budget, RecurringTemplate, Transact
 
 // ─── Glass theme tokens ───────────────────────────────────────────────────────
 const G = {
-  glassBg:      'rgba(255,255,255,0.06)',
-  glassBgLight: 'rgba(255,255,255,0.09)',
-  glassBorder:  'rgba(255,255,255,0.08)',
-  glassBorderFocus: 'rgba(58,158,106,0.45)',
-  sheetBg:      'rgba(8,20,13,0.94)',
-  headerBg:     'rgba(255,255,255,0.03)',
-  textPrimary:  '#EEF5F0',
-  textSec:      'rgba(238,245,240,0.55)',
-  textMuted:    'rgba(238,245,240,0.30)',
-  green:        '#3A9E6A',
-  greenBright:  '#4DC98A',
-  red:          '#E84434',
-  gold:         '#C69B30',
+  glassBg:      'var(--fc-surface-2)',
+  glassBgLight: 'var(--fc-surface-3)',
+  glassBorder:  'var(--fc-line)',
+  glassBorderFocus: 'var(--fc-accent)',
+  sheetBg:      'var(--fc-surface)',
+  headerBg:     'var(--fc-surface-2)',
+  textPrimary:  'var(--fc-text)',
+  textSec:      'var(--fc-text-2)',
+  textMuted:    'var(--fc-text-3)',
+  green:        'var(--fc-accent-strong)',
+  greenBright:  'var(--fc-accent-strong)',
+  red:          'var(--fc-danger)',
+  gold:         'var(--fc-warn)',
 }
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
@@ -70,7 +70,7 @@ function Sparkline({ values }: { values: number[] }) {
   return (
     <div style={{ display: 'flex', alignItems: 'flex-end', gap: '1.5px', height: '18px', marginRight: '6px' }}>
       {values.map((v, i) => (
-        <div key={i} style={{ width: '5px', height: `${Math.max(2, (v / max) * 18)}px`, backgroundColor: 'rgba(58,158,106,0.35)', borderRadius: '1px 1px 0 0' }} />
+        <div key={i} style={{ width: '5px', height: `${Math.max(2, (v / max) * 18)}px`, backgroundColor: 'var(--fc-accent-soft)', borderRadius: '1px 1px 0 0' }} />
       ))}
     </div>
   )
@@ -81,15 +81,15 @@ function Sparkline({ values }: { values: number[] }) {
 function Sheet({ children, onClose }: { children: React.ReactNode; onClose: () => void }) {
   return (
     <div
-      style={{ position: 'fixed', inset: 0, zIndex: 40, backgroundColor: 'rgba(0,0,0,0.65)', padding: '0 16px', backdropFilter: 'blur(8px)', WebkitBackdropFilter: 'blur(8px)' }}
+      style={{ position: 'fixed', inset: 0, zIndex: 40, backgroundColor: 'rgba(0,0,0,0.65)', padding: '0 16px', }}
       className="flex items-center justify-center"
       onClick={e => e.target === e.currentTarget && onClose()}
     >
       <div
-        style={{ backgroundColor: G.sheetBg, borderRadius: '20px', padding: '20px', width: '100%', maxWidth: '440px', border: '1px solid rgba(255,255,255,0.10)', boxShadow: '0 8px 60px rgba(0,0,0,0.5)', backdropFilter: 'blur(40px)', WebkitBackdropFilter: 'blur(40px)' }}
+        style={{ backgroundColor: G.sheetBg, borderRadius: '20px', padding: '20px', width: '100%', maxWidth: '440px', border: '1px solid var(--fc-line)', boxShadow: 'var(--fc-shadow-modal)', }}
       >
         <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: '12px' }}>
-          <button onClick={onClose} style={{ color: G.textSec, fontSize: '20px', background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.08)', borderRadius: 8, cursor: 'pointer', lineHeight: 1, width: 28, height: 28, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>×</button>
+          <button onClick={onClose} style={{ color: G.textSec, fontSize: '20px', background: 'var(--fc-surface-2)', border: '1px solid var(--fc-line)', borderRadius: 8, cursor: 'pointer', lineHeight: 1, width: 28, height: 28, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>×</button>
         </div>
         {children}
       </div>
@@ -114,8 +114,8 @@ function SheetBtn({ label, onClick, danger, disabled }: { label: string; onClick
       disabled={disabled}
       style={{
         flex: 1, padding: '10px', borderRadius: '10px',
-        backgroundColor: danger ? 'rgba(232,68,52,0.12)' : 'rgba(58,158,106,0.12)',
-        border: `0.5px solid ${danger ? 'rgba(232,68,52,0.30)' : 'rgba(58,158,106,0.25)'}`,
+        backgroundColor: danger ? 'var(--fc-danger-soft)' : 'var(--fc-accent-soft)',
+        border: `0.5px solid ${danger ? 'var(--fc-danger-soft)' : 'var(--fc-accent-soft)'}`,
         fontFamily: 'var(--font-sans)', fontSize: '13px',
         color: danger ? G.red : G.greenBright,
         cursor: 'pointer', opacity: disabled ? 0.5 : 1,
@@ -278,8 +278,6 @@ export function TransactionSlider({
 
   const listContainerStyle = {
     background: G.glassBg,
-    backdropFilter: 'blur(16px)',
-    WebkitBackdropFilter: 'blur(16px)',
     borderRadius: '12px',
     overflow: 'hidden',
     border: `1px solid ${G.glassBorder}`,
@@ -331,7 +329,7 @@ export function TransactionSlider({
                       key={tx.id}
                       onClick={() => setSheet({ type: 'tx', tx })}
                       style={rowStyle}
-                      onMouseEnter={e => (e.currentTarget.style.background = 'rgba(255,255,255,0.04)')}
+                      onMouseEnter={e => (e.currentTarget.style.background = 'var(--fc-surface-2)')}
                       onMouseLeave={e => (e.currentTarget.style.background = 'transparent')}
                     >
                       <div style={{ display: 'flex', alignItems: 'center', gap: '9px', flex: 1, minWidth: 0 }}>
@@ -385,7 +383,7 @@ export function TransactionSlider({
                   key={budget.id}
                   onClick={() => setSheet({ type: 'budget', budget })}
                   style={{ ...rowStyle, display: 'block' }}
-                  onMouseEnter={e => (e.currentTarget.style.background = 'rgba(255,255,255,0.04)')}
+                  onMouseEnter={e => (e.currentTarget.style.background = 'var(--fc-surface-2)')}
                   onMouseLeave={e => (e.currentTarget.style.background = 'transparent')}
                 >
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
@@ -399,10 +397,10 @@ export function TransactionSlider({
                       <p style={{ fontFamily: 'var(--font-mono)', fontSize: '9px', color: G.textSec }}>/ prom. {fmt(avg)}</p>
                     </div>
                   </div>
-                  <div style={{ background: 'rgba(255,255,255,0.07)', borderRadius: '3px', height: '5px', overflow: 'hidden', position: 'relative' }}>
+                  <div style={{ background: 'var(--fc-surface-3)', borderRadius: '3px', height: '5px', overflow: 'hidden', position: 'relative' }}>
                     <div style={{ height: '5px', borderRadius: '3px', backgroundColor: barColor, width: `${Math.min(100, pct)}%` }} />
                     {budget.suggested_amount && budget.suggested_amount !== avg && (
-                      <div style={{ position: 'absolute', top: 0, bottom: 0, left: `${Math.min(100, (budget.suggested_amount / avg) * 100)}%`, width: '1px', backgroundColor: 'rgba(255,255,255,0.25)' }} />
+                      <div style={{ position: 'absolute', top: 0, bottom: 0, left: `${Math.min(100, (budget.suggested_amount / avg) * 100)}%`, width: '1px', backgroundColor: 'var(--fc-line-strong)' }} />
                     )}
                   </div>
                   <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '3px' }}>
@@ -431,7 +429,7 @@ export function TransactionSlider({
                 key={template.id}
                 onClick={() => setSheet({ type: 'recurring', template })}
                 style={rowStyle}
-                onMouseEnter={e => (e.currentTarget.style.background = 'rgba(255,255,255,0.04)')}
+                onMouseEnter={e => (e.currentTarget.style.background = 'var(--fc-surface-2)')}
                 onMouseLeave={e => (e.currentTarget.style.background = 'transparent')}
               >
                 <div style={{ flex: 1 }}>
@@ -444,7 +442,7 @@ export function TransactionSlider({
                   <p style={{ fontFamily: 'var(--font-mono)', fontSize: '13px', fontWeight: 500, color: template.type === 'expense' ? G.red : G.green, marginBottom: '4px' }}>
                     {fmt(template.amount, template.currency)}
                   </p>
-                  <span style={{ padding: '2px 7px', borderRadius: '8px', fontFamily: 'var(--font-mono)', fontSize: '9px', ...(template.is_pending_this_period ? { background: 'rgba(255,255,255,0.06)', color: G.textSec, border: '0.5px solid rgba(255,255,255,0.08)' } : { background: 'rgba(58,158,106,0.15)', color: G.greenBright, border: '0.5px solid rgba(58,158,106,0.25)' }) }}>
+                  <span style={{ padding: '2px 7px', borderRadius: '8px', fontFamily: 'var(--font-mono)', fontSize: '9px', ...(template.is_pending_this_period ? { background: 'var(--fc-surface-2)', color: G.textSec, border: '0.5px solid var(--fc-line)' } : { background: 'var(--fc-accent-soft)', color: G.greenBright, border: '0.5px solid var(--fc-accent)' }) }}>
                     {template.is_pending_this_period ? 'pendiente' : 'activo'}
                   </span>
                 </div>

@@ -118,18 +118,18 @@ function IncomeModal({ periodId, income, onClose, onSaved }: IncomeModalProps) {
 
   return (
     <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/60 px-4">
-      <div className="w-full max-w-md bg-white rounded-2xl p-6 shadow-xl">
+      <div className="w-full max-w-md bg-[var(--fc-surface)] rounded-2xl p-6 shadow-xl">
         <div className="flex items-center justify-between mb-5">
-          <h2 className="text-[15px] font-semibold text-[#141F19]">
+          <h2 className="text-[15px] font-semibold text-[var(--fc-text)]">
             {income ? 'Editar ingreso' : 'Nuevo ingreso'}
           </h2>
-          <button onClick={onClose} className="text-[#7A9A8A] hover:text-[#141F19] transition-colors text-xl leading-none">×</button>
+          <button onClick={onClose} className="text-[var(--fc-text-2)] hover:text-[var(--fc-text)] transition-colors text-xl leading-none">×</button>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">
           {/* Nombre */}
           <div>
-            <label className="block text-[11px] uppercase tracking-widest text-[#7A9A8A] mb-1">
+            <label className="block text-[11px] uppercase tracking-widest text-[var(--fc-text-2)] mb-1">
               Nombre del ingreso
             </label>
             <input
@@ -137,13 +137,13 @@ function IncomeModal({ periodId, income, onClose, onSaved }: IncomeModalProps) {
               value={form.label}
               onChange={e => set('label', e.target.value)}
               placeholder="Ej: Sueldo, Renta, Freelance"
-              className="w-full px-3 py-2.5 rounded-lg border border-[#D0DDD6] text-[14px] text-[#141F19] placeholder:text-[#7A9A8A] focus:outline-none focus:border-[#2E7D52] transition-colors"
+              className="w-full px-3 py-2.5 rounded-lg border border-[var(--fc-line)] text-[14px] text-[var(--fc-text)] placeholder:text-[var(--fc-text-2)] focus:outline-none focus:border-[var(--fc-accent)] transition-colors"
             />
           </div>
 
           {/* Tipo */}
           <div>
-            <label className="block text-[11px] uppercase tracking-widest text-[#7A9A8A] mb-1">Tipo</label>
+            <label className="block text-[11px] uppercase tracking-widest text-[var(--fc-text-2)] mb-1">Tipo</label>
             <div className="flex gap-2">
               {INCOME_TYPES.map(t => (
                 <button
@@ -152,8 +152,8 @@ function IncomeModal({ periodId, income, onClose, onSaved }: IncomeModalProps) {
                   onClick={() => set('type', t.value)}
                   className={`flex-1 py-2 rounded-lg text-[12px] font-medium border transition-colors ${
                     form.type === t.value
-                      ? 'bg-[#2E7D52] text-white border-[#2E7D52]'
-                      : 'bg-[#EAF0EC] text-[#7A9A8A] border-transparent hover:border-[#2E7D52]'
+                      ? 'bg-[var(--fc-accent)] text-[var(--fc-accent-ink)] border-[var(--fc-accent)]'
+                      : 'bg-[var(--fc-surface-2)] text-[var(--fc-text-2)] border-transparent hover:border-[var(--fc-accent)]'
                   }`}
                 >
                   {t.label}
@@ -165,7 +165,7 @@ function IncomeModal({ periodId, income, onClose, onSaved }: IncomeModalProps) {
           {/* Monto + Moneda — solo para fijo/por hora */}
           {(form.type === 'fixed' || form.type === 'hourly') && (
             <div>
-              <label className="block text-[11px] uppercase tracking-widest text-[#7A9A8A] mb-1">
+              <label className="block text-[11px] uppercase tracking-widest text-[var(--fc-text-2)] mb-1">
                 {form.type === 'hourly' ? 'Tarifa por hora' : 'Monto base'}
               </label>
               <div className="flex gap-2">
@@ -176,12 +176,12 @@ function IncomeModal({ periodId, income, onClose, onSaved }: IncomeModalProps) {
                   placeholder="0"
                   min="0"
                   step="0.01"
-                  className="flex-1 px-3 py-2.5 rounded-lg border border-[#D0DDD6] text-[14px] text-[#141F19] placeholder:text-[#7A9A8A] focus:outline-none focus:border-[#2E7D52] transition-colors font-mono"
+                  className="flex-1 px-3 py-2.5 rounded-lg border border-[var(--fc-line)] text-[14px] text-[var(--fc-text)] placeholder:text-[var(--fc-text-2)] focus:outline-none focus:border-[var(--fc-accent)] transition-colors font-mono"
                 />
                 <select
                   value={form.currency}
                   onChange={e => set('currency', e.target.value)}
-                  className="px-3 py-2.5 rounded-lg border border-[#D0DDD6] text-[14px] text-[#141F19] focus:outline-none focus:border-[#2E7D52] bg-white transition-colors"
+                  className="px-3 py-2.5 rounded-lg border border-[var(--fc-line)] text-[14px] text-[var(--fc-text)] focus:outline-none focus:border-[var(--fc-accent)] bg-[var(--fc-surface)] transition-colors"
                 >
                   <option value="USD">USD</option>
                   <option value="EUR">EUR</option>
@@ -196,7 +196,7 @@ function IncomeModal({ periodId, income, onClose, onSaved }: IncomeModalProps) {
           {/* Periodicidad — solo para fijo/por hora */}
           {(form.type === 'fixed' || form.type === 'hourly') && (
             <div>
-              <label className="block text-[11px] uppercase tracking-widest text-[#7A9A8A] mb-2">
+              <label className="block text-[11px] uppercase tracking-widest text-[var(--fc-text-2)] mb-2">
                 Periodicidad
               </label>
               <div className="grid grid-cols-4 gap-1.5">
@@ -212,8 +212,8 @@ function IncomeModal({ periodId, income, onClose, onSaved }: IncomeModalProps) {
                     onClick={() => set('frequency', f.value)}
                     className={`py-2 rounded-lg text-[11px] font-medium border transition-colors ${
                       form.frequency === f.value
-                        ? 'bg-[#2E7D52] text-white border-[#2E7D52]'
-                        : 'bg-[#EAF0EC] text-[#7A9A8A] border-transparent hover:border-[#2E7D52]'
+                        ? 'bg-[var(--fc-accent)] text-[var(--fc-accent-ink)] border-[var(--fc-accent)]'
+                        : 'bg-[var(--fc-surface-2)] text-[var(--fc-text-2)] border-transparent hover:border-[var(--fc-accent)]'
                     }`}
                   >
                     {f.label}
@@ -225,26 +225,26 @@ function IncomeModal({ periodId, income, onClose, onSaved }: IncomeModalProps) {
 
           {/* Fecha desde */}
           <div>
-            <label className="block text-[11px] uppercase tracking-widest text-[#7A9A8A] mb-1">
+            <label className="block text-[11px] uppercase tracking-widest text-[var(--fc-text-2)] mb-1">
               Vigente desde
             </label>
             <input
               type="date"
               value={form.effective_from}
               onChange={e => set('effective_from', e.target.value)}
-              className="w-full px-3 py-2.5 rounded-lg border border-[#D0DDD6] text-[14px] text-[#141F19] focus:outline-none focus:border-[#2E7D52] transition-colors"
+              className="w-full px-3 py-2.5 rounded-lg border border-[var(--fc-line)] text-[14px] text-[var(--fc-text)] focus:outline-none focus:border-[var(--fc-accent)] transition-colors"
             />
           </div>
 
           {error && (
-            <p className="text-[#E84434] text-[12px]">{error}</p>
+            <p className="text-[var(--fc-danger)] text-[12px]">{error}</p>
           )}
 
           <div className="flex gap-3 pt-1">
             <Button type="button" variant="outline" onClick={onClose} className="flex-1" disabled={pending}>
               Cancelar
             </Button>
-            <Button type="submit" className="flex-1 bg-[#2E7D52] hover:bg-[#3A9E6A]" disabled={pending}>
+            <Button type="submit" className="flex-1 bg-[var(--fc-accent)] hover:bg-[var(--fc-accent)]" disabled={pending}>
               {pending ? 'Guardando…' : income ? 'Guardar' : 'Agregar'}
             </Button>
           </div>
@@ -264,7 +264,7 @@ interface HorasModalProps {
 }
 
 const NUM_FIELD_CLASS =
-  'w-full px-3 py-2.5 rounded-lg border border-[#D0DDD6] text-[14px] text-[#141F19] focus:outline-none focus:border-[#2E7D52] transition-colors font-mono'
+  'w-full px-3 py-2.5 rounded-lg border border-[var(--fc-line)] text-[14px] text-[var(--fc-text)] focus:outline-none focus:border-[var(--fc-accent)] transition-colors font-mono'
 
 function HorasModal({ periodId, realHours, onClose, onSaved }: HorasModalProps) {
   const [pending, startTransition] = useTransition()
@@ -313,75 +313,75 @@ function HorasModal({ periodId, realHours, onClose, onSaved }: HorasModalProps) 
 
   return (
     <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/60 px-4">
-      <div className="w-full max-w-md bg-white rounded-2xl p-6 shadow-xl max-h-[90vh] overflow-y-auto">
+      <div className="w-full max-w-md bg-[var(--fc-surface)] rounded-2xl p-6 shadow-xl max-h-[90vh] overflow-y-auto">
         <div className="flex items-center justify-between mb-5">
-          <h2 className="text-[15px] font-semibold text-[#141F19]">
+          <h2 className="text-[15px] font-semibold text-[var(--fc-text)]">
             {realHours ? 'Editar horas reales' : 'Configurar horas reales'}
           </h2>
-          <button onClick={onClose} className="text-[#7A9A8A] hover:text-[#141F19] transition-colors text-xl leading-none">×</button>
+          <button onClick={onClose} className="text-[var(--fc-text-2)] hover:text-[var(--fc-text)] transition-colors text-xl leading-none">×</button>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-[11px] uppercase tracking-widest text-[#7A9A8A] mb-1">
+              <label className="block text-[11px] uppercase tracking-widest text-[var(--fc-text-2)] mb-1">
                 Horas contratadas / sem
               </label>
               <input type="number" value={form.contracted_hours_per_week} onChange={e => set('contracted_hours_per_week', e.target.value)} min="0.5" max="168" step="0.5" className={NUM_FIELD_CLASS} />
             </div>
             <div>
-              <label className="block text-[11px] uppercase tracking-widest text-[#7A9A8A] mb-1">
+              <label className="block text-[11px] uppercase tracking-widest text-[var(--fc-text-2)] mb-1">
                 Horas extra / sem
               </label>
               <input type="number" value={form.extra_hours_per_week} onChange={e => set('extra_hours_per_week', e.target.value)} min="0" max="80" step="0.5" className={NUM_FIELD_CLASS} />
             </div>
             <div>
-              <label className="block text-[11px] uppercase tracking-widest text-[#7A9A8A] mb-1">
+              <label className="block text-[11px] uppercase tracking-widest text-[var(--fc-text-2)] mb-1">
                 Traslado (min/día)
               </label>
               <input type="number" value={form.commute_minutes_per_day} onChange={e => set('commute_minutes_per_day', e.target.value)} min="0" max="300" className={NUM_FIELD_CLASS} />
             </div>
             <div>
-              <label className="block text-[11px] uppercase tracking-widest text-[#7A9A8A] mb-1">
+              <label className="block text-[11px] uppercase tracking-widest text-[var(--fc-text-2)] mb-1">
                 Preparación (min/día)
               </label>
               <input type="number" value={form.preparation_minutes_per_day} onChange={e => set('preparation_minutes_per_day', e.target.value)} min="0" max="180" className={NUM_FIELD_CLASS} />
             </div>
             <div>
-              <label className="block text-[11px] uppercase tracking-widest text-[#7A9A8A] mb-1">
+              <label className="block text-[11px] uppercase tracking-widest text-[var(--fc-text-2)] mb-1">
                 Carga mental (h/sem)
               </label>
               <input type="number" value={form.mental_load_hours_per_week} onChange={e => set('mental_load_hours_per_week', e.target.value)} min="0" max="40" step="0.5" className={NUM_FIELD_CLASS} />
             </div>
             <div>
-              <label className="block text-[11px] uppercase tracking-widest text-[#7A9A8A] mb-1">
+              <label className="block text-[11px] uppercase tracking-widest text-[var(--fc-text-2)] mb-1">
                 Días laborales / sem
               </label>
               <input type="number" value={form.working_days_per_week} onChange={e => set('working_days_per_week', e.target.value)} min="1" max="7" className={NUM_FIELD_CLASS} />
             </div>
           </div>
 
-          <div className="border-t border-[#EAF0EC] pt-3">
-            <p className="text-[11px] uppercase tracking-widest text-[#7A9A8A] mb-3">Contexto AI (opcional)</p>
+          <div className="border-t border-[var(--fc-line)] pt-3">
+            <p className="text-[11px] uppercase tracking-widest text-[var(--fc-text-2)] mb-3">Contexto AI (opcional)</p>
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block text-[11px] text-[#7A9A8A] mb-1">Llegada a casa</label>
+                <label className="block text-[11px] text-[var(--fc-text-2)] mb-1">Llegada a casa</label>
                 <input type="time" value={form.arrival_home_time} onChange={e => set('arrival_home_time', e.target.value)} className={NUM_FIELD_CLASS} />
               </div>
               <div>
-                <label className="block text-[11px] text-[#7A9A8A] mb-1">Hora de desconexión laboral</label>
+                <label className="block text-[11px] text-[var(--fc-text-2)] mb-1">Hora de desconexión laboral</label>
                 <input type="time" value={form.recovery_start_time} onChange={e => set('recovery_start_time', e.target.value)} className={NUM_FIELD_CLASS} />
               </div>
             </div>
           </div>
 
-          {error && <p className="text-[#E84434] text-[12px]">{error}</p>}
+          {error && <p className="text-[var(--fc-danger)] text-[12px]">{error}</p>}
 
           <div className="flex gap-3 pt-1">
             <Button type="button" variant="outline" onClick={onClose} className="flex-1" disabled={pending}>
               Cancelar
             </Button>
-            <Button type="submit" className="flex-1 bg-[#2E7D52] hover:bg-[#3A9E6A]" disabled={pending}>
+            <Button type="submit" className="flex-1 bg-[var(--fc-accent)] hover:bg-[var(--fc-accent)]" disabled={pending}>
               {pending ? 'Guardando…' : realHours ? 'Guardar' : 'Configurar'}
             </Button>
           </div>
@@ -426,40 +426,40 @@ function EntryEditModal({ entry, isHourly, onClose, onSaved }: EntryEditModalPro
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 px-4">
-      <div className="w-full max-w-sm bg-white rounded-2xl p-6 shadow-xl">
+      <div className="w-full max-w-sm bg-[var(--fc-surface)] rounded-2xl p-6 shadow-xl">
         <div className="flex items-center justify-between mb-5">
-          <h2 className="text-[15px] font-semibold text-[#141F19]">Editar registro</h2>
-          <button onClick={onClose} className="text-[#7A9A8A] hover:text-[#141F19] text-xl leading-none">×</button>
+          <h2 className="text-[15px] font-semibold text-[var(--fc-text)]">Editar registro</h2>
+          <button onClick={onClose} className="text-[var(--fc-text-2)] hover:text-[var(--fc-text)] text-xl leading-none">×</button>
         </div>
         <form onSubmit={handleSubmit} className="space-y-3">
           <div>
-            <label className="block text-[11px] uppercase tracking-widest text-[#7A9A8A] mb-1">Fecha</label>
+            <label className="block text-[11px] uppercase tracking-widest text-[var(--fc-text-2)] mb-1">Fecha</label>
             <input type="date" value={date} onChange={e => setDate(e.target.value)}
               className={NUM_FIELD_CLASS} />
           </div>
           <div>
-            <label className="block text-[11px] uppercase tracking-widest text-[#7A9A8A] mb-1">Monto</label>
+            <label className="block text-[11px] uppercase tracking-widest text-[var(--fc-text-2)] mb-1">Monto</label>
             <input type="number" value={amount} onChange={e => setAmount(e.target.value)}
               min="0" step="0.01" className={NUM_FIELD_CLASS} />
           </div>
           {isHourly && (
             <div>
-              <label className="block text-[11px] uppercase tracking-widest text-[#7A9A8A] mb-1">Horas trabajadas</label>
+              <label className="block text-[11px] uppercase tracking-widest text-[var(--fc-text-2)] mb-1">Horas trabajadas</label>
               <input type="number" value={hours} onChange={e => setHours(e.target.value)}
                 min="0" step="0.5" className={NUM_FIELD_CLASS} />
             </div>
           )}
           <div>
-            <label className="block text-[11px] uppercase tracking-widest text-[#7A9A8A] mb-1">Notas (opcional)</label>
+            <label className="block text-[11px] uppercase tracking-widest text-[var(--fc-text-2)] mb-1">Notas (opcional)</label>
             <input type="text" value={notes} onChange={e => setNotes(e.target.value)}
               placeholder="Ej: Bono Q1, horas extra" className={NUM_FIELD_CLASS} />
           </div>
-          {error && <p className="text-[#E84434] text-[12px]">{error}</p>}
+          {error && <p className="text-[var(--fc-danger)] text-[12px]">{error}</p>}
           <div className="flex gap-3 pt-1">
             <Button type="button" variant="outline" onClick={onClose} className="flex-1" disabled={pending}>
               Cancelar
             </Button>
-            <Button type="submit" className="flex-1 bg-[#2E7D52] hover:bg-[#3A9E6A]" disabled={pending}>
+            <Button type="submit" className="flex-1 bg-[var(--fc-accent)] hover:bg-[var(--fc-accent)]" disabled={pending}>
               {pending ? 'Guardando…' : 'Guardar'}
             </Button>
           </div>
@@ -541,26 +541,26 @@ export function MiRealidadClient({ data }: MiRealidadClientProps) {
   return (
     <>
       {/* ── Hero Card ── */}
-      <div className="bg-[#1A2520] rounded-xl px-4 py-4 mb-4 sm:px-[18px]">
+      <div className="bg-[var(--fc-surface)] rounded-xl px-4 py-4 mb-4 sm:px-[18px]">
 
         {/* Fila 1 */}
-        <div className="grid grid-cols-1 gap-3 border-b border-white/[8%] pb-3 mb-3 sm:grid-cols-[minmax(150px,0.9fr)_minmax(0,2fr)]">
+        <div className="grid grid-cols-1 gap-3 border-b border-[var(--fc-line)]%] pb-3 mb-3 sm:grid-cols-[minmax(150px,0.9fr)_minmax(0,2fr)]">
 
           {/* Columna izquierda — Valor real de tu tiempo */}
-          <div className="min-w-0 border-b border-white/10 pb-3 sm:border-b-0 sm:border-r sm:pb-0 sm:pr-[14px]">
-            <p className="text-[10px] uppercase tracking-widest text-[#5DCAA5] mb-1.5">
+          <div className="min-w-0 border-b border-[var(--fc-line)] pb-3 sm:border-b-0 sm:border-r sm:pb-0 sm:pr-[14px]">
+            <p className="text-[10px] uppercase tracking-widest text-[var(--fc-accent-strong)] mb-1.5">
               Valor real de tu tiempo
             </p>
-            <p className={`font-mono text-[32px] leading-none mb-0.5 ${valorRealDeTuTiempo !== null ? (valorRealDeTuTiempo >= 0 ? 'text-white' : 'text-[#E84434]') : 'text-white/20'}`}>
+            <p className={`font-mono text-[32px] leading-none mb-0.5 ${valorRealDeTuTiempo !== null ? (valorRealDeTuTiempo >= 0 ? 'text-[var(--fc-text)]' : 'text-[var(--fc-danger)]') : 'text-[var(--fc-text-3)]'}`}>
               {valorRealDeTuTiempo !== null ? fmtMetric(valorRealDeTuTiempo, heroCurrency) : '- -'}
             </p>
-            <p className="text-[10px] text-white/[35%] mb-2">/hr de vida</p>
+            <p className="text-[10px] text-[var(--fc-text-3)]%] mb-2">/hr de vida</p>
             {valorRealDeTuTiempo !== null && gastoMensualEstimado != null ? (
-              <p className="text-[10px] text-white/[35%]">
+              <p className="text-[10px] text-[var(--fc-text-3)]%]">
                 ingreso {fmtMetric(totalIngresosMes, heroCurrency)} · gasto ~{fmtMetric(gastoMensualEstimado, heroCurrency)}/mes
               </p>
             ) : (
-              <p className="text-[10px] text-white/[35%]">tu margen real por hora de existencia</p>
+              <p className="text-[10px] text-[var(--fc-text-3)]%]">tu margen real por hora de existencia</p>
             )}
           </div>
 
@@ -569,31 +569,31 @@ export function MiRealidadClient({ data }: MiRealidadClientProps) {
 
             {/* Costo real de trabajar */}
             <div className="min-w-0">
-              <p className="text-[9px] uppercase tracking-widest text-[#5DCAA5]/70 mb-1.5">
+              <p className="text-[9px] uppercase tracking-widest text-[var(--fc-accent-strong)] mb-1.5">
                 Costo real de trabajar
               </p>
-              <p className="font-mono text-[clamp(18px,5vw,20px)] leading-none text-white mb-1 break-words">
+              <p className="font-mono text-[clamp(18px,5vw,20px)] leading-none text-[var(--fc-text)] mb-1 break-words">
                 {costoRealDeTrabajar !== null
                   ? fmtMetric(costoRealDeTrabajar, heroCurrency)
                   : '- -'}
               </p>
-              <p className="text-[10px] text-white/[35%]">tu ingreso dividido entre el tiempo real que inviertes en trabajar</p>
+              <p className="text-[10px] text-[var(--fc-text-3)]%]">tu ingreso dividido entre el tiempo real que inviertes en trabajar</p>
             </div>
 
             {/* Separador */}
-            <div className="hidden w-px bg-white/10 mx-[14px] self-stretch sm:block" />
+            <div className="hidden w-px bg-[var(--fc-surface-3)] mx-[14px] self-stretch sm:block" />
 
             {/* Rendimiento de tu tiempo */}
             <div className="min-w-0">
-              <p className="text-[9px] uppercase tracking-widest text-[#5DCAA5]/70 mb-1.5">
+              <p className="text-[9px] uppercase tracking-widest text-[var(--fc-accent-strong)] mb-1.5">
                 Rendimiento de tu tiempo
               </p>
-              <p className="font-mono text-[clamp(18px,5vw,20px)] leading-none text-white mb-1 break-words">
+              <p className="font-mono text-[clamp(18px,5vw,20px)] leading-none text-[var(--fc-text)] mb-1 break-words">
                 {rendimientoDeTuTiempo !== null
                   ? fmtMetric(rendimientoDeTuTiempo, heroCurrency)
                   : '- -'}
               </p>
-              <p className="text-[10px] text-white/[35%]">tu ingreso mensual dividido entre las 720 horas de un mes (24h × 30d)</p>
+              <p className="text-[10px] text-[var(--fc-text-3)]%]">tu ingreso mensual dividido entre las 720 horas de un mes (24h × 30d)</p>
             </div>
 
           </div>
@@ -608,9 +608,9 @@ export function MiRealidadClient({ data }: MiRealidadClientProps) {
             { label: 'Preparación', val: desgloseHoras?.preparacion     ?? 0 },
             { label: 'Carga mental',val: desgloseHoras?.carga_mental    ?? 0 },
           ] as { label: string; val: number }[]).map(item => (
-            <div key={item.label} className="min-w-0 bg-white/[6%] rounded-md px-2 py-[6px] text-center">
-              <p className="font-mono text-[13px] font-medium text-white break-words">{fmtHours(item.val)}</p>
-              <p className="text-[9px] text-white/[35%]">{item.label}</p>
+            <div key={item.label} className="min-w-0 bg-[var(--fc-surface-2)]%] rounded-md px-2 py-[6px] text-center">
+              <p className="font-mono text-[13px] font-medium text-[var(--fc-text)] break-words">{fmtHours(item.val)}</p>
+              <p className="text-[9px] text-[var(--fc-text-3)]%]">{item.label}</p>
             </div>
           ))}
         </div>
@@ -635,11 +635,11 @@ export function MiRealidadClient({ data }: MiRealidadClientProps) {
       {/* ── Horas Reales ── */}
       <section>
         <div className="flex items-center justify-between mb-3">
-          <h2 className="text-[13px] font-semibold text-[#141F19]">Horas reales de trabajo</h2>
+          <h2 className="text-[13px] font-semibold text-[var(--fc-text)]">Horas reales de trabajo</h2>
           {periodo_activo && (
             <button
               onClick={() => setModal({ type: 'horas' })}
-              className="text-[12px] font-medium text-[#2E7D52] hover:text-[#3A9E6A] transition-colors"
+              className="text-[12px] font-medium text-[var(--fc-accent)] hover:text-[var(--fc-accent-strong)] transition-colors"
             >
               {real_hours ? 'Editar' : '+ Configurar'}
             </button>
@@ -647,7 +647,7 @@ export function MiRealidadClient({ data }: MiRealidadClientProps) {
         </div>
 
         {real_hours ? (
-          <div className="bg-white border border-[#EAF0EC] rounded-xl p-4">
+          <div className="bg-[var(--fc-surface)] border border-[var(--fc-line)] rounded-xl p-4">
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
               {[
                 { label: 'Contratadas', val: `${real_hours.contracted_hours_per_week}h/sem` },
@@ -657,20 +657,20 @@ export function MiRealidadClient({ data }: MiRealidadClientProps) {
                 { label: 'Carga mental', val: `${real_hours.mental_load_hours_per_week}h/sem` },
                 { label: 'Días laborales', val: `${real_hours.working_days_per_week} días` },
               ].map(item => (
-                <div key={item.label} className="min-w-0 bg-[#EAF0EC] rounded-lg p-2.5">
-                  <p className="font-mono text-[13px] font-semibold text-[#141F19] break-words">{item.val}</p>
-                  <p className="text-[10px] text-[#7A9A8A] mt-0.5">{item.label}</p>
+                <div key={item.label} className="min-w-0 bg-[var(--fc-surface-2)] rounded-lg p-2.5">
+                  <p className="font-mono text-[13px] font-semibold text-[var(--fc-text)] break-words">{item.val}</p>
+                  <p className="text-[10px] text-[var(--fc-text-2)] mt-0.5">{item.label}</p>
                 </div>
               ))}
             </div>
           </div>
         ) : (
-          <div className="bg-[#EAF0EC] rounded-xl p-4 text-center">
-            <p className="text-[13px] text-[#7A9A8A]">Sin horas configuradas</p>
+          <div className="bg-[var(--fc-surface-2)] rounded-xl p-4 text-center">
+            <p className="text-[13px] text-[var(--fc-text-2)]">Sin horas configuradas</p>
             {periodo_activo && (
               <button
                 onClick={() => setModal({ type: 'horas' })}
-                className="mt-2 text-[12px] font-medium text-[#2E7D52] hover:text-[#3A9E6A]"
+                className="mt-2 text-[12px] font-medium text-[var(--fc-accent)] hover:text-[var(--fc-accent-strong)]"
               >
                 Configurar horas reales
               </button>

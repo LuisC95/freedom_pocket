@@ -46,6 +46,21 @@ export interface HomeAccountChip {
   isShared: boolean
 }
 
+/** Un punto de la curva de patrimonio. Sale de `net_worth_snapshots`. */
+export interface PuntoPatrimonio {
+  /** 'YYYY-MM' del mes que representa. */
+  mes: string
+  patrimonio: number
+  /**
+   * true = reconstruido hacia atrás desde los movimientos, no medido.
+   *
+   * La parte de activos de esa reconstrucción es exacta, pero la de pasivos es
+   * una inferencia: editar un saldo a mano no deja rastro. Se dibuja punteado
+   * para no presentar como medición algo que es una estimación.
+   */
+  estimado: boolean
+}
+
 export interface HomeData {
   periodo_activo: { id: string; start_date: string; end_date: string | null } | null
 
@@ -76,13 +91,10 @@ export interface HomeData {
 
   /**
    * Patrimonio neto de los meses anteriores, del más viejo al más reciente y
-   * SIN incluir el actual. Vacío = no hay historial que graficar todavía.
-   *
-   * Requiere fotos mensuales de activos Y pasivos. Hoy solo se guardan las de
-   * activos (`asset_snapshots`), así que esto viene vacío y la tarjeta muestra
-   * su estado "sin historial" en vez de inventar una curva.
+   * SIN incluir el actual. Sale de `net_worth_snapshots`, que getHomeData
+   * actualiza en cada carga. Vacío = todavía no hay un mes cerrado.
    */
-  historial_patrimonio: number[]
+  historial_patrimonio: PuntoPatrimonio[]
 
   // Tira Disponible
   cuentas: HomeAccountChip[]

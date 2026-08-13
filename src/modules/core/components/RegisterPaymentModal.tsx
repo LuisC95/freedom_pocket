@@ -293,13 +293,13 @@ export function RegisterPaymentModal({ incomes, liquidityAccounts, periodId, onC
 
         {/* ── HEADER ──────────────────────────────────────────────────────── */}
         <div className="register-payment-header">
-          <h2 style={{ color: '#fff', fontSize: '16px', fontWeight: 500, margin: 0 }}>
+          <h2 style={{ color: 'var(--fc-text)', fontSize: '16px', fontWeight: 500, margin: 0 }}>
             Registrar pago
           </h2>
           <button onClick={onClose} style={{
             width: '28px', height: '28px', borderRadius: '6px',
-            background: 'rgba(255,255,255,0.08)', border: 'none',
-            color: '#7A9A8A', fontSize: '14px', cursor: 'pointer',
+            background: 'var(--fc-surface-3)', border: 'none',
+            color: 'var(--fc-text-2)', fontSize: '14px', cursor: 'pointer',
           }}>✕</button>
         </div>
 
@@ -307,7 +307,7 @@ export function RegisterPaymentModal({ incomes, liquidityAccounts, periodId, onC
         <div className="register-payment-body">
 
           {availableIncomes.length === 0 ? (
-            <p style={{ fontSize: '13px', color: '#7A9A8A', textAlign: 'center', margin: '8px 0' }}>
+            <p style={{ fontSize: '13px', color: 'var(--fc-text-2)', textAlign: 'center', margin: '8px 0' }}>
               Crea una fuente de ingreso primero con &quot;+ Nueva fuente&quot;
             </p>
           ) : (<>
@@ -335,7 +335,7 @@ export function RegisterPaymentModal({ incomes, liquidityAccounts, periodId, onC
                     style={selectStyle}
                   >
                     {depositAccounts.map(acc => (
-                      <option key={acc.id} value={acc.id} style={{ background: '#1A2520', color: '#fff' }}>
+                      <option key={acc.id} value={acc.id} style={{ background: 'var(--fc-surface)', color: 'var(--fc-text)' }}>
                         {acc.name} · {acc.liquidity_kind === 'cash' ? 'Cash' : acc.institution} ({fmt(acc.current_value)})
                       </option>
                     ))}
@@ -360,13 +360,13 @@ export function RegisterPaymentModal({ incomes, liquidityAccounts, periodId, onC
               <div style={{
                 display: 'flex', justifyContent: 'space-between', alignItems: 'center',
                 padding: '5px 8px', marginTop: '4px', borderRadius: '6px',
-                background: Math.abs(splitsTotal - net) <= 0.01 ? 'rgba(46,125,82,0.1)' : 'rgba(232,68,52,0.1)',
-                border: `1px solid ${Math.abs(splitsTotal - net) <= 0.01 ? 'rgba(46,125,82,0.25)' : 'rgba(232,68,52,0.25)'}`,
+                background: Math.abs(splitsTotal - net) <= 0.01 ? 'var(--fc-accent-soft)' : 'var(--fc-danger-soft)',
+                border: `1px solid ${Math.abs(splitsTotal - net) <= 0.01 ? 'var(--fc-accent-soft)' : 'var(--fc-danger-soft)'}`,
               }}>
-                <span style={{ fontSize: '11px', color: '#7A9A8A' }}>Asignado</span>
+                <span style={{ fontSize: '11px', color: 'var(--fc-text-2)' }}>Asignado</span>
                 <span style={{
-                  fontFamily: 'IBM Plex Mono, monospace', fontSize: '12px', fontWeight: 500,
-                  color: Math.abs(splitsTotal - net) <= 0.01 ? '#3A9E6A' : '#E84434',
+                  fontFamily: 'var(--font-mono)', fontSize: '12px', fontWeight: 500,
+                  color: Math.abs(splitsTotal - net) <= 0.01 ? 'var(--fc-accent-strong)' : 'var(--fc-danger)',
                 }}>
                   {fmt(splitsTotal)} / {fmt(net)}
                 </span>
@@ -389,30 +389,30 @@ export function RegisterPaymentModal({ incomes, liquidityAccounts, periodId, onC
             disabled={isScanning}
             style={{
               width: '100%', padding: '10px',
-              background: 'rgba(46,125,82,0.15)',
-              border: '1px dashed rgba(46,125,82,0.5)',
+              background: 'var(--fc-accent-soft)',
+              border: '1px dashed var(--fc-accent)',
               borderRadius: '8px',
-              color: isScanning ? '#7A9A8A' : '#3A9E6A',
-              fontSize: '13px', fontFamily: 'IBM Plex Sans, sans-serif',
+              color: isScanning ? 'var(--fc-text-2)' : 'var(--fc-accent-strong)',
+              fontSize: '13px', fontFamily: 'var(--font-sans)',
               fontWeight: 500, cursor: isScanning ? 'not-allowed' : 'pointer',
               display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px',
             }}
           >
             <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
-              <rect x="1" y="1" width="4" height="4" rx="1" stroke="#3A9E6A" strokeWidth="1.5"/>
-              <rect x="11" y="1" width="4" height="4" rx="1" stroke="#3A9E6A" strokeWidth="1.5"/>
-              <rect x="1" y="11" width="4" height="4" rx="1" stroke="#3A9E6A" strokeWidth="1.5"/>
-              <path d="M11 11h4M13 11v4" stroke="#3A9E6A" strokeWidth="1.5" strokeLinecap="round"/>
-              <path d="M7 2v3M2 7h3M9 7h5M7 9v5" stroke="#3A9E6A" strokeWidth="1.5" strokeLinecap="round"/>
+              <rect x="1" y="1" width="4" height="4" rx="1" style={{ stroke: 'var(--fc-accent-strong)' }} strokeWidth="1.5"/>
+              <rect x="11" y="1" width="4" height="4" rx="1" style={{ stroke: 'var(--fc-accent-strong)' }} strokeWidth="1.5"/>
+              <rect x="1" y="11" width="4" height="4" rx="1" style={{ stroke: 'var(--fc-accent-strong)' }} strokeWidth="1.5"/>
+              <path d="M11 11h4M13 11v4" style={{ stroke: 'var(--fc-accent-strong)' }} strokeWidth="1.5" strokeLinecap="round"/>
+              <path d="M7 2v3M2 7h3M9 7h5M7 9v5" style={{ stroke: 'var(--fc-accent-strong)' }} strokeWidth="1.5" strokeLinecap="round"/>
             </svg>
             {isScanning ? 'Analizando paystub...' : 'Escanear paystub'}
           </button>
 
           {/* Divisor */}
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <div style={{ flex: 1, height: '1px', background: 'rgba(255,255,255,0.08)' }} />
-            <span style={{ fontSize: '11px', color: '#7A9A8A' }}>o ingresa manualmente</span>
-            <div style={{ flex: 1, height: '1px', background: 'rgba(255,255,255,0.08)' }} />
+            <div style={{ flex: 1, height: '1px', background: 'var(--fc-surface-3)' }} />
+            <span style={{ fontSize: '11px', color: 'var(--fc-text-2)' }}>o ingresa manualmente</span>
+            <div style={{ flex: 1, height: '1px', background: 'var(--fc-surface-3)' }} />
           </div>
 
           {/* ── GANANCIAS ─────────────────────────────────────────────────── */}
@@ -432,7 +432,7 @@ export function RegisterPaymentModal({ incomes, liquidityAccounts, periodId, onC
                   style={selectStyle}
                 >
                   {availableIncomes.map(inc => (
-                    <option key={inc.id} value={inc.id} style={{ background: '#1A2520', color: '#fff' }}>{inc.label}</option>
+                    <option key={inc.id} value={inc.id} style={{ background: 'var(--fc-surface)', color: 'var(--fc-text)' }}>{inc.label}</option>
                   ))}
                 </select>
                 <input
@@ -456,12 +456,12 @@ export function RegisterPaymentModal({ incomes, liquidityAccounts, periodId, onC
                   />
                 ) : (
                   <div style={{
-                    background: 'rgba(255,255,255,0.03)',
-                    border: '1px solid rgba(255,255,255,0.06)',
+                    background: 'var(--fc-surface-2)',
+                    border: '1px solid var(--fc-line)',
                     borderRadius: '8px', height: '34px',
                     display: 'flex', alignItems: 'center', justifyContent: 'center',
                   }}>
-                    <span style={{ fontSize: '10px', color: 'rgba(122,154,138,0.6)' }}>N/A</span>
+                    <span style={{ fontSize: '10px', color: 'var(--fc-text-3)' }}>N/A</span>
                   </div>
                 )}
                 <button
@@ -491,7 +491,7 @@ export function RegisterPaymentModal({ incomes, liquidityAccounts, periodId, onC
                   style={selectStyle}
                 >
                   {availableIncomes.map(inc => (
-                    <option key={inc.id} value={inc.id} style={{ background: '#1A2520', color: '#fff' }}>{inc.label}</option>
+                    <option key={inc.id} value={inc.id} style={{ background: 'var(--fc-surface)', color: 'var(--fc-text)' }}>{inc.label}</option>
                   ))}
                 </select>
                 <select
@@ -500,7 +500,7 @@ export function RegisterPaymentModal({ incomes, liquidityAccounts, periodId, onC
                   style={selectStyle}
                 >
                   {Object.entries(DEDUCTION_CATEGORY_LABELS).map(([val, label]) => (
-                    <option key={val} value={val} style={{ background: '#1A2520', color: '#fff' }}>{label}</option>
+                    <option key={val} value={val} style={{ background: 'var(--fc-surface)', color: 'var(--fc-text)' }}>{label}</option>
                   ))}
                 </select>
                 <input
@@ -513,8 +513,8 @@ export function RegisterPaymentModal({ incomes, liquidityAccounts, periodId, onC
                   style={{
                     ...amountInputStyle,
                     textAlign: 'right',
-                    borderColor: 'rgba(232,68,52,0.3)',
-                    color: '#E84434',
+                    borderColor: 'var(--fc-danger)',
+                    color: 'var(--fc-danger)',
                   }}
                 />
                 <button
@@ -529,15 +529,15 @@ export function RegisterPaymentModal({ incomes, liquidityAccounts, periodId, onC
 
           {/* ── TOTALES ───────────────────────────────────────────────────── */}
           <div className="register-payment-totals">
-            <TotalItem label="Bruto"       value={fmt(gross)}                    color="#fff" />
+            <TotalItem label="Bruto"       value={fmt(gross)}                    color="var(--fc-text)" />
             <Divider />
-            <TotalItem label="Deducciones" value={`− ${fmt(totalDeduct)}`}       color="#E84434" />
+            <TotalItem label="Deducciones" value={`− ${fmt(totalDeduct)}`}       color="var(--fc-danger)" />
             <Divider />
-            <TotalItem label="Neto"        value={fmt(net)}                      color="#3A9E6A" />
+            <TotalItem label="Neto"        value={fmt(net)}                      color="var(--fc-accent-strong)" />
           </div>
 
           {error && (
-            <p style={{ color: '#E84434', fontSize: '12px', margin: 0 }}>{error}</p>
+            <p style={{ color: 'var(--fc-danger)', fontSize: '12px', margin: 0 }}>{error}</p>
           )}
 
           </>)}
@@ -549,11 +549,11 @@ export function RegisterPaymentModal({ incomes, liquidityAccounts, periodId, onC
             type="button"
             onClick={onClose}
             style={{
-              background: 'rgba(255,255,255,0.06)',
-              border: '1px solid rgba(255,255,255,0.1)',
-              borderRadius: '8px', color: '#7A9A8A',
+              background: 'var(--fc-surface-2)',
+              border: '1px solid var(--fc-line)',
+              borderRadius: '8px', color: 'var(--fc-text-2)',
               padding: '10px', fontSize: '13px',
-              fontFamily: 'IBM Plex Sans, sans-serif', cursor: 'pointer',
+              fontFamily: 'var(--font-sans)', cursor: 'pointer',
             }}
           >
             Cancelar
@@ -563,10 +563,10 @@ export function RegisterPaymentModal({ incomes, liquidityAccounts, periodId, onC
             onClick={handleSubmit}
             disabled={pending || isScanning || earnings.length === 0}
             style={{
-              background: '#2E7D52', border: 'none',
-              borderRadius: '8px', color: '#fff',
+              background: 'var(--fc-accent)', border: 'none',
+              borderRadius: '8px', color: 'var(--fc-accent-ink)',
               padding: '10px', fontSize: '13px',
-              fontFamily: 'IBM Plex Sans, sans-serif',
+              fontFamily: 'var(--font-sans)',
               fontWeight: 500, cursor: 'pointer',
               opacity: (pending || isScanning) ? 0.7 : 1,
             }}
@@ -584,9 +584,9 @@ export function RegisterPaymentModal({ incomes, liquidityAccounts, periodId, onC
 function FieldLabel({ children }: { children: React.ReactNode }) {
   return (
     <div style={{
-      fontSize: '10px', fontWeight: 500, color: '#7A9A8A',
+      fontSize: '10px', fontWeight: 500, color: 'var(--fc-text-2)',
       letterSpacing: '0.08em', textTransform: 'uppercase',
-      fontFamily: 'IBM Plex Sans, sans-serif', marginBottom: '6px',
+      fontFamily: 'var(--font-sans)', marginBottom: '6px',
     }}>{children}</div>
   )
 }
@@ -594,9 +594,9 @@ function FieldLabel({ children }: { children: React.ReactNode }) {
 function SectionTitle({ children }: { children: React.ReactNode }) {
   return (
     <div style={{
-      fontSize: '10px', fontWeight: 500, color: '#7A9A8A',
+      fontSize: '10px', fontWeight: 500, color: 'var(--fc-text-2)',
       letterSpacing: '0.08em', textTransform: 'uppercase',
-      fontFamily: 'IBM Plex Sans, sans-serif', marginBottom: '8px',
+      fontFamily: 'var(--font-sans)', marginBottom: '8px',
     }}>{children}</div>
   )
 }
@@ -604,8 +604,8 @@ function SectionTitle({ children }: { children: React.ReactNode }) {
 function ColHeader({ children, align = 'left' }: { children?: React.ReactNode; align?: string }) {
   return (
     <span style={{
-      fontSize: '10px', color: 'rgba(122,154,138,0.6)',
-      fontFamily: 'IBM Plex Sans, sans-serif',
+      fontSize: '10px', color: 'var(--fc-text-3)',
+      fontFamily: 'var(--font-sans)',
       textAlign: align as React.CSSProperties['textAlign'],
       display: 'block',
     }}>{children}</span>
@@ -616,11 +616,11 @@ function TotalItem({ label, value, color }: { label: string; value: string; colo
   return (
     <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '3px' }}>
       <span style={{
-        fontSize: '10px', color: '#7A9A8A',
-        fontFamily: 'IBM Plex Sans, sans-serif',
+        fontSize: '10px', color: 'var(--fc-text-2)',
+        fontFamily: 'var(--font-sans)',
         textTransform: 'uppercase', letterSpacing: '0.06em',
       }}>{label}</span>
-      <span style={{ fontFamily: 'IBM Plex Mono, monospace', fontSize: '15px', fontWeight: 500, color }}>
+      <span style={{ fontFamily: 'var(--font-mono)', fontSize: '15px', fontWeight: 500, color }}>
         {value}
       </span>
     </div>
@@ -628,44 +628,44 @@ function TotalItem({ label, value, color }: { label: string; value: string; colo
 }
 
 function Divider() {
-  return <div style={{ width: '1px', height: '32px', background: 'rgba(255,255,255,0.08)' }} />
+  return <div style={{ width: '1px', height: '32px', background: 'var(--fc-surface-3)' }} />
 }
 
 // ─── Estilos compartidos ──────────────────────────────────────────────────────
 
 const inputStyle: React.CSSProperties = {
-  background: 'rgba(255,255,255,0.06)',
-  border: '1px solid rgba(255,255,255,0.1)',
+  background: 'var(--fc-surface-2)',
+  border: '1px solid var(--fc-line)',
   borderRadius: '8px',
   padding: '9px 12px',
-  color: '#fff',
-  fontFamily: 'IBM Plex Mono, monospace',
+  color: 'var(--fc-text)',
+  fontFamily: 'var(--font-mono)',
   fontSize: '13px',
   width: '100%',
   boxSizing: 'border-box',
 }
 
 const selectStyle: React.CSSProperties = {
-  background: 'rgba(255,255,255,0.06)',
-  border: '1px solid rgba(255,255,255,0.1)',
+  background: 'var(--fc-surface-2)',
+  border: '1px solid var(--fc-line)',
   borderRadius: '8px',
   padding: '8px 10px',
-  color: '#fff',
+  color: 'var(--fc-text)',
   fontSize: '12px',
-  fontFamily: 'IBM Plex Sans, sans-serif',
+  fontFamily: 'var(--font-sans)',
   width: '100%',
   boxSizing: 'border-box',
   appearance: 'none',
 }
 
 const amountInputStyle: React.CSSProperties = {
-  background: 'rgba(255,255,255,0.06)',
-  border: '1px solid rgba(255,255,255,0.1)',
+  background: 'var(--fc-surface-2)',
+  border: '1px solid var(--fc-line)',
   borderRadius: '8px',
   padding: '8px 10px',
-  color: '#fff',
+  color: 'var(--fc-text)',
   fontSize: '12px',
-  fontFamily: 'IBM Plex Mono, monospace',
+  fontFamily: 'var(--font-mono)',
   width: '100%',
   boxSizing: 'border-box',
 }
@@ -673,9 +673,9 @@ const amountInputStyle: React.CSSProperties = {
 const removeBtnStyle: React.CSSProperties = {
   width: '24px', height: '24px',
   borderRadius: '6px',
-  background: 'rgba(232,68,52,0.1)',
-  border: '1px solid rgba(232,68,52,0.2)',
-  color: '#E84434',
+  background: 'var(--fc-danger-soft)',
+  border: '1px solid var(--fc-danger)',
+  color: 'var(--fc-danger)',
   fontSize: '14px', cursor: 'pointer',
   display: 'flex', alignItems: 'center', justifyContent: 'center',
   flexShrink: 0,
@@ -683,8 +683,8 @@ const removeBtnStyle: React.CSSProperties = {
 
 const addRowBtnStyle: React.CSSProperties = {
   background: 'none', border: 'none',
-  color: '#3A9E6A',
-  fontSize: '12px', fontFamily: 'IBM Plex Sans, sans-serif',
+  color: 'var(--fc-accent-strong)',
+  fontSize: '12px', fontFamily: 'var(--font-sans)',
   cursor: 'pointer', padding: '4px 0',
   display: 'flex', alignItems: 'center', gap: '4px',
 }

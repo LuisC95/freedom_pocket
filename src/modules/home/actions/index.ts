@@ -15,7 +15,7 @@ import { approveRecurringTransaction, registerLiabilityPayment } from '@/modules
 import { payOffCreditCard } from '@/modules/brujula/actions'
 import type { Liability } from '@/modules/brujula/types'
 import type { CreditCardOption, RecurringTemplate, TransactionCategory } from '@/modules/dashboard/types'
-import type { HomeAccountChip, HomeData, HomeDebtRow, HomeFixedRow } from '../types'
+import type { HomeAccountChip, HomeData, HomeDebtRow, HomeFixedRow, PuntoPatrimonio } from '../types'
 import { buildCostOfInaction, cubiertoEnCicloActual, diasHastaVencimiento, getDebtStatus, inicioDeCicloActual, minimoDelCiclo, ORDEN_ESTADO } from '@/modules/core/lib/debt-status'
 
 /**
@@ -28,6 +28,95 @@ const FECHA_MIGRACION_ENTRY_METHOD = '2026-08-06'
 
 /** Muestra mínima para que el porcentaje de cobertura signifique algo. */
 const MINIMO_GASTOS_PARA_COBERTURA = 10
+
+/** Día 1 del mes de una fecha, en 'YYYY-MM-DD'. Es la clave de los snapshots. */
+function primerDiaDelMes(d: Date): string {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-01`
+}
+
+/**
+ * Guarda la foto de patrimonio del mes en curso y devuelve la serie de los
+ * meses YA CERRADOS.
+ *
+ * Una fila por usuario y mes, con SUS propios activos y pasivos — el mismo
+ * criterio con el que la migración `net_worth_snapshots` sembró el backfill —,
+ * y al leer se suman los miembros visibles. Se escriben las filas de todos los
+ * miembros del scope, no solo las del que abrió la app: si cada uno guardara
+ * solo la suya, el mes quedaría corto porque alguien no entró.
+ *
+ * El upsert es idempotente, así que cargar la Home diez veces deja una sola
+ * fila por mes, siempre con los últimos saldos conocidos.
+ */
+async function snapshotYHistorial(
+  supabase: ReturnType<typeof createAdminClient>,
+  userIds: string[],
+  householdId: string | null,
+  activos: Array<Record<string, unknown>>,
+  pasivos: Array<Record<string, unknown>>,
+): Promise<PuntoPatrimonio[]> {
+  const mesActual = primerDiaDelMes(new Date())
+
+  const porUsuario = new Map<string, { activos: number; pasivos: number }>()
+  const acumular = (rows: Array<Record<string, unknown>>, campo: 'activos' | 'pasivos') => {
+    for (const row of rows) {
+      const uid = String(row.user_id ?? '')
+      if (!uid) continue
+      const acc = porUsuario.get(uid) ?? { activos: 0, pasivos: 0 }
+      acc[campo] += usdAmount(row as Parameters<typeof usdAmount>[0])
+      porUsuario.set(uid, acc)
+    }
+  }
+  acumular(activos, 'activos')
+  acumular(pasivos, 'pasivos')
+
+  const filas = [...porUsuario.entries()]
+    // Un usuario sin nada cargado no genera punto: una foto en cero no es un
+    // dato, es la ausencia de uno, y aplastaría la curva contra el eje.
+    .filter(([, v]) => v.activos !== 0 || v.pasivos !== 0)
+    .map(([uid, v]) => ({
+      user_id: uid,
+      household_id: householdId,
+      snapshot_month: mesActual,
+      assets_total: redondear2(v.activos),
+      liabilities_total: redondear2(v.pasivos),
+      net_worth: redondear2(v.activos - v.pasivos),
+      source: 'live',
+      updated_at: new Date().toISOString(),
+    }))
+
+  if (filas.length > 0) {
+    // Si falla, la Home tiene que cargar igual: el historial es un extra, no
+    // puede tumbar la pantalla de operación diaria.
+    const { error } = await supabase
+      .from('net_worth_snapshots')
+      .upsert(filas, { onConflict: 'user_id,snapshot_month' })
+    if (error) console.error('[home] no se pudo guardar el snapshot de patrimonio:', error.message)
+  }
+
+  const { data, error } = await supabase
+    .from('net_worth_snapshots')
+    .select('snapshot_month, net_worth, source')
+    .in('user_id', userIds)
+    .lt('snapshot_month', mesActual)
+    .order('snapshot_month', { ascending: true })
+
+  if (error || !data) return []
+
+  // Un mes es "estimado" si CUALQUIER miembro aportó un punto reconstruido: la
+  // suma no puede presentarse como medida si una de sus partes no lo es.
+  const porMes = new Map<string, { patrimonio: number; estimado: boolean }>()
+  for (const row of data as Array<{ snapshot_month: string; net_worth: number; source: string }>) {
+    const mes = String(row.snapshot_month).slice(0, 7)
+    const acc = porMes.get(mes) ?? { patrimonio: 0, estimado: false }
+    acc.patrimonio += Number(row.net_worth)
+    acc.estimado = acc.estimado || row.source === 'backfill'
+    porMes.set(mes, acc)
+  }
+
+  return [...porMes.entries()]
+    .sort((a, b) => a[0].localeCompare(b[0]))
+    .map(([mes, v]) => ({ mes, patrimonio: redondear2(v.patrimonio), estimado: v.estimado }))
+}
 
 // ─── getHomeData ──────────────────────────────────────────────────────────────
 
@@ -78,7 +167,9 @@ export async function getHomeData(): Promise<HomeData> {
     // (propiedades, inversiones). getLiquidityAccounts filtra esos afuera.
     supabase
       .from('assets')
-      .select('current_value, value_in_usd, currency')
+      // `user_id` viaja para poder guardar la foto mensual por usuario, con el
+      // mismo criterio con el que la migración sembró el backfill.
+      .select('user_id, current_value, value_in_usd, currency')
       .in('user_id', scope.visibleExpenseUserIds)
       .eq('is_active', true),
     // Gastos fijos: viven en recurring_templates, no en liabilities.
@@ -131,9 +222,13 @@ export async function getHomeData(): Promise<HomeData> {
     ? Math.round((tarjetas_total / credito_limite_total) * 100)
     : null
 
-  // Sin fotos mensuales de pasivos no hay serie de patrimonio que graficar.
-  // Ver el comentario de historial_patrimonio en los types.
-  const historial_patrimonio: number[] = []
+  const historial_patrimonio = await snapshotYHistorial(
+    supabase,
+    scope.visibleExpenseUserIds,
+    scope.householdId,
+    (activosRes.data ?? []) as Array<Record<string, unknown>>,
+    pasivosCrudos,
+  )
 
   const acumulado = {
     activos_total,

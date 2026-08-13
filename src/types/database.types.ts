@@ -195,60 +195,78 @@ export type Database = {
       }
       assets: {
         Row: {
+          account_ownership: string
           annual_rate_pct: number | null
           asset_type: string
           created_at: string
           currency: string
           current_value: number
+          holder_name: string | null
           household_id: string | null
+          household_manage_access: boolean
           id: string
+          institution: string | null
           is_active: boolean
           is_liquid: boolean
           is_shared: boolean
+          liquidity_kind: string | null
           monthly_yield: number | null
           name: string
           notes: string | null
           quantity: number | null
+          sync_mode: string
           ticker_symbol: string | null
           updated_at: string
           user_id: string
           value_in_usd: number | null
         }
         Insert: {
+          account_ownership?: string
           annual_rate_pct?: number | null
           asset_type: string
           created_at?: string
           currency?: string
           current_value: number
+          holder_name?: string | null
           household_id?: string | null
+          household_manage_access?: boolean
           id?: string
+          institution?: string | null
           is_active?: boolean
           is_liquid?: boolean
           is_shared?: boolean
+          liquidity_kind?: string | null
           monthly_yield?: number | null
           name: string
           notes?: string | null
           quantity?: number | null
+          sync_mode?: string
           ticker_symbol?: string | null
           updated_at?: string
           user_id: string
           value_in_usd?: number | null
         }
         Update: {
+          account_ownership?: string
           annual_rate_pct?: number | null
           asset_type?: string
           created_at?: string
           currency?: string
           current_value?: number
+          holder_name?: string | null
           household_id?: string | null
+          household_manage_access?: boolean
           id?: string
+          institution?: string | null
           is_active?: boolean
           is_liquid?: boolean
           is_shared?: boolean
+          liquidity_kind?: string | null
           monthly_yield?: number | null
           name?: string
           notes?: string | null
           quantity?: number | null
+          sync_mode?: string
           ticker_symbol?: string | null
           updated_at?: string
           user_id?: string
@@ -702,6 +720,9 @@ export type Database = {
           current_phase: string
           entry_point: string
           id: string
+          idea_id: string | null
+          next_step: string | null
+          phase_summary: string | null
           raw_input: string | null
           ready_to_save: boolean
           started_at: string
@@ -713,6 +734,9 @@ export type Database = {
           current_phase?: string
           entry_point: string
           id?: string
+          idea_id?: string | null
+          next_step?: string | null
+          phase_summary?: string | null
           raw_input?: string | null
           ready_to_save?: boolean
           started_at?: string
@@ -724,6 +748,9 @@ export type Database = {
           current_phase?: string
           entry_point?: string
           id?: string
+          idea_id?: string | null
+          next_step?: string | null
+          phase_summary?: string | null
           raw_input?: string | null
           ready_to_save?: boolean
           started_at?: string
@@ -731,6 +758,13 @@ export type Database = {
           user_id?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "idea_sessions_idea_id_fkey"
+            columns: ["idea_id"]
+            isOneToOne: false
+            referencedRelation: "ideas"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "idea_sessions_user_id_fkey"
             columns: ["user_id"]
@@ -757,8 +791,10 @@ export type Database = {
           fastlane_potential: string | null
           id: string
           need_identified: string | null
+          potential_score: number | null
           promoted_at: string | null
           session_id: string | null
+          source: string
           status: string
           title: string
           updated_at: string
@@ -780,8 +816,10 @@ export type Database = {
           fastlane_potential?: string | null
           id?: string
           need_identified?: string | null
+          potential_score?: number | null
           promoted_at?: string | null
           session_id?: string | null
+          source?: string
           status?: string
           title: string
           updated_at?: string
@@ -803,8 +841,10 @@ export type Database = {
           fastlane_potential?: string | null
           id?: string
           need_identified?: string | null
+          potential_score?: number | null
           promoted_at?: string | null
           session_id?: string | null
+          source?: string
           status?: string
           title?: string
           updated_at?: string
@@ -839,6 +879,7 @@ export type Database = {
           hours_worked: number | null
           id: string
           income_id: string
+          liquidity_asset_id: string | null
           notes: string | null
           user_id: string
         }
@@ -853,6 +894,7 @@ export type Database = {
           hours_worked?: number | null
           id?: string
           income_id: string
+          liquidity_asset_id?: string | null
           notes?: string | null
           user_id: string
         }
@@ -867,6 +909,7 @@ export type Database = {
           hours_worked?: number | null
           id?: string
           income_id?: string
+          liquidity_asset_id?: string | null
           notes?: string | null
           user_id?: string
         }
@@ -876,6 +919,13 @@ export type Database = {
             columns: ["income_id"]
             isOneToOne: false
             referencedRelation: "incomes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "income_entries_liquidity_asset_id_fkey"
+            columns: ["liquidity_asset_id"]
+            isOneToOne: false
+            referencedRelation: "assets"
             referencedColumns: ["id"]
           },
           {
@@ -970,62 +1020,138 @@ export type Database = {
           },
         ]
       }
+      invitation_codes: {
+        Row: {
+          code: string
+          created_at: string
+          created_by: string | null
+          expires_at: string | null
+          id: string
+          used_at: string | null
+          used_by: string | null
+        }
+        Insert: {
+          code: string
+          created_at?: string
+          created_by?: string | null
+          expires_at?: string | null
+          id?: string
+          used_at?: string | null
+          used_by?: string | null
+        }
+        Update: {
+          code?: string
+          created_at?: string
+          created_by?: string | null
+          expires_at?: string | null
+          id?: string
+          used_at?: string | null
+          used_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "invitation_codes_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "invitation_codes_used_by_fkey"
+            columns: ["used_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       liabilities: {
         Row: {
+          auto_debit_asset_id: string | null
           balance_in_usd: number | null
           created_at: string
           credit_limit: number | null
           currency: string
           current_balance: number
+          due_day: number | null
           household_id: string | null
           id: string
           interest_rate_pct: number | null
           is_active: boolean
           is_shared: boolean
+          last_four: string | null
+          last_paid_cycle: string | null
+          late_fee_amount: number | null
           liability_type: string
+          minimum_payment: number | null
           monthly_payment: number | null
           name: string
           notes: string | null
+          payment_mode: string
+          statement_day: number | null
           updated_at: string
           user_id: string
         }
         Insert: {
+          auto_debit_asset_id?: string | null
           balance_in_usd?: number | null
           created_at?: string
           credit_limit?: number | null
           currency?: string
           current_balance: number
+          due_day?: number | null
           household_id?: string | null
           id?: string
           interest_rate_pct?: number | null
           is_active?: boolean
           is_shared?: boolean
+          last_four?: string | null
+          last_paid_cycle?: string | null
+          late_fee_amount?: number | null
           liability_type: string
+          minimum_payment?: number | null
           monthly_payment?: number | null
           name: string
           notes?: string | null
+          payment_mode?: string
+          statement_day?: number | null
           updated_at?: string
           user_id: string
         }
         Update: {
+          auto_debit_asset_id?: string | null
           balance_in_usd?: number | null
           created_at?: string
           credit_limit?: number | null
           currency?: string
           current_balance?: number
+          due_day?: number | null
           household_id?: string | null
           id?: string
           interest_rate_pct?: number | null
           is_active?: boolean
           is_shared?: boolean
+          last_four?: string | null
+          last_paid_cycle?: string | null
+          late_fee_amount?: number | null
           liability_type?: string
+          minimum_payment?: number | null
           monthly_payment?: number | null
           name?: string
           notes?: string | null
+          payment_mode?: string
+          statement_day?: number | null
           updated_at?: string
           user_id?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "liabilities_auto_debit_asset_id_fkey"
+            columns: ["auto_debit_asset_id"]
+            isOneToOne: false
+            referencedRelation: "assets"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "liabilities_household_id_fkey"
             columns: ["household_id"]
@@ -1035,6 +1161,87 @@ export type Database = {
           },
           {
             foreignKeyName: "liabilities_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      liquidity_movements: {
+        Row: {
+          amount: number
+          asset_id: string
+          created_at: string
+          currency: string
+          household_id: string | null
+          id: string
+          movement_type: string
+          notes: string | null
+          related_income_entry_batch_id: string | null
+          related_liability_id: string | null
+          related_transaction_id: string | null
+          user_id: string
+        }
+        Insert: {
+          amount: number
+          asset_id: string
+          created_at?: string
+          currency?: string
+          household_id?: string | null
+          id?: string
+          movement_type: string
+          notes?: string | null
+          related_income_entry_batch_id?: string | null
+          related_liability_id?: string | null
+          related_transaction_id?: string | null
+          user_id: string
+        }
+        Update: {
+          amount?: number
+          asset_id?: string
+          created_at?: string
+          currency?: string
+          household_id?: string | null
+          id?: string
+          movement_type?: string
+          notes?: string | null
+          related_income_entry_batch_id?: string | null
+          related_liability_id?: string | null
+          related_transaction_id?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "liquidity_movements_asset_id_fkey"
+            columns: ["asset_id"]
+            isOneToOne: false
+            referencedRelation: "assets"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "liquidity_movements_household_id_fkey"
+            columns: ["household_id"]
+            isOneToOne: false
+            referencedRelation: "households"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "liquidity_movements_related_liability_id_fkey"
+            columns: ["related_liability_id"]
+            isOneToOne: false
+            referencedRelation: "liabilities"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "liquidity_movements_related_transaction_id_fkey"
+            columns: ["related_transaction_id"]
+            isOneToOne: false
+            referencedRelation: "transactions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "liquidity_movements_user_id_fkey"
             columns: ["user_id"]
             isOneToOne: false
             referencedRelation: "profiles"
@@ -1067,6 +1274,156 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "module_unlocks_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      net_worth_snapshots: {
+        Row: {
+          assets_total: number
+          created_at: string
+          currency: string
+          household_id: string | null
+          id: string
+          liabilities_total: number
+          net_worth: number
+          snapshot_month: string
+          source: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          assets_total: number
+          created_at?: string
+          currency?: string
+          household_id?: string | null
+          id?: string
+          liabilities_total: number
+          net_worth: number
+          snapshot_month: string
+          source?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          assets_total?: number
+          created_at?: string
+          currency?: string
+          household_id?: string | null
+          id?: string
+          liabilities_total?: number
+          net_worth?: number
+          snapshot_month?: string
+          source?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "net_worth_snapshots_household_id_fkey"
+            columns: ["household_id"]
+            isOneToOne: false
+            referencedRelation: "households"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "net_worth_snapshots_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      observation_patterns: {
+        Row: {
+          created_at: string
+          description: string
+          id: string
+          idea_id: string | null
+          observation_count: number
+          title: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          description: string
+          id?: string
+          idea_id?: string | null
+          observation_count?: number
+          title: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          description?: string
+          id?: string
+          idea_id?: string | null
+          observation_count?: number
+          title?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "observation_patterns_idea_id_fkey"
+            columns: ["idea_id"]
+            isOneToOne: false
+            referencedRelation: "ideas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "observation_patterns_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      observations: {
+        Row: {
+          category: string | null
+          content: string
+          created_at: string
+          id: string
+          pattern_id: string | null
+          potential_score: number | null
+          user_id: string
+        }
+        Insert: {
+          category?: string | null
+          content: string
+          created_at?: string
+          id?: string
+          pattern_id?: string | null
+          potential_score?: number | null
+          user_id: string
+        }
+        Update: {
+          category?: string | null
+          content?: string
+          created_at?: string
+          id?: string
+          pattern_id?: string | null
+          potential_score?: number | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "observations_pattern_id_fkey"
+            columns: ["pattern_id"]
+            isOneToOne: false
+            referencedRelation: "observation_patterns"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "observations_user_id_fkey"
             columns: ["user_id"]
             isOneToOne: false
             referencedRelation: "profiles"
@@ -1119,6 +1476,7 @@ export type Database = {
           display_name: string | null
           id: string
           is_admin: boolean
+          occupation: string | null
           updated_at: string
         }
         Insert: {
@@ -1127,6 +1485,7 @@ export type Database = {
           display_name?: string | null
           id: string
           is_admin?: boolean
+          occupation?: string | null
           updated_at?: string
         }
         Update: {
@@ -1135,6 +1494,7 @@ export type Database = {
           display_name?: string | null
           id?: string
           is_admin?: boolean
+          occupation?: string | null
           updated_at?: string
         }
         Relationships: []
@@ -1267,8 +1627,11 @@ export type Database = {
           id: string
           is_active: boolean
           last_confirmed_at: string | null
+          liability_id: string | null
+          liquidity_asset_id: string | null
           month_of_year: number | null
           name: string
+          payment_source: string
           ping_frequency_days: number | null
           total_debt_amount: number | null
           type: string
@@ -1289,8 +1652,11 @@ export type Database = {
           id?: string
           is_active?: boolean
           last_confirmed_at?: string | null
+          liability_id?: string | null
+          liquidity_asset_id?: string | null
           month_of_year?: number | null
           name: string
+          payment_source?: string
           ping_frequency_days?: number | null
           total_debt_amount?: number | null
           type: string
@@ -1311,8 +1677,11 @@ export type Database = {
           id?: string
           is_active?: boolean
           last_confirmed_at?: string | null
+          liability_id?: string | null
+          liquidity_asset_id?: string | null
           month_of_year?: number | null
           name?: string
+          payment_source?: string
           ping_frequency_days?: number | null
           total_debt_amount?: number | null
           type?: string
@@ -1335,7 +1704,142 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "recurring_templates_liability_id_fkey"
+            columns: ["liability_id"]
+            isOneToOne: false
+            referencedRelation: "liabilities"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "recurring_templates_liquidity_asset_id_fkey"
+            columns: ["liquidity_asset_id"]
+            isOneToOne: false
+            referencedRelation: "assets"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "recurring_templates_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      sprint_day_progress: {
+        Row: {
+          completed: boolean
+          completed_at: string | null
+          created_at: string
+          day_number: number
+          id: string
+          notes: string | null
+          sprint_id: string
+        }
+        Insert: {
+          completed?: boolean
+          completed_at?: string | null
+          created_at?: string
+          day_number: number
+          id?: string
+          notes?: string | null
+          sprint_id: string
+        }
+        Update: {
+          completed?: boolean
+          completed_at?: string | null
+          created_at?: string
+          day_number?: number
+          id?: string
+          notes?: string | null
+          sprint_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sprint_day_progress_sprint_id_fkey"
+            columns: ["sprint_id"]
+            isOneToOne: false
+            referencedRelation: "sprints"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      sprints: {
+        Row: {
+          completed_at: string | null
+          created_at: string
+          id: string
+          idea_id: string
+          started_at: string
+          status: string
+          tasks_json: Json
+          user_id: string
+        }
+        Insert: {
+          completed_at?: string | null
+          created_at?: string
+          id?: string
+          idea_id: string
+          started_at?: string
+          status?: string
+          tasks_json: Json
+          user_id: string
+        }
+        Update: {
+          completed_at?: string | null
+          created_at?: string
+          id?: string
+          idea_id?: string
+          started_at?: string
+          status?: string
+          tasks_json?: Json
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sprints_idea_id_fkey"
+            columns: ["idea_id"]
+            isOneToOne: false
+            referencedRelation: "ideas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "sprints_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      streaks: {
+        Row: {
+          current_count: number
+          feature: string
+          id: string
+          last_activity: string | null
+          longest_count: number
+          user_id: string
+        }
+        Insert: {
+          current_count?: number
+          feature?: string
+          id?: string
+          last_activity?: string | null
+          longest_count?: number
+          user_id: string
+        }
+        Update: {
+          current_count?: number
+          feature?: string
+          id?: string
+          last_activity?: string | null
+          longest_count?: number
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "streaks_user_id_fkey"
             columns: ["user_id"]
             isOneToOne: false
             referencedRelation: "profiles"
@@ -1390,9 +1894,14 @@ export type Database = {
           category_id: string
           created_at: string
           currency: string
+          entry_method: string
+          exclude_from_metrics: boolean
           household_id: string | null
           id: string
+          liability_id: string | null
+          liquidity_asset_id: string | null
           notes: string | null
+          payment_source: string
           period_id: string
           price_per_hour_snapshot: number | null
           recurring_template_id: string | null
@@ -1409,9 +1918,14 @@ export type Database = {
           category_id: string
           created_at?: string
           currency?: string
+          entry_method?: string
+          exclude_from_metrics?: boolean
           household_id?: string | null
           id?: string
+          liability_id?: string | null
+          liquidity_asset_id?: string | null
           notes?: string | null
+          payment_source?: string
           period_id: string
           price_per_hour_snapshot?: number | null
           recurring_template_id?: string | null
@@ -1428,9 +1942,14 @@ export type Database = {
           category_id?: string
           created_at?: string
           currency?: string
+          entry_method?: string
+          exclude_from_metrics?: boolean
           household_id?: string | null
           id?: string
+          liability_id?: string | null
+          liquidity_asset_id?: string | null
           notes?: string | null
+          payment_source?: string
           period_id?: string
           price_per_hour_snapshot?: number | null
           recurring_template_id?: string | null
@@ -1455,6 +1974,20 @@ export type Database = {
             columns: ["household_id"]
             isOneToOne: false
             referencedRelation: "households"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "transactions_liability_id_fkey"
+            columns: ["liability_id"]
+            isOneToOne: false
+            referencedRelation: "liabilities"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "transactions_liquidity_asset_id_fkey"
+            columns: ["liquidity_asset_id"]
+            isOneToOne: false
+            referencedRelation: "assets"
             referencedColumns: ["id"]
           },
           {
@@ -1524,12 +2057,55 @@ export type Database = {
           },
         ]
       }
+      user_profile_tags: {
+        Row: {
+          category: string
+          created_at: string
+          id: string
+          is_active: boolean
+          source: string
+          tag: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          category: string
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          source?: string
+          tag: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          category?: string
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          source?: string
+          tag?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "user_profile_tags_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       user_settings: {
         Row: {
           ai_recommendation_expiry_hours: number
           anio_referencia: number | null
           base_currency: string
           created_at: string
+          default_liability_id: string | null
+          default_payment_source: string
           hidden_category_ids: string[] | null
           id: string
           precio_hora_referencia: number | null
@@ -1543,6 +2119,8 @@ export type Database = {
           anio_referencia?: number | null
           base_currency?: string
           created_at?: string
+          default_liability_id?: string | null
+          default_payment_source?: string
           hidden_category_ids?: string[] | null
           id?: string
           precio_hora_referencia?: number | null
@@ -1556,6 +2134,8 @@ export type Database = {
           anio_referencia?: number | null
           base_currency?: string
           created_at?: string
+          default_liability_id?: string | null
+          default_payment_source?: string
           hidden_category_ids?: string[] | null
           id?: string
           precio_hora_referencia?: number | null
@@ -1565,6 +2145,13 @@ export type Database = {
           working_days_per_week?: number
         }
         Relationships: [
+          {
+            foreignKeyName: "user_settings_default_liability_id_fkey"
+            columns: ["default_liability_id"]
+            isOneToOne: false
+            referencedRelation: "liabilities"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "user_settings_user_id_fkey"
             columns: ["user_id"]
@@ -1630,6 +2217,40 @@ export type Database = {
     }
     Functions: {
       expire_recommendations: { Args: never; Returns: undefined }
+      promote_idea_to_operando: {
+        Args: { p_business_name: string; p_idea_id: string; p_user_id: string }
+        Returns: {
+          business_model: string | null
+          cents_preliminary_score: number | null
+          cents_score_control: number | null
+          cents_score_entry: number | null
+          cents_score_need: number | null
+          cents_score_scale: number | null
+          cents_score_time: number | null
+          committed_at: string | null
+          concept: string
+          created_at: string
+          discard_reason: string | null
+          discarded_at: string | null
+          fastlane_potential: string | null
+          id: string
+          need_identified: string | null
+          potential_score: number | null
+          promoted_at: string | null
+          session_id: string | null
+          source: string
+          status: string
+          title: string
+          updated_at: string
+          user_id: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "ideas"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
     }
     Enums: {
       [_ in never]: never

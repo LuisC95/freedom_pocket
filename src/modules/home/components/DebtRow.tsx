@@ -105,7 +105,7 @@ export function DebtRow({
         <div style={{ display: 'flex', alignItems: 'center', gap: '11px' }}>
           {/* El icono dice QUÉ es (tarjeta, auto, estudio) y su color dice
               cuán urgente: las dos preguntas que se contestan de un vistazo. */}
-          <div style={badge(color.text, color.bg)}>
+          <div style={badge(color.text, color.badgeBg, color.badgeBorder)}>
             <Icono size={19} />
           </div>
 
@@ -143,7 +143,7 @@ export function DebtRow({
 
         {/* Cuánto de la tarjeta está usado, sin tener que abrir la fila. */}
         {creditUsagePct != null && (
-          <div style={{ height: '3px', borderRadius: '2px', marginTop: '11px', background: 'rgba(255,255,255,0.07)', overflow: 'hidden' }}>
+          <div style={{ height: '3px', borderRadius: '2px', marginTop: '11px', background: 'var(--fc-surface-3)', overflow: 'hidden' }}>
             <div style={{ width: `${Math.min(100, creditUsagePct)}%`, height: '100%', background: utilColor }} />
           </div>
         )}
@@ -152,7 +152,7 @@ export function DebtRow({
       {/* Fila expandida */}
       {expanded && (
         <div style={{ padding: '2px 13px 13px' }}>
-          <div style={{ height: '1px', background: 'rgba(255,255,255,0.08)', marginBottom: '11px' }} />
+          <div style={{ height: '1px', background: 'var(--fc-surface-3)', marginBottom: '11px' }} />
 
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '11px 10px' }}>
             {detalle.map(r => (
@@ -172,7 +172,7 @@ export function DebtRow({
                   {creditUsagePct}% · {money(remaining)} de {money(l.credit_limit ?? 0)}
                 </div>
               </div>
-              <div style={{ height: '4px', borderRadius: '2px', background: 'rgba(255,255,255,0.08)', overflow: 'hidden' }}>
+              <div style={{ height: '4px', borderRadius: '2px', background: 'var(--fc-surface-3)', overflow: 'hidden' }}>
                 <div style={{ width: `${Math.min(100, creditUsagePct)}%`, height: '100%', background: utilColor }} />
               </div>
             </div>
@@ -223,7 +223,7 @@ export function DebtRow({
                 {confirmarBorrado ? (
                   <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
                     <span style={{ fontSize: '11px', color: TEXTO.medio }}>¿Eliminar esta deuda?</span>
-                    <button type="button" onClick={onDelete} style={{ ...btnSecundario, color: TEXTO.rojo, borderColor: 'rgba(232,68,52,0.35)' }}>
+                    <button type="button" onClick={onDelete} style={{ ...btnSecundario, color: TEXTO.rojo, borderColor: 'var(--fc-danger)' }}>
                       Sí, eliminar
                     </button>
                     <button type="button" onClick={() => setConfirmarBorrado(false)} style={btnSecundario}>Cancelar</button>

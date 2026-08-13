@@ -1,117 +1,183 @@
-/* IBM Plex — Design system typography for Fastlane Compass */
-@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
+/* Tipografía v2 — Manrope + Instrument Serif + JetBrains Mono.
+   Se cargan con next/font en src/app/layout.tsx (self-hosted); acá solo se
+   consumen vía --font-sans / --font-serif / --font-mono. */
 
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
+/* ══════════════════════════════════════════════════════════════════════════
+   FASTLANE COMPASS — Paleta v5 "Slate + acero"
+
+   Reparto de roles. Esto es lo que ordena toda la pantalla:
+     · verde  → acción y valores positivos. Único relleno de botón.
+     · acero  → links y elementos interactivos. Nunca un estado ni un valor.
+     · ámbar  → vence en 1 a 3 días, y Motor AI.
+     · rojo   → vencido, vence hoy, valores negativos.
+     · slate  → todo lo demás. La mayoría de la pantalla.
+
+   Superficies: bg → surface → surface-2 → surface-3. La jerarquía se hace con
+   escalones de fondo, no con bordes. Nada de gradientes; los tintes son alphas
+   de estos mismos tokens.
+
+   El tema lo fija el script de src/app/layout.tsx antes del primer paint.
+   ══════════════════════════════════════════════════════════════════════════ */
+
 @layer base {
   :root {
-    /* ── Glass Dark Theme — Fastlane Compass ── */
+    /* ── Escalas crudas ─────────────────────────────────────────────────────
+       No cambian con el tema. La semántica de abajo las referencia. */
 
-    /* Background mesh */
-    --bg-base:    #070E0A;
-    --bg-mid:     #0D1810;
+    /* Verde de marca (intacto respecto de "B Crecimiento") */
+    --fc-green-950: #0A1D14;
+    --fc-green-800: #16352A;
+    --fc-green-700: #1E5637;
+    --fc-green-600: #2E7D52;
+    --fc-green-500: #3A9E6A;
+    --fc-green-400: #5DCAA5;
+    --fc-green-300: #8BE0C0;
+    --fc-green-100: #E3F6EC;
 
-    /* Alias para compatibilidad */
-    --fc-base:          #070E0A;
-    --fc-surface:       rgba(255,255,255,0.06);
-    --fc-surface-white: rgba(255,255,255,0.09);
+    /* Slate: neutros fríos sin verde. Reemplazan al carril verde-gris. */
+    --fc-n-0:   #FFFFFF;
+    --fc-n-50:  #F4F6F7;
+    --fc-n-100: #E9EDEF;
+    --fc-n-200: #D7DDE0;
+    --fc-n-300: #B9C3C8;
+    --fc-n-400: #7E8C93;
+    --fc-n-500: #64727A;
+    --fc-n-600: #4C5A61;
+    --fc-n-700: #364248;
+    --fc-n-800: #232D33;
+    --fc-n-850: #1A2328;
+    --fc-n-900: #10171B;
+    --fc-n-950: #0B1014;
 
-    /* Dark (sidebar, hero) */
-    --fc-dark:          rgba(10,20,14,0.80);
-    --fc-card-dark:     rgba(8,20,13,0.92);
+    /* Acero: segundo hue, saturación contenida. */
+    --fc-steel-950: #0E1D24;
+    --fc-steel-900: #12252E;
+    --fc-steel-700: #2B5F78;
+    --fc-steel-600: #3D7F9E;
+    --fc-steel-400: #7FB4CE;
+    --fc-steel-300: #A8CFE2;
+    --fc-steel-100: #E4EEF3;
 
-    /* Glass surfaces */
-    --glass-bg:         rgba(255,255,255,0.055);
-    --glass-bg-strong:  rgba(255,255,255,0.09);
-    --glass-bg-hero:    rgba(46,125,82,0.18);
-    --glass-border:     rgba(255,255,255,0.10);
-    --glass-border-accent: rgba(58,158,106,0.35);
-    --glass-blur:       blur(24px);
-    --glass-blur-heavy: blur(40px);
+    /* Ámbar: Motor AI, gamificación, "vence pronto". */
+    --fc-amber-950: #2E2410;
+    --fc-amber-700: #8A6A18;
+    --fc-amber-600: #C69B30;
+    --fc-amber-400: #E0B44E;
+    --fc-amber-100: #F6E9C6;
 
-    /* Accent – Green */
-    --fc-accent:        #2E7D52;
-    --fc-accent-hover:  #3A9E6A;
-    --fc-accent-ghost:  rgba(58,158,106,0.18);
-    --green:            #3A9E6A;
-    --green-bright:     #4DC98A;
-    --green-dim:        rgba(58,158,106,0.18);
-    --green-glow:       0 0 24px rgba(58,158,106,0.4);
+    /* Rojo: urgencia real y negativos. */
+    --fc-red-950: #2E1512;
+    --fc-red-700: #A62B1F;
+    --fc-red-600: #E84434;
+    --fc-red-400: #F0776A;
+    --fc-red-100: #FBDDD8;
 
-    /* Premium – Gold */
-    --fc-gold:          #C69B30;
-    --fc-gold-bg:       rgba(198,155,48,0.14);
-    --fc-gold-border:   rgba(198,155,48,0.30);
-    --gold:             #C69B30;
-    --gold-dim:         rgba(198,155,48,0.15);
+    /* ── Semántica — MODO CLARO ─────────────────────────────────────────── */
+    color-scheme: light;
 
-    /* Danger */
-    --fc-danger:        #E84434;
-    --fc-danger-bg:     rgba(232,68,52,0.14);
-    --red:              #E84434;
-    --red-dim:          rgba(232,68,52,0.15);
+    --fc-bg:            var(--fc-n-50);
+    --fc-surface:       var(--fc-n-0);
+    --fc-surface-2:     var(--fc-n-100);
+    --fc-surface-3:     #DFE5E8;
+    --fc-line:          var(--fc-n-200);
+    --fc-line-strong:   var(--fc-n-300);
 
-    /* Score mint */
-    --fc-score-mint:    #5DCAA5;
-    --teal:             #5DCAA5;
+    --fc-text:          #121A1E;
+    --fc-text-2:        var(--fc-n-600);
+    --fc-text-3:        var(--fc-n-400);
 
-    /* Typography */
-    --fc-text-primary:   #EEF5F0;
-    --fc-text-secondary: rgba(238,245,240,0.55);
-    --fc-text-on-dark:   #EEF5F0;
-    --fc-text-muted:     rgba(238,245,240,0.32);
-    --text-primary:      #EEF5F0;
-    --text-secondary:    rgba(238,245,240,0.55);
-    --text-muted:        rgba(238,245,240,0.32);
-    --text-green:        #4DC98A;
-    --text-red:          #F2675A;
-    --text-gold:         #D4A93A;
+    --fc-accent:        var(--fc-green-600);
+    --fc-accent-strong: var(--fc-green-700);
+    --fc-accent-soft:   var(--fc-green-100);
+    --fc-accent-ink:    var(--fc-n-0);
 
-    /* Borders */
-    --fc-border-light:  rgba(255,255,255,0.10);
-    --fc-border-dark:   rgba(255,255,255,0.08);
-    --fc-border-accent: rgba(58,158,106,0.35);
+    --fc-link:          var(--fc-steel-700);
+    --fc-link-hover:    var(--fc-steel-600);
+    --fc-link-soft:     var(--fc-steel-100);
+    --fc-link-line:     #BBD5E2;
 
-    /* Semantic */
-    --fc-color-positive: var(--green-bright);
-    --fc-color-negative: var(--text-red);
-    --fc-color-premium:  var(--gold);
-    --fc-color-neutral:  var(--text-secondary);
+    --fc-danger:        var(--fc-red-700);
+    --fc-danger-soft:   var(--fc-red-100);
+    --fc-warn:          var(--fc-amber-700);
+    --fc-warn-soft:     var(--fc-amber-100);
+    --fc-ok:            var(--fc-green-700);
+    --fc-ok-soft:       var(--fc-green-100);
 
-    /* Typography — IBM Plex (design system canonical) */
-    --font-sans: 'IBM Plex Sans', sans-serif;
-    --font-mono: 'IBM Plex Mono', monospace;
+    /* Tinta sobre un relleno saturado. No es siempre blanco: en oscuro los
+       tokens de estado se aclaran (rojo 400, ámbar 400) y un texto blanco
+       encima quedaría ilegible. */
+    --fc-danger-ink:    var(--fc-n-0);
+    --fc-warn-ink:      var(--fc-n-0);
+    --fc-ok-ink:        var(--fc-n-0);
 
-    /* Type scale */
-    --fc-text-micro: 9px;
-    --fc-text-xs:    10px;
-    --fc-text-sm:    11px;
-    --fc-text-base:  13px;
-    --fc-text-md:    14px;
-    --fc-text-lg:    16px;
-    --fc-text-xl:    19px;
-    --fc-text-2xl:   22px;
-    --fc-text-hero:  38px;
+    --fc-shadow-card:   0 1px 3px rgba(18,26,30,0.08);
+    --fc-shadow-modal:  0 20px 60px rgba(18,26,30,0.18);
 
-    /* Radii */
+    /* ── Estado de deuda ────────────────────────────────────────────────────
+       Los consume ESTADO_COLOR en src/modules/core/lib/debt-status.ts. Viven
+       acá porque son lo único del motor de urgencia que cambia con el tema.
+       `badge-*` existe porque el cuadro de identidad necesita más cuerpo que
+       el fondo de la fila: antes se derivaba en runtime multiplicando alfas,
+       y eso no sobrevive a un var(). */
+    --fc-estado-hoy-dot:          var(--fc-red-600);
+    --fc-estado-hoy-text:         var(--fc-red-700);
+    --fc-estado-hoy-bg:           var(--fc-red-100);
+    --fc-estado-hoy-border:       #F3C4BC;
+    --fc-estado-hoy-badge-bg:     #F7CEC7;
+    --fc-estado-hoy-badge-border: #EBA79C;
+
+    --fc-estado-pronto-dot:          var(--fc-amber-600);
+    --fc-estado-pronto-text:         var(--fc-amber-700);
+    --fc-estado-pronto-bg:           var(--fc-amber-100);
+    --fc-estado-pronto-border:       #EBD59B;
+    --fc-estado-pronto-badge-bg:     #F0DEAE;
+    --fc-estado-pronto-badge-border: #DCC078;
+
+    --fc-estado-neutro-dot:          var(--fc-text-3);
+    --fc-estado-neutro-text:         var(--fc-text-2);
+    --fc-estado-neutro-bg:           var(--fc-surface-2);
+    --fc-estado-neutro-border:       var(--fc-line);
+    --fc-estado-neutro-badge-bg:     var(--fc-surface-3);
+    --fc-estado-neutro-badge-border: var(--fc-line-strong);
+
+    --fc-estado-pagado-dot:          var(--fc-green-600);
+    --fc-estado-pagado-text:         var(--fc-green-700);
+    --fc-estado-pagado-bg:           var(--fc-green-100);
+    --fc-estado-pagado-badge-bg:     #CDEBDA;
+    --fc-estado-pagado-border:       #BCE3CE;
+    --fc-estado-pagado-badge-border: #97D4B4;
+
+    /* ── Escala de tipos (Tipografía v2) ────────────────────────────────── */
+    --fc-text-micro:   9px;   /* micro-label mono, caps */
+    --fc-text-xs:      10px;
+    --fc-text-sm:      11px;
+    --fc-text-meta:    12px;  /* metadata Manrope */
+    --fc-text-base:    13px;  /* cuerpo */
+    --fc-text-md:      14px;  /* label de fila */
+    --fc-text-lg:      16px;
+    --fc-text-xl:      19px;  /* valor secundario mono */
+    --fc-text-2xl:     22px;
+    --fc-text-serif-lg: 26px; /* header de sección */
+    --fc-text-serif-xl: 34px; /* título de módulo */
+    --fc-text-hero:    46px;  /* cifra protagonista */
+
+    /* ── Radios ─────────────────────────────────────────────────────────── */
     --fc-radius-sm:   6px;
     --fc-radius-md:   8px;
     --fc-radius-lg:   12px;
     --fc-radius-xl:   16px;
     --fc-radius-2xl:  20px;
+    --fc-radius-3xl:  22px;
     --fc-radius-full: 9999px;
     --r-card:         16px;
     --r-hero:         22px;
     --r-pill:         9999px;
 
-    /* Shadows */
-    --fc-shadow-card:  0 2px 12px rgba(0,0,0,0.35);
-    --fc-shadow-modal: 0 20px 60px rgba(0,0,0,0.5);
-    --fc-shadow-fab:   0 8px 28px rgba(46,125,82,0.55);
-
-    /* Layout */
+    /* ── Layout ─────────────────────────────────────────────────────────── */
     --fc-sidebar-width:    68px;
     --fc-bottomnav-height: 60px;
     /* Huella REAL del nav inferior: h-[66px] + mb-3 (12px).
@@ -124,34 +190,116 @@
     --fc-fab-height:       104px;
     --fc-content-max:      672px;
 
-    /* ── shadcn/ui tokens ── */
-    --background: 160 60% 4%;
-    --foreground: 160 20% 95%;
-    --card: 160 40% 7%;
-    --card-foreground: 160 20% 95%;
-    --primary: 150 47% 40%;
+    /* ── shadcn/ui ──────────────────────────────────────────────────────── */
+    --background: 200 14% 96%;
+    --foreground: 197 22% 9%;
+    --card: 0 0% 100%;
+    --card-foreground: 197 22% 9%;
+    --primary: 150 47% 34%;
     --primary-foreground: 0 0% 100%;
-    --secondary: 160 30% 10%;
-    --secondary-foreground: 160 20% 90%;
-    --muted: 160 20% 10%;
-    --muted-foreground: 160 14% 55%;
-    --accent: 160 20% 12%;
-    --accent-foreground: 160 20% 90%;
-    --destructive: 4 78% 56%;
+    --secondary: 197 15% 93%;
+    --secondary-foreground: 197 22% 9%;
+    --muted: 197 15% 93%;
+    --muted-foreground: 199 9% 35%;
+    --accent: 197 15% 93%;
+    --accent-foreground: 197 22% 9%;
+    --destructive: 5 69% 39%;
     --destructive-foreground: 0 0% 100%;
-    --border: 160 20% 14%;
-    --input: 160 20% 12%;
-    --ring: 150 47% 40%;
+    --border: 197 13% 86%;
+    --input: 197 13% 86%;
+    --ring: 150 47% 34%;
     --radius: 0.75rem;
+  }
 
-    /* ── Legacy aliases ── */
-    --color-base:      var(--fc-base);
-    --color-sidebar:   var(--fc-dark);
-    --color-accent:    var(--fc-accent);
-    --color-premium:   var(--fc-gold);
-    --color-danger:    var(--fc-danger);
-    --color-card-dark: var(--fc-card-dark);
-    --color-surface:   var(--fc-surface);
+  /* ══ Semántica — MODO OSCURO ══════════════════════════════════════════════
+     Solo se redefine lo que cambia. Las escalas crudas, la tipografía, los
+     radios y el layout se heredan de :root. */
+  .dark,
+  [data-theme="dark"] {
+    color-scheme: dark;
+
+    --fc-bg:            var(--fc-n-900);
+    --fc-surface:       var(--fc-n-850);
+    --fc-surface-2:     var(--fc-n-800);
+    --fc-surface-3:     #2C383F;
+    --fc-line:          var(--fc-n-700);
+    --fc-line-strong:   #45535A;
+
+    --fc-text:          #EAEFF2;
+    --fc-text-2:        #A7B4BA;
+    --fc-text-3:        var(--fc-n-400);
+
+    --fc-accent:        var(--fc-green-500);
+    --fc-accent-strong: var(--fc-green-400);
+    --fc-accent-soft:   var(--fc-green-800);
+    --fc-accent-ink:    #06110B;
+
+    --fc-link:          var(--fc-steel-400);
+    --fc-link-hover:    var(--fc-steel-300);
+    --fc-link-soft:     var(--fc-steel-900);
+    --fc-link-line:     #2B5F78;
+
+    --fc-danger:        var(--fc-red-400);
+    --fc-danger-soft:   var(--fc-red-950);
+    --fc-warn:          var(--fc-amber-400);
+    --fc-warn-soft:     var(--fc-amber-950);
+    --fc-ok:            var(--fc-green-400);
+    --fc-ok-soft:       var(--fc-green-800);
+
+    --fc-danger-ink:    #2A0F0C;
+    --fc-warn-ink:      #241B06;
+    --fc-ok-ink:        #06110B;
+
+    --fc-shadow-card:   none;
+    --fc-shadow-modal:  0 20px 60px rgba(0,0,0,0.45);
+
+    /* Estado de deuda */
+    --fc-estado-hoy-dot:          var(--fc-red-400);
+    --fc-estado-hoy-text:         var(--fc-red-400);
+    --fc-estado-hoy-bg:           var(--fc-red-950);
+    --fc-estado-hoy-border:       #5A2620;
+    --fc-estado-hoy-badge-bg:     #45201B;
+    --fc-estado-hoy-badge-border: #6E332B;
+
+    --fc-estado-pronto-dot:          var(--fc-amber-400);
+    --fc-estado-pronto-text:         var(--fc-amber-400);
+    --fc-estado-pronto-bg:           var(--fc-amber-950);
+    --fc-estado-pronto-border:       #5A4A1C;
+    --fc-estado-pronto-badge-bg:     #453714;
+    --fc-estado-pronto-badge-border: #6B5722;
+
+    --fc-estado-neutro-dot:          var(--fc-text-3);
+    --fc-estado-neutro-text:         var(--fc-text-2);
+    --fc-estado-neutro-bg:           var(--fc-surface-2);
+    --fc-estado-neutro-border:       var(--fc-line);
+    --fc-estado-neutro-badge-bg:     var(--fc-surface-3);
+    --fc-estado-neutro-badge-border: var(--fc-line-strong);
+
+    --fc-estado-pagado-dot:          var(--fc-green-500);
+    --fc-estado-pagado-text:         var(--fc-green-400);
+    --fc-estado-pagado-bg:           var(--fc-green-800);
+    --fc-estado-pagado-border:       #235C42;
+    --fc-estado-pagado-badge-bg:     #1B4433;
+    --fc-estado-pagado-badge-border: #2C7052;
+
+    /* shadcn/ui */
+    --background: 200 26% 8%;
+    --foreground: 200 18% 93%;
+    --card: 200 21% 13%;
+    --card-foreground: 200 18% 93%;
+    --primary: 150 46% 42%;
+    --primary-foreground: 150 60% 5%;
+    --secondary: 200 18% 17%;
+    --secondary-foreground: 200 18% 93%;
+    --muted: 200 18% 17%;
+    --muted-foreground: 199 12% 69%;
+    --accent: 200 18% 17%;
+    --accent-foreground: 200 18% 93%;
+    --destructive: 6 78% 68%;
+    --destructive-foreground: 6 60% 8%;
+    --border: 199 15% 25%;
+    --input: 199 15% 25%;
+    --ring: 150 46% 42%;
   }
 }
 
@@ -165,57 +313,23 @@
   html { height: 100%; }
 
   body {
-    background-color: var(--bg-base);
-    color: var(--fc-text-primary);
+    background-color: var(--fc-bg);
+    color: var(--fc-text);
     font-family: var(--font-sans);
+    font-weight: 500;
     -webkit-font-smoothing: antialiased;
     text-wrap: pretty;
   }
 
-  /* ── Animated background orbs ── */
+  /* El lienzo de fondo. Era una malla de orbes animados con blur de 80px que
+     se repintaba cada frame; la v5 pide superficie plana y la jerarquía la
+     hacen los escalones de fondo, así que quedó en un color. */
   .fc-bg-canvas {
     position: fixed;
     inset: 0;
     z-index: 0;
-    background: var(--bg-base);
-    overflow: hidden;
+    background: var(--fc-bg);
     pointer-events: none;
-  }
-
-  .fc-bg-orb {
-    position: absolute;
-    border-radius: 50%;
-    filter: blur(80px);
-    opacity: 0.55;
-    animation: fcOrbDrift 18s ease-in-out infinite alternate;
-  }
-
-  .fc-bg-orb-1 {
-    width: 560px; height: 560px;
-    background: radial-gradient(circle, rgba(30,90,55,0.7) 0%, transparent 70%);
-    top: -120px; left: -100px;
-    animation-duration: 22s;
-  }
-
-  .fc-bg-orb-2 {
-    width: 400px; height: 400px;
-    background: radial-gradient(circle, rgba(18,60,38,0.5) 0%, transparent 70%);
-    bottom: -80px; right: -80px;
-    animation-duration: 16s;
-    animation-delay: -6s;
-  }
-
-  .fc-bg-orb-3 {
-    width: 260px; height: 260px;
-    background: radial-gradient(circle, rgba(198,155,48,0.10) 0%, transparent 70%);
-    top: 40%; left: 50%;
-    animation-duration: 26s;
-    animation-delay: -10s;
-  }
-
-  @keyframes fcOrbDrift {
-    from { transform: translate(0,0) scale(1); }
-    to   { transform: translate(40px,30px) scale(1.08); }
   }
 
   /* ── Nav inferior ──
@@ -242,6 +356,8 @@
     padding-bottom: max(12px, env(safe-area-inset-bottom, 0px));
   }
 
+  /* Hairline de corte. Era un gradiente que se disolvía en los extremos; la v5
+     no admite gradientes, así que es una línea sólida del token de borde. */
   .fc-bottomnav::before {
     content: '';
     position: absolute;
@@ -250,12 +366,7 @@
     right: 0;
     height: 1px;
     pointer-events: none;
-    background: linear-gradient(
-      90deg,
-      rgba(255,255,255,0) 0%,
-      rgba(255,255,255,0.16) 50%,
-      rgba(255,255,255,0) 100%
-    );
+    background: var(--fc-line);
   }
 
   /* ── Acciones de la Home (v2) ──
@@ -282,16 +393,15 @@
   }
 
   /* ── Fondo de la Home ──
-     Reemplaza a los orbes en /home: gradiente estático, se pinta una vez,
-     costo de GPU cero. Sin blur ni animación. Ver HANDOFF_HOME.md § 3.3 */
+     Era un gradiente verde radial sobre otro lineal. La v5 no admite
+     gradientes: queda el mismo lienzo plano que el resto de la app.
+     Ver HANDOFF_HOME.md § 3.3 */
   .fc-home-bg {
     position: fixed;
     inset: 0;
     z-index: 0;
     pointer-events: none;
-    background:
-      radial-gradient(115% 55% at 50% -8%, rgba(46,125,82,0.22), rgba(7,14,10,0) 62%),
-      linear-gradient(180deg, #0D1810 0%, #070E0A 46%);
+    background: var(--fc-bg);
   }
 
   /* ── Page layout shells ── */
@@ -486,13 +596,13 @@
     left: 0;
     right: 0;
     bottom: 0;
-    background: var(--bg-base);
+    background: var(--fc-bg);
     z-index: 30;
     overflow-y: auto;
     overscroll-behavior: contain;
     -webkit-overflow-scrolling: touch;
     scrollbar-width: thin;
-    scrollbar-color: rgba(255,255,255,0.07) transparent;
+    scrollbar-color: var(--fc-line) transparent;
   }
 
   /* On desktop, overlay should not cover the sidebar */
@@ -511,11 +621,11 @@
     padding: 56px 18px 14px;
     position: sticky;
     top: 0;
-    background: rgba(7,14,10,0.88);
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
+    /* Opaco, no translúcido con blur: el header tapa el contenido que scrollea
+       debajo con un escalón de superficie, que es como la v5 separa planos. */
+    background: var(--fc-bg);
     z-index: 2;
-    border-bottom: 1px solid rgba(255,255,255,0.06);
+    border-bottom: 1px solid var(--fc-line);
   }
 
   @media (min-width: 480px) {
@@ -567,9 +677,10 @@
   }
 
   /* ── Detail typography ── */
+  /* Volver es navegación, no acción: acero, no verde (regla de roles v5). */
   .back-btn-fc {
     font-size: 13px;
-    color: var(--text-green);
+    color: var(--fc-link);
     cursor: pointer;
     display: flex;
     align-items: center;
@@ -585,7 +696,7 @@
   .detail-title-fc {
     font-size: 16px;
     font-weight: 700;
-    color: var(--text-primary);
+    color: var(--fc-text);
     flex: 1;
     /* prevent long titles from overflowing */
     overflow: hidden;
@@ -611,35 +722,54 @@
     width: 80px;
     height: 80px;
     border-radius: 50%;
-    background: linear-gradient(135deg, var(--fc-accent) 0%, #1F6B3E 100%);
+    background: var(--fc-accent);
     display: flex;
     align-items: center;
     justify-content: center;
     font-size: 30px;
     font-weight: 700;
-    color: white;
+    color: var(--fc-accent-ink);
     font-family: var(--font-sans);
-    box-shadow: 0 6px 28px rgba(46,125,82,0.5), inset 0 1px 0 rgba(255,255,255,0.2);
   }
 
+  /* La flecha se pinta con mask + currentColor, no con un SVG de color fijo:
+     antes era un data-URI con el gris del tema oscuro incrustado y en modo
+     claro quedaba invisible. */
   .settings-select {
     appearance: none;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='rgba(238,245,240,0.35)'%3E%3Cpath d='M6 8.5L1 3.5h10z'/%3E%3C/svg%3E");
-    background-repeat: no-repeat;
-    background-position: right 14px center;
+    background-image: none;
     padding-right: 36px !important;
     cursor: pointer;
+    position: relative;
+  }
+
+  .settings-select-wrap {
+    position: relative;
+  }
+
+  .settings-select-wrap::after {
+    content: '';
+    position: absolute;
+    right: 14px;
+    top: 50%;
+    width: 12px;
+    height: 12px;
+    transform: translateY(-50%);
+    pointer-events: none;
+    background: var(--fc-text-3);
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M6 8.5L1 3.5h10z'/%3E%3C/svg%3E") no-repeat center / contain;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M6 8.5L1 3.5h10z'/%3E%3C/svg%3E") no-repeat center / contain;
   }
 
   /* ── Row items ── */
   .settings-row-interactive:hover {
-    background: rgba(255,255,255,0.04) !important;
+    background: var(--fc-surface-2) !important;
   }
   .settings-row-interactive:active {
-    background: rgba(255,255,255,0.07) !important;
+    background: var(--fc-surface-3) !important;
   }
 
-  /* First row in glass card — no top border */
+  /* Primera fila de una tarjeta — sin borde superior */
   .glass > button:first-child {
     border-top: none !important;
   }
@@ -818,7 +948,7 @@
     align-items: center;
     justify-content: center;
     padding: 24px;
-    background: rgba(0, 0, 0, 0.6);
+    background: rgba(0, 0, 0, 0.55);
   }
 
   .register-payment-card {
@@ -829,7 +959,7 @@
     max-height: min(90vh, 90dvh);
     overflow: hidden;
     border-radius: 16px;
-    background: #1A2520;
+    background: var(--fc-surface);
     font-family: var(--font-sans);
   }
 
@@ -839,7 +969,7 @@
     align-items: center;
     justify-content: space-between;
     padding: 20px 24px 16px;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    border-bottom: 1px solid var(--fc-line);
   }
 
   .register-payment-body {
@@ -860,7 +990,7 @@
     grid-template-columns: 1fr 1fr;
     gap: 10px;
     padding: 16px 24px 20px;
-    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    border-top: 1px solid var(--fc-line);
   }
 
   .register-payment-earning-grid,
@@ -892,9 +1022,9 @@
     justify-content: space-between;
     gap: 10px;
     padding: 14px 16px;
-    border: 1px solid rgba(255, 255, 255, 0.06);
+    border: 1px solid var(--fc-line);
     border-radius: 10px;
-    background: rgba(255, 255, 255, 0.04);
+    background: var(--fc-surface-2);
   }
 
   .register-payment-row > *,
@@ -961,7 +1091,7 @@
     .register-payment-row {
       margin-bottom: 10px;
       padding-bottom: 10px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      border-bottom: 1px solid var(--fc-line);
     }
 
     .register-payment-row:last-of-type {
@@ -983,7 +1113,7 @@
     align-items: flex-end;
     justify-content: center;
     padding: 0 16px 16px;
-    background: rgba(0, 0, 0, 0.6);
+    background: rgba(0, 0, 0, 0.55);
   }
 
   .add-transaction-card {
@@ -994,7 +1124,7 @@
     max-height: calc(100dvh - 32px);
     overflow: hidden;
     border-radius: 16px;
-    background: #1A2520;
+    background: var(--fc-surface);
     padding: 20px;
   }
 
@@ -1099,8 +1229,8 @@
       bottom: 0;
       margin: 0 -16px -16px;
       padding: 12px 16px max(12px, env(safe-area-inset-bottom));
-      background: #1A2520;
-      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      background: var(--fc-surface);
+      border-top: 1px solid var(--fc-line);
     }
   }
 
@@ -1146,12 +1276,11 @@
     gap: 4px;
     margin-bottom: 16px;
     padding: 4px;
-    border: 1px solid var(--glass-border);
+    border: 1px solid var(--fc-line);
     border-radius: var(--r-pill);
-    background: rgba(8,18,12,0.80);
-    backdrop-filter: var(--glass-blur);
-    -webkit-backdrop-filter: var(--glass-blur);
-    box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+    /* Opaco: es sticky sobre contenido que scrollea, y sin fondo sólido el
+       texto de abajo se leería a través. */
+    background: var(--fc-surface);
   }
 
   /* ── Dashboard layout ── */
@@ -1209,8 +1338,8 @@
   .dashboard-paycc-quick-actions button {
     border: 0;
     border-radius: 999px;
-    background: rgba(46,125,82,0.14);
-    color: #2E7D52;
+    background: var(--fc-accent-soft);
+    color: var(--fc-accent-strong);
     cursor: pointer;
     font-family: var(--font-sans);
     font-size: 11px;
@@ -1244,10 +1373,10 @@
       bottom: 0;
       margin: 0 -16px -16px;
       padding: 12px 16px max(12px, env(safe-area-inset-bottom));
-      background: rgba(255,255,255,0.96);
-      backdrop-filter: blur(40px);
-      -webkit-backdrop-filter: blur(40px);
-      border-top: 1px solid rgba(208,221,214,0.90);
+      /* Era blanco al 96% con blur: sobre el modal oscuro quedaba una banda
+         clara. Sigue al tema y tapa el scroll con superficie opaca. */
+      background: var(--fc-surface);
+      border-top: 1px solid var(--fc-line);
     }
   }
 
@@ -1277,203 +1406,245 @@
   /* ── Scrollbar ── */
   ::-webkit-scrollbar { width: 4px; }
   ::-webkit-scrollbar-track { background: transparent; }
-  ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.07); border-radius: 4px; }
-  * { scrollbar-width: thin; scrollbar-color: rgba(255,255,255,0.07) transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--fc-line-strong); border-radius: 4px; }
+  * { scrollbar-width: thin; scrollbar-color: var(--fc-line-strong) transparent; }
 }
 
 @layer components {
-  /* ── Glass primitives ── */
+  /* ══ Superficies ══════════════════════════════════════════════════════════
+     La v5 hace la jerarquía con escalones de fondo, no con bordes ni blur:
+     bg → surface → surface-2 → surface-3. Los nombres `glass*` se conservan
+     porque doce archivos todavía los usan; lo que cambió es qué pintan. */
   .glass {
-    background: var(--glass-bg);
-    backdrop-filter: var(--glass-blur);
-    -webkit-backdrop-filter: var(--glass-blur);
-    border: 1px solid var(--glass-border);
+    background: var(--fc-surface);
+    border: 1px solid var(--fc-line);
     border-radius: var(--r-card);
   }
 
   .glass-strong {
-    background: var(--glass-bg-strong);
-    backdrop-filter: var(--glass-blur-heavy);
-    -webkit-backdrop-filter: var(--glass-blur-heavy);
-    border: 1px solid rgba(255,255,255,0.13);
+    background: var(--fc-surface-2);
+    border: 1px solid var(--fc-line);
     border-radius: var(--r-card);
   }
 
   .glass-hero {
-    background: linear-gradient(135deg, rgba(30,80,52,0.45) 0%, rgba(10,26,18,0.60) 100%);
-    backdrop-filter: var(--glass-blur-heavy);
-    -webkit-backdrop-filter: var(--glass-blur-heavy);
-    border: 1px solid var(--glass-border-accent);
+    background: var(--fc-surface);
+    border: 1px solid var(--fc-line);
     border-radius: var(--r-hero);
-    box-shadow: 0 8px 40px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.08);
+    box-shadow: var(--fc-shadow-card);
   }
 
-  /* ── Typography ── */
+  /* ══ Tipografía v2 ════════════════════════════════════════════════════════
+     Tres familias con un trabajo cada una:
+       · Manrope (--font-sans)  → interfaz. 500 cuerpo, 600 labels de fila,
+                                  700 headers chicos, 800 botón principal.
+       · Instrument Serif       → SOLO titulares. Un único peso, 400.
+       · JetBrains Mono         → SOLO cifras y micro-labels en mayúsculas.
+     Las fechas, los estados y los textos de ayuda son Manrope: antes eran
+     mono y ensuciaban el ritmo. */
+
+  /* Micro-label: mono, mayúsculas, tracking abierto. */
   .fc-label-micro {
     font-family: var(--font-mono);
     font-size: var(--fc-text-micro);
-    font-weight: 400;
-    letter-spacing: 0.09em;
+    font-weight: 500;
+    letter-spacing: 0.12em;
     text-transform: uppercase;
-    color: var(--text-muted);
+    color: var(--fc-text-3);
   }
 
   .fc-label-micro-accent {
     font-family: var(--font-mono);
     font-size: var(--fc-text-micro);
-    font-weight: 400;
-    letter-spacing: 0.09em;
+    font-weight: 500;
+    letter-spacing: 0.12em;
     text-transform: uppercase;
-    color: var(--green-bright);
+    color: var(--fc-accent);
   }
 
+  /* Metadata: lo que acompaña sin pedir nada. */
+  .fc-meta {
+    font-family: var(--font-sans);
+    font-size: var(--fc-text-meta);
+    font-weight: 500;
+    color: var(--fc-text-2);
+  }
+
+  /* Cuerpo. */
+  .fc-body {
+    font-family: var(--font-sans);
+    font-size: var(--fc-text-base);
+    font-weight: 500;
+    color: var(--fc-text-2);
+    line-height: 1.5;
+  }
+
+  /* Label de fila: el nombre de una deuda, una cuenta, un gasto. */
+  .fc-row-label {
+    font-family: var(--font-sans);
+    font-size: var(--fc-text-md);
+    font-weight: 600;
+    color: var(--fc-text);
+  }
+
+  /* ── Cifras ──
+     Tracking negativo obligatorio: JetBrains abre mucho por defecto y sin
+     corregirlo las cifras grandes se desarman. */
   .fc-value-hero {
     font-family: var(--font-mono);
     font-size: var(--fc-text-hero);
-    font-weight: 600;
-    line-height: 1;
-    color: var(--green-bright);
+    font-weight: 700;
+    letter-spacing: -0.05em;
+    line-height: 1.05;
+    color: var(--fc-accent);
   }
 
   .fc-value-xl {
     font-family: var(--font-mono);
     font-size: var(--fc-text-xl);
     font-weight: 500;
-    color: var(--text-primary);
+    letter-spacing: -0.03em;
+    color: var(--fc-text);
   }
 
   .fc-value-lg {
     font-family: var(--font-mono);
     font-size: var(--fc-text-lg);
-    font-weight: 600;
-    color: var(--text-primary);
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    color: var(--fc-text);
   }
 
   .fc-value-base {
     font-family: var(--font-mono);
     font-size: var(--fc-text-base);
     font-weight: 500;
-    color: var(--text-primary);
+    color: var(--fc-text);
   }
 
+  /* ── Titulares ──
+     Instrument Serif entra grande y sin peso extra. La cifra sigue siendo el
+     punto de llegada porque es la única en color. Minúsculas: sin title case,
+     salvo nombres de módulo y "Precio Real por Hora". */
   .fc-h1 {
-    font-family: var(--font-sans);
-    font-size: var(--fc-text-2xl);
-    font-weight: 700;
-    color: var(--text-primary);
-    line-height: 1.2;
+    font-family: var(--font-serif);
+    font-size: var(--fc-text-serif-xl);
+    font-weight: 400;
+    letter-spacing: -0.01em;
+    line-height: 1.05;
+    color: var(--fc-text);
   }
 
   .fc-h2 {
+    font-family: var(--font-serif);
+    font-size: var(--fc-text-serif-lg);
+    font-weight: 400;
+    line-height: 1.15;
+    color: var(--fc-text);
+  }
+
+  /* Header chico dentro de una tarjeta: acá manda Manrope 700, no el serif.
+     El serif titula secciones de página, no bloques internos. */
+  .fc-h3 {
     font-family: var(--font-sans);
     font-size: var(--fc-text-base);
-    font-weight: 600;
-    color: var(--text-primary);
+    font-weight: 700;
+    color: var(--fc-text);
   }
 
-  .fc-body {
+  .fc-nav-label {
     font-family: var(--font-sans);
-    font-size: var(--fc-text-sm);
-    font-weight: 400;
-    color: var(--text-secondary);
-    line-height: 1.5;
+    font-size: var(--fc-text-xs);
+    font-weight: 500;
+    text-align: center;
   }
 
-  /* ── Cards ── */
+  /* ══ Tarjetas ═════════════════════════════════════════════════════════════ */
   .fc-hero-card {
-    background: var(--glass-bg-hero);
-    backdrop-filter: var(--glass-blur-heavy);
-    -webkit-backdrop-filter: var(--glass-blur-heavy);
-    border: 1px solid var(--glass-border-accent);
+    background: var(--fc-surface);
     border-radius: var(--r-hero);
     padding: 20px;
-    box-shadow: 0 8px 40px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.07);
+    box-shadow: var(--fc-shadow-card);
   }
 
   .fc-stat-card {
-    background: var(--glass-bg);
-    backdrop-filter: var(--glass-blur);
-    -webkit-backdrop-filter: var(--glass-blur);
-    border: 1px solid var(--glass-border);
+    background: var(--fc-surface-2);
     border-radius: var(--fc-radius-lg);
     padding: 12px;
   }
 
   .fc-card {
-    background: var(--glass-bg);
-    backdrop-filter: var(--glass-blur);
-    -webkit-backdrop-filter: var(--glass-blur);
-    border: 1px solid var(--glass-border);
+    background: var(--fc-surface);
+    border: 1px solid var(--fc-line);
     border-radius: var(--r-card);
     box-shadow: var(--fc-shadow-card);
     padding: 14px;
-    transition: border-color 0.2s, background 0.2s;
+    transition: background 0.15s;
   }
 
   .fc-card:hover {
-    border-color: rgba(255,255,255,0.15);
-    background: var(--glass-bg-strong);
+    background: var(--fc-surface-2);
   }
 
-  /* ── Chips / Badges ── */
+  /* ══ Chips y badges ═══════════════════════════════════════════════════════
+     Los tintes son alphas de los mismos tokens, nunca colores nuevos. */
   .fc-chip-gold {
-    background: var(--fc-gold-bg);
-    border: 0.5px solid var(--fc-gold-border);
-    border-radius: var(--fc-radius-full);
+    background: var(--fc-warn-soft);
+    border-radius: var(--fc-radius-sm);
     padding: 4px 10px;
     font-family: var(--font-mono);
     font-size: var(--fc-text-sm);
-    color: var(--text-gold);
+    font-weight: 500;
+    color: var(--fc-warn);
   }
 
   .fc-chip-danger {
-    background: var(--fc-danger-bg);
-    border: 0.5px solid rgba(232,68,52,0.25);
+    background: var(--fc-danger-soft);
     border-radius: var(--fc-radius-sm);
     padding: 4px 8px;
     font-family: var(--font-mono);
     font-size: var(--fc-text-sm);
-    color: var(--text-red);
+    font-weight: 500;
+    color: var(--fc-danger);
   }
 
   .badge {
-    font-size: 10px;
+    font-size: var(--fc-text-xs);
     border-radius: 6px;
     padding: 2px 8px;
     display: inline-flex;
     align-items: center;
     font-family: var(--font-sans);
-    font-weight: 500;
+    font-weight: 600;
   }
-  .badge-neutral { background: rgba(255,255,255,0.06); color: var(--text-secondary); border: 1px solid rgba(255,255,255,0.07); }
-  .badge-accent  { background: rgba(58,158,106,0.15);  color: var(--green-bright);    border: 1px solid rgba(58,158,106,0.25); }
-  .badge-danger  { background: rgba(232,68,52,0.12);   color: var(--text-red);        border: 1px solid rgba(232,68,52,0.2); }
-  .badge-gold    { background: rgba(198,155,48,0.12);  color: var(--text-gold);       border: 1px solid rgba(198,155,48,0.2); }
+  .badge-neutral { background: var(--fc-surface-2);  color: var(--fc-text-2); }
+  .badge-accent  { background: var(--fc-accent-soft); color: var(--fc-accent); }
+  .badge-danger  { background: var(--fc-danger-soft); color: var(--fc-danger); }
+  .badge-gold    { background: var(--fc-warn-soft);   color: var(--fc-warn); }
+  /* Acero: para lo navegable. Nunca marca un estado ni un valor. */
+  .badge-link    { background: var(--fc-link-soft);   color: var(--fc-link); }
 
-  /* ── Tabs ── */
+  /* ══ Tabs ═════════════════════════════════════════════════════════════════ */
   .fc-tabs {
-    background: rgba(255,255,255,0.04);
-    border: 1px solid var(--glass-border);
-    border-radius: var(--r-pill);
+    background: var(--fc-surface-2);
+    border-radius: var(--fc-radius-lg);
     padding: 4px;
     display: flex;
     gap: 4px;
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
   }
 
   .fc-tab {
     flex: 1;
     padding: 7px 6px;
-    border-radius: var(--r-pill);
+    border-radius: var(--fc-radius-md);
     border: none;
     cursor: pointer;
     font-family: var(--font-sans);
-    font-size: 12px;
+    font-size: var(--fc-text-meta);
     font-weight: 500;
     background: transparent;
-    color: var(--text-muted);
-    transition: all 0.15s;
+    color: var(--fc-text-2);
+    transition: background 0.15s, color 0.15s;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -1482,127 +1653,140 @@
   }
 
   .fc-tab.active {
-    background: var(--green-dim);
-    color: var(--green-bright);
-    border: 1px solid rgba(58,158,106,0.25);
+    background: var(--fc-surface);
+    color: var(--fc-text);
+    box-shadow: var(--fc-shadow-card);
   }
 
-  /* ── Buttons ── */
+  /* ══ Botones ══════════════════════════════════════════════════════════════
+     Verde = acción disponible. Es el único relleno de botón que existe. */
   .fc-btn-primary {
-    background: linear-gradient(135deg, #2E7D52 0%, #1A5038 100%);
-    color: white;
+    background: var(--fc-accent);
+    color: var(--fc-accent-ink);
     font-family: var(--font-sans);
-    font-size: 13px;
-    font-weight: 600;
+    font-size: var(--fc-text-base);
+    font-weight: 800;
+    letter-spacing: -0.02em;
     padding: 13px 22px;
-    border-radius: var(--r-pill);
-    border: 1px solid rgba(77,201,138,0.25);
+    border-radius: var(--fc-radius-xl);
+    border: none;
     cursor: pointer;
-    box-shadow: 0 4px 20px rgba(46,125,82,0.3), inset 0 1px 0 rgba(255,255,255,0.1);
-    transition: box-shadow 0.15s, transform 0.1s;
+    transition: background 0.15s, transform 0.1s;
   }
-  .fc-btn-primary:hover {
-    box-shadow: 0 6px 28px rgba(46,125,82,0.5), inset 0 1px 0 rgba(255,255,255,0.1);
-    transform: translateY(-1px);
-  }
+  .fc-btn-primary:hover  { background: var(--fc-accent-strong); }
   .fc-btn-primary:active { transform: scale(0.98); }
+
+  /* Secundario: acero sobre superficie. Es navegación, no acción. */
+  .fc-btn-secondary {
+    background: var(--fc-surface-2);
+    color: var(--fc-link);
+    font-family: var(--font-sans);
+    font-size: var(--fc-text-base);
+    font-weight: 600;
+    padding: 13px 18px;
+    border-radius: var(--fc-radius-xl);
+    border: none;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .fc-btn-secondary:hover { background: var(--fc-surface-3); }
 
   .fc-btn-ghost {
     background: transparent;
-    color: var(--green-bright);
+    color: var(--fc-link);
     font-family: var(--font-sans);
-    font-size: 12px;
-    font-weight: 500;
+    font-size: var(--fc-text-meta);
+    font-weight: 600;
     border: none;
     cursor: pointer;
     padding: 4px 8px;
     transition: color 0.15s;
   }
-  .fc-btn-ghost:hover { color: #77DDA8; }
+  .fc-btn-ghost:hover { color: var(--fc-link-hover); }
 
-  /* ── Glass inputs ── */
+  /* ══ Inputs ═══════════════════════════════════════════════════════════════
+     El foco lo marca el acero: es un elemento interactivo, no un estado. */
   .fc-input {
     width: 100%;
-    background: rgba(255,255,255,0.06);
-    border: 1px solid rgba(255,255,255,0.09);
+    background: var(--fc-surface-2);
+    border: 1px solid transparent;
     outline: none;
-    border-radius: 12px;
+    border-radius: var(--fc-radius-lg);
     padding: 11px 14px;
     font-family: var(--font-sans);
-    font-size: 14px;
-    color: var(--text-primary);
-    transition: border-color 0.2s, background 0.2s;
+    font-size: var(--fc-text-md);
+    font-weight: 500;
+    color: var(--fc-text);
+    transition: border-color 0.15s, background 0.15s;
   }
   .fc-input:focus {
-    border-color: rgba(58,158,106,0.5);
-    background: rgba(58,158,106,0.07);
+    border-color: var(--fc-link);
+    background: var(--fc-surface-3);
   }
-  .fc-input::placeholder { color: var(--text-muted); }
+  .fc-input::placeholder { color: var(--fc-text-3); }
 
-  /* ── Progress bars ── */
-  .ret-track { background: rgba(232,68,52,0.15); border-radius: 4px; height: 6px; overflow: hidden; }
-  .ret-fill  { height: 6px; border-radius: 4px; background: linear-gradient(90deg, var(--green) 0%, var(--green-bright) 100%); transition: width 0.6s ease; }
-  .prog-track { background: rgba(255,255,255,0.07); border-radius: 4px; height: 5px; overflow: hidden; }
+  /* ══ Barras de progreso ═══════════════════════════════════════════════════ */
+  .ret-track { background: var(--fc-surface-3); border-radius: 4px; height: 6px; overflow: hidden; }
+  .ret-fill  { height: 6px; border-radius: 4px; background: var(--fc-accent); transition: width 0.6s ease; }
+  .prog-track { background: var(--fc-surface-3); border-radius: 4px; height: 5px; overflow: hidden; }
   .prog-fill  { height: 5px; border-radius: 4px; transition: width 0.5s ease; }
 
-  /* ── Trend chips ── */
-  .trend-chip { display: inline-flex; align-items: center; gap: 4px; font-family: var(--font-mono); font-size: 11px; padding: 3px 8px; border-radius: 6px; font-weight: 500; }
-  .trend-up   { background: rgba(58,158,106,0.15); color: var(--green-bright); border: 1px solid rgba(58,158,106,0.2); }
-  .trend-down { background: rgba(232,68,52,0.12);  color: var(--text-red);     border: 1px solid rgba(232,68,52,0.18); }
-  .trend-gold { background: rgba(198,155,48,0.12); color: var(--text-gold);    border: 1px solid rgba(198,155,48,0.2); }
+  /* ══ Chips de tendencia ═══════════════════════════════════════════════════ */
+  .trend-chip { display: inline-flex; align-items: center; gap: 4px; font-family: var(--font-mono); font-size: var(--fc-text-sm); padding: 3px 8px; border-radius: 6px; font-weight: 500; }
+  .trend-up   { background: var(--fc-ok-soft);     color: var(--fc-ok); }
+  .trend-down { background: var(--fc-danger-soft); color: var(--fc-danger); }
+  .trend-gold { background: var(--fc-warn-soft);   color: var(--fc-warn); }
 
-  /* ── Empty state ── */
+  /* ══ Estado vacío ═════════════════════════════════════════════════════════ */
   .fc-empty-state {
-    background: rgba(255,255,255,0.03);
-    border: 1px solid rgba(255,255,255,0.07);
+    background: var(--fc-surface-2);
     border-radius: var(--r-card);
     padding: 32px;
     text-align: center;
   }
 
-  /* ── Transaction row ── */
+  /* ══ Fila de transacción ══════════════════════════════════════════════════ */
   .tx-row {
     display: flex;
     align-items: center;
     gap: 12px;
     padding: 12px 0;
-    border-bottom: 1px solid rgba(255,255,255,0.05);
+    border-bottom: 1px solid var(--fc-line);
     transition: background 0.1s, padding 0.1s, margin 0.1s;
     border-radius: 8px;
     cursor: pointer;
   }
   .tx-row:last-child { border-bottom: none; }
-  .tx-row:hover { background: rgba(255,255,255,0.03); margin: 0 -10px; padding: 12px 10px; }
+  .tx-row:hover { background: var(--fc-surface-2); margin: 0 -10px; padding: 12px 10px; }
 
-  /* ── FAB ── */
+  /* ══ FAB ══════════════════════════════════════════════════════════════════ */
   .fc-fab {
     height: 50px;
     border-radius: var(--r-pill);
-    background: linear-gradient(135deg, var(--green) 0%, #1F6B3E 100%);
-    border: 1px solid rgba(77,201,138,0.3);
+    background: var(--fc-accent);
+    border: none;
     cursor: pointer;
     display: flex;
     align-items: center;
     justify-content: center;
     gap: 8px;
-    box-shadow: 0 8px 28px rgba(46,125,82,0.55), inset 0 1px 0 rgba(255,255,255,0.2);
-    transition: transform 0.1s, box-shadow 0.15s;
+    box-shadow: var(--fc-shadow-modal);
+    transition: transform 0.1s, background 0.15s;
     padding: 0 22px 0 18px;
     font-family: var(--font-sans);
-    font-size: 13px;
-    font-weight: 600;
-    color: white;
+    font-size: var(--fc-text-base);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: var(--fc-accent-ink);
   }
-  .fc-fab:hover { transform: translateY(-2px); box-shadow: 0 12px 36px rgba(46,125,82,0.65), inset 0 1px 0 rgba(255,255,255,0.2); }
+  .fc-fab:hover  { background: var(--fc-accent-strong); }
   .fc-fab:active { transform: scale(0.95); }
 
-  /* ── Modal ── */
+  /* ══ Modal ════════════════════════════════════════════════════════════════ */
   .fc-modal-overlay {
     position: fixed;
     inset: 0;
-    background: rgba(0,0,0,0.65);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
+    background: rgba(0,0,0,0.55);
     display: flex;
     align-items: flex-end;
     z-index: 50;
@@ -1613,10 +1797,8 @@
     .fc-modal-sheet { border-radius: 24px !important; max-width: 460px; width: 100%; }
   }
   .fc-modal-sheet {
-    background: rgba(8,20,13,0.92);
-    backdrop-filter: blur(40px);
-    -webkit-backdrop-filter: blur(40px);
-    border: 1px solid rgba(255,255,255,0.10);
+    background: var(--fc-surface);
+    border: 1px solid var(--fc-line);
     border-bottom: none;
     width: 100%;
     border-radius: 28px 28px 0 0;
@@ -1624,50 +1806,88 @@
     max-height: 93vh;
     overflow-y: auto;
     animation: fcSlideUp 0.22s cubic-bezier(0.32,0.72,0,1);
-    box-shadow: 0 -8px 60px rgba(0,0,0,0.5);
+    box-shadow: var(--fc-shadow-modal);
   }
   @media (min-width: 641px) {
-    .fc-modal-sheet { border-bottom: 1px solid rgba(255,255,255,0.10); }
+    .fc-modal-sheet { border-bottom: 1px solid var(--fc-line); }
   }
 
   @keyframes fcFadeIn { from { opacity: 0 } to { opacity: 1 } }
   @keyframes fcSlideUp { from { transform: translateY(100%) } to { transform: translateY(0) } }
 
-  /* ── Glow helpers ── */
-  .glow-green { text-shadow: 0 0 20px rgba(77,201,138,0.5); }
-  .glow-gold  { text-shadow: 0 0 16px rgba(212,169,58,0.45); }
+  /* ══ Hoja de los modales v4 (Activo / Pasivo) ═════════════════════════════
+     En móvil ocupa la pantalla entera: el formulario es largo y una hoja a
+     media altura obliga a scrollear dentro de un scroll. En pantallas grandes
+     se recorta a un panel centrado. */
+  .fc-modal-v4 {
+    max-width: 100%;
+    animation: fcSlideUp 0.24s cubic-bezier(0.32,0.72,0,1);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
 
-  /* ── Monospace helper ── */
+  @media (min-width: 641px) {
+    .fc-modal-v4 {
+      max-width: 440px;
+      margin-block: auto;
+      max-height: min(880px, calc(100dvh - 48px));
+      border-radius: 28px;
+      overflow: hidden;
+      box-shadow: var(--fc-shadow-modal);
+      border: 1px solid var(--fc-line);
+    }
+  }
+
+  /* Las zonas scrolleables del modal ocultan la barra: la hoja ya se lee como
+     una superficie continua y una barra a 4px la parte en dos. */
+  .fc-modal-v4-body {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+  .fc-modal-v4-body::-webkit-scrollbar { display: none; }
+
+  /* Los number del modal no muestran las flechitas: al lado de una cifra de
+     42px se ven como un glitch, y el stepper de días ya da los ± propios. */
+  .fc-modal-v4 input[type="number"]::-webkit-outer-spin-button,
+  .fc-modal-v4 input[type="number"]::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+  .fc-modal-v4 input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
+
+  .fc-modal-v4 input::placeholder { color: var(--fc-text-3); }
+
+  /* ══ Helpers ══════════════════════════════════════════════════════════════ */
   .mono { font-family: var(--font-mono); }
 
-  /* ── Section typography ── */
   .section-title {
     font-family: var(--font-sans);
-    font-size: 11px;
-    font-weight: 600;
+    font-size: var(--fc-text-sm);
+    font-weight: 700;
     letter-spacing: 0.08em;
     text-transform: uppercase;
-    color: var(--text-muted);
+    color: var(--fc-text-3);
     margin: 0;
   }
   .section-label {
-    font-family: var(--font-sans);
-    font-size: 9px;
-    letter-spacing: 0.10em;
+    font-family: var(--font-mono);
+    font-size: var(--fc-text-micro);
+    font-weight: 500;
+    letter-spacing: 0.12em;
     text-transform: uppercase;
-    color: var(--text-muted);
+    color: var(--fc-text-3);
     display: block;
     margin: 0;
   }
 
-  /* ── Ghost button ── */
   .ghost-btn {
     background: transparent;
     border: none;
     font-family: var(--font-sans);
-    font-size: 11px;
-    font-weight: 500;
-    color: var(--green-bright);
+    font-size: var(--fc-text-sm);
+    font-weight: 600;
+    color: var(--fc-link);
     cursor: pointer;
     padding: 6px 10px;
     min-height: 36px;
@@ -1675,12 +1895,11 @@
     align-items: center;
     transition: color 0.15s;
   }
-  .ghost-btn:hover { color: #77DDA8; }
+  .ghost-btn:hover { color: var(--fc-link-hover); }
 
-  /* .glass + .card → padding helper */
+  /* .glass + .card → helper de padding */
   .card { padding: 12px 14px; }
 
-  /* ScoreRing wrapper */
   .score-wrap {
     position: relative;
     display: flex;
@@ -1689,7 +1908,7 @@
     flex-shrink: 0;
   }
 
-  /* Balance columns: grid 2 cols, siempre side-by-side */
+  /* ══ Columnas de balance ══════════════════════════════════════════════════ */
   .balance-cols {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -1697,7 +1916,6 @@
     margin-bottom: 20px;
   }
 
-  /* Lista scrollable dentro de cada columna */
   .balance-col-list {
     max-height: clamp(140px, 38vh, 320px);
     overflow-y: auto;
@@ -1705,39 +1923,35 @@
     overscroll-behavior: contain;
     -webkit-overflow-scrolling: touch;
     scrollbar-width: thin;
-    scrollbar-color: rgba(255,255,255,0.10) transparent;
+    scrollbar-color: var(--fc-line-strong) transparent;
   }
   .balance-col-list::-webkit-scrollbar { width: 3px; }
   .balance-col-list::-webkit-scrollbar-thumb {
-    background: rgba(255,255,255,0.12);
+    background: var(--fc-line-strong);
     border-radius: 2px;
   }
 
-  /* Balance point item */
   .bp-item {
     display: flex;
     align-items: flex-start;
     gap: 10px;
     padding: 10px 0;
-    border-bottom: 1px solid rgba(255,255,255,0.05);
+    border-bottom: 1px solid var(--fc-line);
     cursor: pointer;
     transition: opacity 0.1s;
   }
   .bp-item:last-child { border-bottom: none; }
   .bp-item:active { opacity: 0.7; }
 
-  /* Accordion group wrapper */
   .bp-item-group {
-    border-bottom: 1px solid rgba(255,255,255,0.05);
+    border-bottom: 1px solid var(--fc-line);
   }
   .bp-item-group:last-child { border-bottom: none; }
 
-  /* Expanded content inside accordion */
   .bp-expand {
     padding: 2px 0 12px;
   }
 
-  /* Action buttons inside expanded accordion */
   .bp-expand-actions {
     display: flex;
     gap: 4px;
@@ -1749,36 +1963,35 @@
     min-width: 0;
     padding: 5px 4px;
     border-radius: 7px;
-    background: rgba(255,255,255,0.05);
-    border: 1px solid rgba(255,255,255,0.08);
-    color: var(--text-secondary);
+    background: var(--fc-surface-2);
+    border: none;
+    color: var(--fc-text-2);
     font-family: var(--font-sans);
-    font-size: 10px;
+    font-size: var(--fc-text-xs);
     font-weight: 500;
     cursor: pointer;
     text-align: center;
     white-space: nowrap;
     transition: background 0.1s;
   }
-  .bp-expand-btn:active { background: rgba(255,255,255,0.10); }
+  .bp-expand-btn:active { background: var(--fc-surface-3); }
+  /* Navegable → acero. */
   .bp-expand-btn--green {
-    background: rgba(46,125,82,0.18);
-    border-color: rgba(46,125,82,0.30);
-    color: var(--green-bright);
+    background: var(--fc-link-soft);
+    color: var(--fc-link);
   }
+  /* Pagar SÍ es acción → verde. */
   .bp-expand-btn--pay {
-    background: rgba(46,125,82,0.22);
-    border-color: rgba(46,125,82,0.35);
-    color: var(--green-bright);
-    font-weight: 600;
+    background: var(--fc-accent-soft);
+    color: var(--fc-accent);
+    font-weight: 700;
   }
 
-  /* Icon container for bp-item */
   .bp-icon {
     width: 28px;
     height: 28px;
     border-radius: 7px;
-    background: rgba(255,255,255,0.06);
+    background: var(--fc-surface-2);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -1786,15 +1999,17 @@
     margin-top: 1px;
   }
 
-  /* Track del ratio de deuda — usado por DebtMeter (Brújula) y NetWorthBar (Home).
+  /* ══ Medidor de ratio de deuda ════════════════════════════════════════════
+     Lo usan DebtMeter (Brújula) y NetWorthBar (Home).
      ORIENTACIÓN: el marcador se posiciona en `left: {ratio de deuda}%`, así que
      el extremo izquierdo (0% de deuda) es el bueno y el derecho (100%) el malo.
-     El gradiente va verde → ámbar → rojo para acompañar esa lectura. */
+     Es la única excepción a "nada de gradientes": el degradado no decora, ES la
+     escala que el marcador lee. Sin él no habría contra qué ubicarlo. */
   .meter-track {
     position: relative;
     height: 6px;
     border-radius: 3px;
-    background: linear-gradient(90deg, #3A9E6A 0%, #C69B30 50%, #E84434 100%);
+    background: linear-gradient(90deg, var(--fc-ok) 0%, var(--fc-warn) 50%, var(--fc-danger) 100%);
     overflow: visible;
   }
   .meter-marker {
@@ -1804,213 +2019,54 @@
     width: 11px;
     height: 11px;
     border-radius: 50%;
-    background: white;
-    box-shadow: 0 0 6px rgba(0,0,0,0.5);
+    background: var(--fc-surface);
+    border: 2px solid var(--fc-text);
     transition: left 0.5s ease;
   }
 }
 
-/* ═══════════════════════════════════════════════════════════
-   Global dark-theme overrides for legacy light-mode components
-   These convert hardcoded Tailwind light values to Glass dark theme.
-   ═══════════════════════════════════════════════════════════ */
+/* ══════════════════════════════════════════════════════════════════════════
+   Controles de formulario nativos.
 
-/* ── 1. All form controls → dark glass inputs ── */
+   Reemplaza al bloque de ~200 líneas de overrides que había acá: veintiún
+   reglas con !important que forzaban a oscuro cada clase Tailwind de modo
+   claro (bg-white, bg-[#EAF0EC], text-[#141F19]…). Existía porque los
+   componentes tenían el color hardcodeado; ahora consumen tokens y el bloque
+   quedó sin objeto — y además era lo que hacía imposible el modo claro, porque
+   forzaba fondos oscuros con !important en los dos temas.
+   ══════════════════════════════════════════════════════════════════════════ */
+
 input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]),
 select,
 textarea {
-  background: rgba(255,255,255,0.06) !important;
-  border-color: rgba(255,255,255,0.10) !important;
-  color: var(--text-primary) !important;
-  color-scheme: dark;
+  background: var(--fc-surface-2);
+  border-color: var(--fc-line);
+  color: var(--fc-text);
+  font-family: var(--font-sans);
 }
+
 input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):focus,
 select:focus,
 textarea:focus {
-  border-color: rgba(58,158,106,0.50) !important;
-  background: rgba(58,158,106,0.07) !important;
-  outline: none !important;
+  /* El foco es interacción: lo marca el acero, no el verde. */
+  border-color: var(--fc-link);
+  outline: none;
 }
-input::placeholder, textarea::placeholder {
-  color: var(--text-muted) !important;
+
+input::placeholder,
+textarea::placeholder {
+  color: var(--fc-text-3);
   opacity: 1;
 }
-/* Date input calendar icon */
-input[type="date"] { color-scheme: dark; }
 
-/* ── 2. Modal sheets: bg-white + shadow-xl → dark glass ── */
-.bg-white.shadow-xl,
-.bg-white.shadow-xl.rounded-2xl,
-.bg-white.shadow-xl.rounded-xl {
-  background: rgba(8,20,13,0.94) !important;
-  backdrop-filter: blur(40px) !important;
-  -webkit-backdrop-filter: blur(40px) !important;
-  border: 1px solid rgba(255,255,255,0.10) !important;
-  box-shadow: 0 -8px 60px rgba(0,0,0,0.5) !important;
-}
-
-/* ── 3. Cards with border → glass surface ── */
-.bg-white.border {
-  background: rgba(255,255,255,0.06) !important;
-  backdrop-filter: blur(16px) !important;
-  -webkit-backdrop-filter: blur(16px) !important;
-  border-color: rgba(255,255,255,0.09) !important;
-}
-
-/* ── 4. bg-white variants — ordered from most-specific to least ── */
-
-/* Toggle switch knobs: bg-white rounded-full shadow → solid white knob */
-.bg-white.rounded-full.shadow,
-.bg-white.rounded-full.shadow-sm {
-  background: rgba(255,255,255,0.92) !important;
-  box-shadow: 0 1px 4px rgba(0,0,0,0.35) !important;
-}
-
-/* Active tab pattern (bg-white + shadow-sm) → clearly visible against container */
-.bg-white.shadow-sm:not(.rounded-full) {
-  background: rgba(255,255,255,0.18) !important;
-  box-shadow: 0 1px 6px rgba(0,0,0,0.30) !important;
-  color: var(--text-primary) !important;
-}
-
-/* Modal/sheet with shadow-xl already handled above.
-   Cards with border already handled above.
-   General bg-white (containers without special modifier) → subtle glass */
-.bg-white:not(.shadow-xl):not(.shadow-sm):not(.shadow):not(.border):not([class*="text-white"]) {
-  background: rgba(255,255,255,0.06) !important;
-}
-
-/* ── 5. Light surface backgrounds → dark glass surfaces ── */
-.bg-\[\#EAF0EC\]  { background: rgba(255,255,255,0.06) !important; }
-.bg-\[\#F2F7F4\]  { background: rgba(255,255,255,0.04) !important; }
-.bg-\[\#F5F7F6\]  { background: rgba(255,255,255,0.03) !important; }
-.bg-\[\#FFF0EF\]  { background: rgba(232,68,52,0.12)  !important; }
-
-/* ── 6. Text color overrides: dark text → light text ── */
-.text-\[\#141F19\] { color: var(--text-primary)   !important; }
-.text-\[\#1A2520\] { color: var(--text-primary)   !important; }
-
-/* Secondary text stays readable on dark bg */
-.text-\[\#7A9A8A\] { color: var(--text-secondary) !important; }
-
-/* ── 7. Border and background color overrides ── */
-.border-\[\#D0DDD6\] { border-color: rgba(255,255,255,0.10) !important; }
-.border-\[\#EAF0EC\] { border-color: rgba(255,255,255,0.08) !important; }
-.border-\[\#e0ebe4\] { border-color: rgba(255,255,255,0.08) !important; }
-/* bg-[#D0DDD6] — used as dot/indicator background (inactive state) */
-.bg-\[\#D0DDD6\]     { background-color: rgba(255,255,255,0.20) !important; }
-/* bg-[#FAFCFB] — near-white hover/selected bg */
-.bg-\[\#FAFCFB\]     { background-color: rgba(255,255,255,0.07) !important; }
-
-/* ── 8. Category / toggle buttons (bg-[#EAF0EC] text-[#7A9A8A]) ── */
-.bg-\[\#EAF0EC\].text-\[\#7A9A8A\] {
-  background: rgba(255,255,255,0.05) !important;
-  color: var(--text-secondary) !important;
-  border-color: rgba(255,255,255,0.08) !important;
-}
-
-/* ── 9. Date group headers in transaction list ── */
-[style*="backgroundColor: '#F2F7F4'"],
-[style*="backgroundColor:\"#F2F7F4\""] {
-  background: rgba(255,255,255,0.04) !important;
-}
-
-/* ── 10. Dark hero cards (solid #1A2520 → glass-hero) ── */
-/* Inline style version */
-[style*="backgroundColor: '#1A2520'"],
-[style*="backgroundColor:\"#1A2520\""] {
-  background: linear-gradient(135deg, rgba(30,80,52,0.45) 0%, rgba(10,26,18,0.60) 100%) !important;
-  backdrop-filter: blur(40px) !important;
-  -webkit-backdrop-filter: blur(40px) !important;
-  border: 1px solid rgba(58,158,106,0.30) !important;
-  box-shadow: 0 8px 40px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.08) !important;
-}
-/* Tailwind class version */
-.bg-\[\#1A2520\] {
-  background: linear-gradient(135deg, rgba(30,80,52,0.45) 0%, rgba(10,26,18,0.60) 100%) !important;
-  backdrop-filter: blur(40px) !important;
-  -webkit-backdrop-filter: blur(40px) !important;
-  border: 1px solid rgba(58,158,106,0.30) !important;
-  box-shadow: 0 8px 40px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.08) !important;
-}
-
-/* ── 11. Transaction rows and list backgrounds (white inline) ── */
-/* These use inline backgroundColor: 'white' so CSS can't override them.
-   Fix is in TransactionSlider.tsx directly. */
-
-/* ── 12. IdeasModuleNav active state ── */
-.ideas-module-nav a[style*="color: #2E7D52"],
-.ideas-module-nav a[style*="color:#2E7D52"] {
-  color: var(--green-bright) !important;
-}
-
-/* ── 13. Fix the green active dot in IdeasModuleNav ── */
-.bg-\[\#2E7D52\].h-1.w-1 {
-  background: var(--green-bright) !important;
-}
-
-/* ── 14. Scrollable list containers with bg-white ── */
-.overflow-y-auto.bg-white,
-.max-h-\[90vh\].bg-white {
-  background: rgba(8,20,13,0.94) !important;
-}
-
-/* ── 15. Hover states: prevent bright white/light flash ── */
-.hover\:text-\[\#141F19\]:hover   { color: var(--text-primary) !important; }
-.hover\:bg-\[\#FAFCFB\]:hover,
-.hover\:bg-\[\#F2F7F4\]:hover,
-.hover\:bg-\[\#EAF0EC\]:hover     { background-color: rgba(255,255,255,0.09) !important; }
-.hover\:border-\[\#2E7D52\]:hover { border-color: rgba(58,158,106,0.50) !important; }
-.group:hover .group-hover\:bg-\[\#7A9A8A\] { background-color: rgba(255,255,255,0.25) !important; }
-.group:hover .group-hover\:text-\[\#141F19\] { color: var(--text-primary) !important; }
-
-/* ── 16. Inline style overrides: CSS attribute selectors target React-rendered values ── */
-/* Light surface inline backgrounds */
-[style*="background-color: rgb(234, 240, 236)"],
-[style*="background-color:#EAF0EC"],
-[style*="background-color: #EAF0EC"] {
-  background-color: rgba(255,255,255,0.06) !important;
-}
-[style*="background-color: rgb(242, 247, 244)"],
-[style*="background-color: #F2F7F4"] {
-  background-color: rgba(255,255,255,0.04) !important;
-}
-/* White inline backgrounds for containers (not small icons) */
-[style*="background-color: white"] {
-  background-color: rgba(255,255,255,0.06) !important;
-}
-
-/* ── 17. shadcn/ui Button component default variant → readable on dark bg ── */
-.bg-primary { background-color: #2E7D52 !important; }
-.text-primary-foreground { color: #fff !important; }
-
-/* ── 18. Cancel/ghost buttons that use border-[#D0DDD6] ── */
-.border-\[\#D0DDD6\] {
-  border-color: rgba(255,255,255,0.12) !important;
-  color: var(--text-secondary) !important;
-}
-
-/* ── 19. Mi Realidad hero card bg ── */
-.bg-\[\#1A2520\] {
-  background: linear-gradient(135deg, rgba(30,80,52,0.45) 0%, rgba(10,26,18,0.60) 100%) !important;
-  backdrop-filter: blur(40px) !important;
-  -webkit-backdrop-filter: blur(40px) !important;
-  border: 1px solid rgba(58,158,106,0.30) !important;
-}
-
-/* ── 20. Tabs active state inside light surfaces ── */
-.bg-\[\#EAF0EC\] > button.bg-white,
-.bg-\[\#EAF0EC\] > div > button.bg-white {
-  background: rgba(255,255,255,0.14) !important;
-  color: var(--text-primary) !important;
-}
-
-/* ── 21. Native select dropdown menus on dark app surfaces ── */
-select {
-  color-scheme: dark;
-}
-
+/* Los controles nativos (calendario, flechas del number, menú del select)
+   siguen al tema por `color-scheme`, declarado en :root y en .dark. */
 select option {
-  background-color: #1A2520;
-  color: #F2F7F4;
+  background-color: var(--fc-surface);
+  color: var(--fc-text);
+}
+
+input[type="checkbox"],
+input[type="radio"] {
+  accent-color: var(--fc-accent);
 }

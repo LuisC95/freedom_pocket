@@ -26,15 +26,15 @@ export default function LoginPage() {
       {/* Logo */}
       <div className="flex flex-col items-center mb-8">
         <div
-          className="w-12 h-12 rounded-xl flex items-center justify-center mb-4 font-bold text-white text-lg"
-          style={{ backgroundColor: 'var(--fc-accent)', fontFamily: 'IBM Plex Mono, monospace' }}
+          className="w-12 h-12 rounded-xl flex items-center justify-center mb-4 font-bold text-[var(--fc-accent-ink)] text-lg"
+          style={{ backgroundColor: 'var(--fc-accent)', fontFamily: 'var(--font-mono)' }}
         >
           FC
         </div>
-        <h1 className="text-xl font-semibold" style={{ color: 'var(--fc-text-primary)', fontFamily: 'IBM Plex Sans, sans-serif' }}>
+        <h1 className="text-xl font-semibold" style={{ color: 'var(--fc-text)', fontFamily: 'var(--font-sans)' }}>
           Fastlane Compass
         </h1>
-        <p className="text-sm mt-1" style={{ color: 'var(--fc-text-secondary)' }}>
+        <p className="text-sm mt-1" style={{ color: 'var(--fc-text-2)' }}>
           Inicia sesión en tu cuenta
         </p>
       </div>
@@ -43,14 +43,13 @@ export default function LoginPage() {
       <div
         className="rounded-2xl p-6 border"
         style={{
-          background: 'var(--fc-surface-white)',
-          borderColor: 'var(--fc-border-light)',
-          backdropFilter: 'blur(12px)',
+          background: 'var(--fc-surface)',
+          borderColor: 'var(--fc-line)',
         }}
       >
         <form onSubmit={handleSubmit} className="flex flex-col gap-4">
           <div className="flex flex-col gap-1.5">
-            <label className="text-xs font-medium" style={{ color: 'var(--fc-text-secondary)', fontFamily: 'IBM Plex Sans, sans-serif' }}>
+            <label className="text-xs font-medium" style={{ color: 'var(--fc-text-2)', fontFamily: 'var(--font-sans)' }}>
               Email
             </label>
             <input
@@ -61,19 +60,19 @@ export default function LoginPage() {
               required
               className="w-full rounded-xl px-3.5 py-2.5 text-sm outline-none transition-colors"
               style={{
-                background: 'rgba(255,255,255,0.05)',
-                border: '1px solid var(--fc-border-light)',
-                color: 'var(--fc-text-primary)',
-                fontFamily: 'IBM Plex Sans, sans-serif',
+                background: 'var(--fc-surface-2)',
+                border: '1px solid var(--fc-line)',
+                color: 'var(--fc-text)',
+                fontFamily: 'var(--font-sans)',
               }}
               onFocus={e => e.currentTarget.style.borderColor = 'var(--fc-accent)'}
-              onBlur={e => e.currentTarget.style.borderColor = 'var(--fc-border-light)'}
+              onBlur={e => e.currentTarget.style.borderColor = 'var(--fc-line)'}
             />
           </div>
 
           <div className="flex flex-col gap-1.5">
             <div className="flex items-center justify-between">
-              <label className="text-xs font-medium" style={{ color: 'var(--fc-text-secondary)', fontFamily: 'IBM Plex Sans, sans-serif' }}>
+              <label className="text-xs font-medium" style={{ color: 'var(--fc-text-2)', fontFamily: 'var(--font-sans)' }}>
                 Contraseña
               </label>
               <Link
@@ -92,13 +91,13 @@ export default function LoginPage() {
               required
               className="w-full rounded-xl px-3.5 py-2.5 text-sm outline-none transition-colors"
               style={{
-                background: 'rgba(255,255,255,0.05)',
-                border: '1px solid var(--fc-border-light)',
-                color: 'var(--fc-text-primary)',
-                fontFamily: 'IBM Plex Sans, sans-serif',
+                background: 'var(--fc-surface-2)',
+                border: '1px solid var(--fc-line)',
+                color: 'var(--fc-text)',
+                fontFamily: 'var(--font-sans)',
               }}
               onFocus={e => e.currentTarget.style.borderColor = 'var(--fc-accent)'}
-              onBlur={e => e.currentTarget.style.borderColor = 'var(--fc-border-light)'}
+              onBlur={e => e.currentTarget.style.borderColor = 'var(--fc-line)'}
             />
           </div>
 
@@ -112,8 +111,8 @@ export default function LoginPage() {
             className="w-full rounded-xl py-3 text-sm font-semibold transition-all active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed mt-1"
             style={{
               backgroundColor: 'var(--fc-accent)',
-              color: '#fff',
-              fontFamily: 'IBM Plex Sans, sans-serif',
+              color: 'var(--fc-accent-ink)',
+              fontFamily: 'var(--font-sans)',
             }}
           >
             {loading ? 'Iniciando sesión...' : 'Entrar'}
@@ -121,7 +120,7 @@ export default function LoginPage() {
         </form>
       </div>
 
-      <p className="text-center text-xs mt-4" style={{ color: 'var(--fc-text-muted)' }}>
+      <p className="text-center text-xs mt-4" style={{ color: 'var(--fc-text-3)' }}>
         ¿Tienes un código de invitación?{' '}
         <Link href="/register" className="transition-colors" style={{ color: 'var(--fc-accent)' }}>
           Crear cuenta

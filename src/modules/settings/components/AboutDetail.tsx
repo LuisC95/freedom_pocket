@@ -19,19 +19,19 @@ export function AboutDetail({ onBack }: Props) {
 
       <div className="detail-body-fc" style={{ paddingTop: 48, textAlign: 'center' }}>
         <div style={{ fontSize: 44, marginBottom: 12 }}>🧭</div>
-        <h2 style={{ fontSize: 20, fontWeight: 700, color: 'var(--text-primary)', marginBottom: 4 }}>
+        <h2 style={{ fontSize: 20, fontWeight: 700, color: 'var(--fc-text)', marginBottom: 4 }}>
           Fastlane Compass
         </h2>
         <p style={{
           fontFamily: 'var(--font-mono)',
-          fontSize: 12, color: 'var(--text-muted)', marginBottom: 16,
+          fontSize: 12, color: 'var(--fc-text-3)', marginBottom: 16,
         }}>
           v0.1.0 · Beta privada
         </p>
-        <p style={{ fontSize: 12, color: 'var(--text-secondary)', lineHeight: 1.6, maxWidth: 260, margin: '0 auto 40px' }}>
+        <p style={{ fontSize: 12, color: 'var(--fc-text-2)', lineHeight: 1.6, maxWidth: 260, margin: '0 auto 40px' }}>
           Desvincula tu dinero de tu tiempo.
         </p>
-        <p style={{ fontSize: 11, color: 'var(--text-muted)' }}>
+        <p style={{ fontSize: 11, color: 'var(--fc-text-3)' }}>
           Hecho con 🤍 por Luis Carmona
         </p>
       </div>

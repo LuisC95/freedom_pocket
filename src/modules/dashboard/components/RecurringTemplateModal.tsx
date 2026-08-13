@@ -27,14 +27,14 @@ const MONTH_OPTIONS = [
 ]
 
 const INPUT_STYLE: React.CSSProperties = {
-  backgroundColor: '#0E1512',
-  border: '0.5px solid #2E7D5230',
+  backgroundColor: 'var(--fc-bg)',
+  border: '0.5px solid var(--fc-accent)',
   borderRadius: '8px',
   padding: '10px 12px',
   width: '100%',
   fontFamily: 'var(--font-mono)',
   fontSize: '13px',
-  color: '#F2F7F4',
+  color: 'var(--fc-text)',
   outline: 'none',
 }
 
@@ -43,7 +43,7 @@ const LABEL_STYLE: React.CSSProperties = {
   fontSize: '9px',
   textTransform: 'uppercase' as const,
   letterSpacing: '0.08em',
-  color: '#7A9A8A',
+  color: 'var(--fc-text-2)',
   display: 'block',
   marginBottom: '5px',
 }
@@ -75,8 +75,8 @@ export function RecurringTemplateModal({
   const [monthOfYear, setMonthOfYear] = useState(template?.month_of_year ?? new Date().getMonth() + 1)
   const [customDays, setCustomDays] = useState(template?.custom_interval_days?.toString() ?? '30')
 
-  const accentColor = '#2E7D52'
-  const accentColorLight = '#2E7D5225'
+  const accentColor = 'var(--fc-accent)'
+  const accentColorLight = 'var(--fc-accent-soft)'
 
   const filteredCategories = categories.filter(c => c.applies_to === 'expense' || c.applies_to === 'both')
 
@@ -122,13 +122,13 @@ export function RecurringTemplateModal({
       style={{ position: 'fixed', inset: 0, zIndex: 50, backgroundColor: 'rgba(0,0,0,0.6)', display: 'flex', alignItems: 'flex-end', justifyContent: 'center', padding: '0 16px' }}
       className="sm:items-center"
     >
-      <div style={{ backgroundColor: '#1A2520', borderRadius: '16px', padding: '20px', width: '100%', maxWidth: '360px', marginBottom: '16px' }}>
+      <div style={{ backgroundColor: 'var(--fc-surface)', borderRadius: '16px', padding: '20px', width: '100%', maxWidth: '360px', marginBottom: '16px' }}>
         {/* Header */}
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '18px' }}>
-          <p style={{ fontFamily: 'var(--font-sans)', fontSize: '14px', fontWeight: 500, color: '#F2F7F4' }}>
+          <p style={{ fontFamily: 'var(--font-sans)', fontSize: '14px', fontWeight: 500, color: 'var(--fc-text)' }}>
             {isEdit ? 'Editar gasto habitual' : 'Nuevo gasto habitual'}
           </p>
-          <button onClick={onClose} style={{ fontFamily: 'var(--font-mono)', fontSize: '18px', color: '#7A9A8A', cursor: 'pointer', background: 'none', border: 'none', lineHeight: 1 }}>×</button>
+          <button onClick={onClose} style={{ fontFamily: 'var(--font-mono)', fontSize: '18px', color: 'var(--fc-text-2)', cursor: 'pointer', background: 'none', border: 'none', lineHeight: 1 }}>×</button>
         </div>
 
         <form onSubmit={handleSubmit}>
@@ -144,7 +144,7 @@ export function RecurringTemplateModal({
                 placeholder="0"
                 min="0"
                 step="0.01"
-                style={{ ...INPUT_STYLE, flex: 1, fontSize: '22px', fontWeight: 600, textAlign: 'center', color: '#E84434' }}
+                style={{ ...INPUT_STYLE, flex: 1, fontSize: '22px', fontWeight: 600, textAlign: 'center', color: 'var(--fc-danger)' }}
                 autoFocus
               />
               <select
@@ -183,15 +183,15 @@ export function RecurringTemplateModal({
                   type="button"
                   onClick={() => setCategoryId(cat.id)}
                   style={{
-                    backgroundColor: categoryId === cat.id ? (cat.color ? `${cat.color}22` : accentColorLight) : '#0E1512',
-                    border: `0.5px solid ${categoryId === cat.id ? (cat.color ?? accentColor) : '#2E7D5225'}`,
+                    backgroundColor: categoryId === cat.id ? (cat.color ? `color-mix(in srgb, ${cat.color} 22%, transparent)` : accentColorLight) : 'var(--fc-bg)',
+                    border: `0.5px solid ${categoryId === cat.id ? (cat.color ?? accentColor) : 'var(--fc-accent-soft)'}`,
                     borderRadius: '8px',
                     padding: '8px 6px',
                     textAlign: 'center',
                     cursor: 'pointer',
                     fontFamily: 'var(--font-sans)',
                     fontSize: '11px',
-                    color: categoryId === cat.id ? (cat.color ?? accentColor) : '#7A9A8A',
+                    color: categoryId === cat.id ? (cat.color ?? accentColor) : 'var(--fc-text-2)',
                     transition: 'all 0.15s',
                   }}
                 >
@@ -214,9 +214,9 @@ export function RecurringTemplateModal({
                   style={{
                     padding: '4px 10px', borderRadius: '6px',
                     fontFamily: 'var(--font-sans)', fontSize: '11px',
-                    backgroundColor: frequency === opt.value ? accentColorLight : '#0E1512',
-                    border: `0.5px solid ${frequency === opt.value ? accentColor : '#2E7D5230'}`,
-                    color: frequency === opt.value ? accentColor : '#7A9A8A',
+                    backgroundColor: frequency === opt.value ? accentColorLight : 'var(--fc-bg)',
+                    border: `0.5px solid ${frequency === opt.value ? accentColor : 'var(--fc-accent-soft)'}`,
+                    color: frequency === opt.value ? accentColor : 'var(--fc-text-2)',
                     cursor: 'pointer',
                   }}
                 >{opt.label}</button>
@@ -261,7 +261,7 @@ export function RecurringTemplateModal({
           </div>
 
           {error && (
-            <p style={{ color: '#E84434', fontFamily: 'var(--font-mono)', fontSize: '11px', marginBottom: '10px' }}>{error}</p>
+            <p style={{ color: 'var(--fc-danger)', fontFamily: 'var(--font-mono)', fontSize: '11px', marginBottom: '10px' }}>{error}</p>
           )}
 
           {/* Botones */}
@@ -270,14 +270,14 @@ export function RecurringTemplateModal({
               type="button"
               onClick={onClose}
               disabled={pending}
-              style={{ flex: 1, padding: '12px', borderRadius: '10px', backgroundColor: 'transparent', border: '0.5px solid #2E7D5240', fontFamily: 'var(--font-sans)', fontSize: '13px', color: '#7A9A8A', cursor: 'pointer' }}
+              style={{ flex: 1, padding: '12px', borderRadius: '10px', backgroundColor: 'transparent', border: '0.5px solid var(--fc-accent)', fontFamily: 'var(--font-sans)', fontSize: '13px', color: 'var(--fc-text-2)', cursor: 'pointer' }}
             >
               Cancelar
             </button>
             <button
               type="submit"
               disabled={pending}
-              style={{ flex: 1, padding: '12px', borderRadius: '10px', backgroundColor: accentColor, border: 'none', fontFamily: 'var(--font-sans)', fontSize: '13px', fontWeight: 500, color: 'white', cursor: 'pointer', opacity: pending ? 0.7 : 1 }}
+              style={{ flex: 1, padding: '12px', borderRadius: '10px', backgroundColor: accentColor, border: 'none', fontFamily: 'var(--font-sans)', fontSize: '13px', fontWeight: 500, color: 'var(--fc-text)', cursor: 'pointer', opacity: pending ? 0.7 : 1 }}
             >
               {pending ? 'Guardando…' : isEdit ? 'Guardar' : 'Crear'}
             </button>

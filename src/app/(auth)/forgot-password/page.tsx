@@ -29,15 +29,15 @@ export default function ForgotPasswordPage() {
       {/* Logo */}
       <div className="flex flex-col items-center mb-8">
         <div
-          className="w-12 h-12 rounded-xl flex items-center justify-center mb-4 font-bold text-white text-lg"
-          style={{ backgroundColor: 'var(--fc-accent)', fontFamily: 'IBM Plex Mono, monospace' }}
+          className="w-12 h-12 rounded-xl flex items-center justify-center mb-4 font-bold text-[var(--fc-accent-ink)] text-lg"
+          style={{ backgroundColor: 'var(--fc-accent)', fontFamily: 'var(--font-mono)' }}
         >
           FC
         </div>
-        <h1 className="text-xl font-semibold" style={{ color: 'var(--fc-text-primary)', fontFamily: 'IBM Plex Sans, sans-serif' }}>
+        <h1 className="text-xl font-semibold" style={{ color: 'var(--fc-text)', fontFamily: 'var(--font-sans)' }}>
           Recuperar contraseña
         </h1>
-        <p className="text-sm mt-1 text-center" style={{ color: 'var(--fc-text-secondary)' }}>
+        <p className="text-sm mt-1 text-center" style={{ color: 'var(--fc-text-2)' }}>
           {sent ? 'Revisa tu email' : 'Te enviamos un link de recuperación'}
         </p>
       </div>
@@ -45,22 +45,21 @@ export default function ForgotPasswordPage() {
       <div
         className="rounded-2xl p-6 border"
         style={{
-          background: 'var(--fc-surface-white)',
-          borderColor: 'var(--fc-border-light)',
-          backdropFilter: 'blur(12px)',
+          background: 'var(--fc-surface)',
+          borderColor: 'var(--fc-line)',
         }}
       >
         {sent ? (
           <div className="text-center py-2">
             <div className="text-3xl mb-3">📬</div>
-            <p className="text-sm" style={{ color: 'var(--fc-text-primary)', fontFamily: 'IBM Plex Sans, sans-serif' }}>
+            <p className="text-sm" style={{ color: 'var(--fc-text)', fontFamily: 'var(--font-sans)' }}>
               Si el email existe en nuestra base de datos, recibirás un link para restablecer tu contraseña.
             </p>
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="flex flex-col gap-4">
             <div className="flex flex-col gap-1.5">
-              <label className="text-xs font-medium" style={{ color: 'var(--fc-text-secondary)', fontFamily: 'IBM Plex Sans, sans-serif' }}>
+              <label className="text-xs font-medium" style={{ color: 'var(--fc-text-2)', fontFamily: 'var(--font-sans)' }}>
                 Email
               </label>
               <input
@@ -71,13 +70,13 @@ export default function ForgotPasswordPage() {
                 required
                 className="w-full rounded-xl px-3.5 py-2.5 text-sm outline-none transition-colors"
                 style={{
-                  background: 'rgba(255,255,255,0.05)',
-                  border: '1px solid var(--fc-border-light)',
-                  color: 'var(--fc-text-primary)',
-                  fontFamily: 'IBM Plex Sans, sans-serif',
+                  background: 'var(--fc-surface-2)',
+                  border: '1px solid var(--fc-line)',
+                  color: 'var(--fc-text)',
+                  fontFamily: 'var(--font-sans)',
                 }}
                 onFocus={e => e.currentTarget.style.borderColor = 'var(--fc-accent)'}
-                onBlur={e => e.currentTarget.style.borderColor = 'var(--fc-border-light)'}
+                onBlur={e => e.currentTarget.style.borderColor = 'var(--fc-line)'}
               />
             </div>
 
@@ -91,8 +90,8 @@ export default function ForgotPasswordPage() {
               className="w-full rounded-xl py-3 text-sm font-semibold transition-all active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed mt-1"
               style={{
                 backgroundColor: 'var(--fc-accent)',
-                color: '#fff',
-                fontFamily: 'IBM Plex Sans, sans-serif',
+                color: 'var(--fc-accent-ink)',
+                fontFamily: 'var(--font-sans)',
               }}
             >
               {loading ? 'Enviando...' : 'Enviar link'}
@@ -101,7 +100,7 @@ export default function ForgotPasswordPage() {
         )}
       </div>
 
-      <p className="text-center text-xs mt-4" style={{ color: 'var(--fc-text-muted)' }}>
+      <p className="text-center text-xs mt-4" style={{ color: 'var(--fc-text-3)' }}>
         <Link href="/login" className="transition-colors" style={{ color: 'var(--fc-accent)' }}>
           ← Volver al inicio de sesión
         </Link>

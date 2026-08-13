@@ -16,12 +16,12 @@ interface FixedExpenseModalProps {
   onSaved: () => void
 }
 
-const FIELD = 'w-full px-3 py-2.5 rounded-lg border border-white/10 text-[14px] text-white focus:outline-none focus:border-[#3A9E6A] transition-colors bg-white/[6%]'
+const FIELD = 'w-full px-3 py-2.5 rounded-lg border border-[var(--fc-line)] text-[14px] text-[var(--fc-text)] focus:outline-none focus:border-[var(--fc-accent)] transition-colors bg-[var(--fc-surface-2)]%]'
 const NUM = `${FIELD} font-mono`
-const LABEL = 'block text-[11px] uppercase tracking-widest text-[#7A9A8A] mb-1'
+const LABEL = 'block text-[11px] uppercase tracking-widest text-[var(--fc-text-2)] mb-1'
 const DIAS_SEMANA_OPC = [[1,'Lunes'],[2,'Martes'],[3,'Miércoles'],[4,'Jueves'],[5,'Viernes'],[6,'Sábado'],[7,'Domingo']] as const
 const MESES_OPC = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre']
-const HELP = 'text-[10px] text-[#7A9A8A] mt-1 leading-snug'
+const HELP = 'text-[10px] text-[var(--fc-text-2)] mt-1 leading-snug'
 
 /**
  * Alta y edición de gastos fijos: renta, seguros, suscripciones.
@@ -116,12 +116,12 @@ export function FixedExpenseModal({
 
   return (
     <div className="brujula-modal-backdrop fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/70 px-4 backdrop-blur-sm">
-      <div className="brujula-modal-card w-full max-w-md bg-[#1A2520] rounded-2xl p-6 shadow-xl max-h-[90vh] overflow-y-auto border border-white/10">
+      <div className="brujula-modal-card w-full max-w-md bg-[var(--fc-surface)] rounded-2xl p-6 shadow-xl max-h-[90vh] overflow-y-auto border border-[var(--fc-line)]">
         <div className="flex items-center justify-between mb-5">
-          <h2 className="text-[15px] font-semibold text-white">
+          <h2 className="text-[15px] font-semibold text-[var(--fc-text)]">
             {template ? 'Editar gasto fijo' : 'Nuevo gasto fijo'}
           </h2>
-          <button onClick={onClose} className="text-[#7A9A8A] hover:text-white transition-colors text-xl leading-none">×</button>
+          <button onClick={onClose} className="text-[var(--fc-text-2)] hover:text-[var(--fc-text)] transition-colors text-xl leading-none">×</button>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">
@@ -141,7 +141,7 @@ export function FixedExpenseModal({
               <label className={LABEL}>Cada cuánto</label>
               <select value={form.frequency} onChange={e => set('frequency', e.target.value)} className={FIELD}>
                 {FREQ_OPTIONS.map(o => (
-                  <option key={o.value} value={o.value} className="bg-[#1A2520]">{o.label}</option>
+                  <option key={o.value} value={o.value} className="bg-[var(--fc-surface)]">{o.label}</option>
                 ))}
               </select>
             </div>
@@ -155,9 +155,9 @@ export function FixedExpenseModal({
                 <div>
                   <label className={LABEL}>Qué día</label>
                   <select value={form.day_of_month} onChange={e => set('day_of_month', e.target.value)} className={FIELD}>
-                    <option value="" className="bg-[#1A2520]">Elegí un día…</option>
+                    <option value="" className="bg-[var(--fc-surface)]">Elegí un día…</option>
                     {DIAS_SEMANA_OPC.map(([v, l]) => (
-                      <option key={v} value={v} className="bg-[#1A2520]">{l}</option>
+                      <option key={v} value={v} className="bg-[var(--fc-surface)]">{l}</option>
                     ))}
                   </select>
                 </div>
@@ -184,7 +184,7 @@ export function FixedExpenseModal({
                   <label className={LABEL}>Qué mes</label>
                   <select value={form.month_of_year} onChange={e => set('month_of_year', e.target.value)} className={FIELD}>
                     {MESES_OPC.map((m, i) => (
-                      <option key={m} value={i + 1} className="bg-[#1A2520]">{m}</option>
+                      <option key={m} value={i + 1} className="bg-[var(--fc-surface)]">{m}</option>
                     ))}
                   </select>
                 </div>
@@ -206,10 +206,10 @@ export function FixedExpenseModal({
                     onClick={() => !bloqueado && set('payment_source', val)}
                     className={`py-2 rounded-lg text-[11px] font-medium border transition-colors ${
                       form.payment_source === val
-                        ? 'bg-[#2E7D52] text-white border-[#3A9E6A]'
+                        ? 'bg-[var(--fc-accent)] text-[var(--fc-accent-ink)] border-[var(--fc-accent)]'
                         : bloqueado
-                          ? 'bg-white/[3%] text-[#7A9A8A]/40 border-white/[6%] cursor-not-allowed'
-                          : 'bg-white/[6%] text-[#7A9A8A] border-white/10 hover:border-[#3A9E6A]'
+                          ? 'bg-[var(--fc-surface-2)]%] text-[var(--fc-text-2)] border-[var(--fc-line)]%] cursor-not-allowed'
+                          : 'bg-[var(--fc-surface-2)]%] text-[var(--fc-text-2)] border-[var(--fc-line)] hover:border-[var(--fc-accent)]'
                     }`}>
                     {label}
                   </button>
@@ -225,9 +225,9 @@ export function FixedExpenseModal({
             <div>
               <label className={LABEL}>Se carga a</label>
               <select value={form.liability_id} onChange={e => set('liability_id', e.target.value)} className={FIELD}>
-                <option value="" className="bg-[#1A2520]">Elegí una tarjeta…</option>
+                <option value="" className="bg-[var(--fc-surface)]">Elegí una tarjeta…</option>
                 {creditCardOptions.map(c => (
-                  <option key={c.id} value={c.id} className="bg-[#1A2520]">{c.name}</option>
+                  <option key={c.id} value={c.id} className="bg-[var(--fc-surface)]">{c.name}</option>
                 ))}
               </select>
               <p className={HELP}>Al registrarlo, el monto se suma a la deuda de esa tarjeta.</p>
@@ -237,7 +237,7 @@ export function FixedExpenseModal({
               <label className={LABEL}>Sale de</label>
               <select value={form.liquidity_asset_id} onChange={e => set('liquidity_asset_id', e.target.value)} className={FIELD}>
                 {liquidityAccounts.map(a => (
-                  <option key={a.id} value={a.id} className="bg-[#1A2520]">{a.name}</option>
+                  <option key={a.id} value={a.id} className="bg-[var(--fc-surface)]">{a.name}</option>
                 ))}
               </select>
             </div>
@@ -247,7 +247,7 @@ export function FixedExpenseModal({
             <label className={LABEL}>Categoría</label>
             <select value={form.category_id} onChange={e => set('category_id', e.target.value)} className={FIELD}>
               {categories.map(c => (
-                <option key={c.id} value={c.id} className="bg-[#1A2520]">{c.name}</option>
+                <option key={c.id} value={c.id} className="bg-[var(--fc-surface)]">{c.name}</option>
               ))}
             </select>
           </div>
@@ -256,15 +256,15 @@ export function FixedExpenseModal({
             Los gastos fijos no son deuda: no suman a tu total de deudas ni afectan tu patrimonio neto.
           </p>
 
-          {error && <p className="text-[#E84434] text-[12px]">{error}</p>}
+          {error && <p className="text-[var(--fc-danger)] text-[12px]">{error}</p>}
 
           <div className="brujula-modal-actions flex gap-3 pt-1">
             <button type="button" onClick={onClose} disabled={pending}
-              className="flex-1 py-2.5 rounded-xl border border-white/10 text-[13px] font-medium text-[#7A9A8A] hover:text-white transition-colors">
+              className="flex-1 py-2.5 rounded-xl border border-[var(--fc-line)] text-[13px] font-medium text-[var(--fc-text-2)] hover:text-[var(--fc-text)] transition-colors">
               Cancelar
             </button>
             <button type="submit" disabled={pending}
-              className="flex-1 py-2.5 rounded-xl bg-[#2E7D52] text-white text-[13px] font-medium hover:bg-[#3A9E6A] transition-colors disabled:opacity-60">
+              className="flex-1 py-2.5 rounded-xl bg-[var(--fc-accent)] text-[var(--fc-accent-ink)] text-[13px] font-medium hover:bg-[var(--fc-accent)] transition-colors disabled:opacity-60">
               {pending ? 'Guardando…' : template ? 'Guardar' : 'Agregar'}
             </button>
           </div>

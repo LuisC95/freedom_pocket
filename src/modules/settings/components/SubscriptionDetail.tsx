@@ -29,9 +29,9 @@ export function SubscriptionDetail({ onBack }: Props) {
           <p className="fc-label-micro">Tu plan actual</p>
           <p style={{
             fontFamily: 'var(--font-mono)',
-            fontSize: 28, fontWeight: 600, color: 'var(--text-primary)', marginTop: 6,
+            fontSize: 28, fontWeight: 600, color: 'var(--fc-text)', marginTop: 6,
           }}>Free</p>
-          <p style={{ fontSize: 12, color: 'var(--text-secondary)', marginTop: 6 }}>
+          <p style={{ fontSize: 12, color: 'var(--fc-text-2)', marginTop: 6 }}>
             Acceso completo a tus finanzas
           </p>
         </div>
@@ -41,30 +41,30 @@ export function SubscriptionDetail({ onBack }: Props) {
             <div key={f.name} style={{
               display: 'flex', alignItems: 'center', gap: 12,
               padding: '12px 0',
-              borderTop: i > 0 ? '1px solid rgba(255,255,255,0.06)' : 'none',
+              borderTop: i > 0 ? '1px solid var(--fc-line)' : 'none',
               opacity: f.future ? 0.4 : 1,
             }}>
               <div style={{
                 width: 28, height: 28, borderRadius: 8, flexShrink: 0,
                 display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 12,
-                background: f.color === 'green' ? 'var(--green-dim)' : 'var(--gold-dim)',
-                color: f.color === 'green' ? 'var(--text-green)' : 'var(--text-gold)',
+                background: f.color === 'green' ? 'var(--fc-accent-soft)' : 'var(--fc-warn-soft)',
+                color: f.color === 'green' ? 'var(--fc-accent-strong)' : 'var(--fc-warn)',
               }}>
                 {f.icon}
               </div>
               <div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                  <span style={{ fontSize: 13, fontWeight: 500, color: 'var(--text-primary)' }}>{f.name}</span>
+                  <span style={{ fontSize: 13, fontWeight: 500, color: 'var(--fc-text)' }}>{f.name}</span>
                   {f.future && <span className="badge badge-gold">Pro</span>}
                 </div>
-                <div style={{ fontSize: 10, color: 'var(--text-secondary)', marginTop: 1 }}>{f.desc}</div>
+                <div style={{ fontSize: 10, color: 'var(--fc-text-2)', marginTop: 1 }}>{f.desc}</div>
               </div>
             </div>
           ))}
         </div>
 
         <p style={{
-          fontSize: 11, color: 'var(--text-muted)', textAlign: 'center',
+          fontSize: 11, color: 'var(--fc-text-3)', textAlign: 'center',
           marginTop: 24, lineHeight: 1.5,
         }}>
           Los planes de pago estarán disponibles próximamente

@@ -133,26 +133,26 @@ function PayLiabilityModal({ liabilities, liquidityAccounts, periodId, onClose, 
 
   return (
     <div className="dashboard-paycc-backdrop fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/60 px-4">
-      <div className="dashboard-paycc-card w-full max-w-sm bg-white rounded-2xl p-6 shadow-xl">
+      <div className="dashboard-paycc-card w-full max-w-sm bg-[var(--fc-surface)] rounded-2xl p-6 shadow-xl">
         <div className="dashboard-paycc-header flex items-start justify-between gap-4 mb-4">
           <div className="min-w-0">
-            <h2 className="text-[15px] font-semibold text-[#141F19]">Pagar deuda</h2>
-            <p className="text-[11px] text-[#7A9A8A] mt-0.5">
+            <h2 className="text-[15px] font-semibold text-[var(--fc-text)]">Pagar deuda</h2>
+            <p className="text-[11px] text-[var(--fc-text-2)] mt-0.5">
               Registra o programa un pago desde una cuenta bancaria.
             </p>
           </div>
-          <button onClick={onClose} className="shrink-0 text-[#7A9A8A] hover:text-[#141F19] text-xl leading-none">×</button>
+          <button onClick={onClose} className="shrink-0 text-[var(--fc-text-2)] hover:text-[var(--fc-text)] text-xl leading-none">×</button>
         </div>
 
         <form onSubmit={handleSubmit} className="dashboard-paycc-form space-y-4">
           {/* Monto */}
           <div>
-            <label className="block text-[11px] uppercase tracking-widest text-[#7A9A8A] mb-1">
+            <label className="block text-[11px] uppercase tracking-widest text-[var(--fc-text-2)] mb-1">
               Monto a pagar {selectedLiability ? `(${selectedLiability.currency})` : ''}
             </label>
             <input type="number" value={amount} onChange={e => { setAmount(e.target.value); setError(null) }}
               placeholder="0.00" step="0.01" min="0.01" autoFocus
-              className="w-full px-3 py-2.5 rounded-lg border border-[#D0DDD6] text-[20px] font-mono text-center text-[#E84434] focus:outline-none focus:border-[#2E7D52] bg-white" />
+              className="w-full px-3 py-2.5 rounded-lg border border-[var(--fc-line)] text-[20px] font-mono text-center text-[var(--fc-danger)] focus:outline-none focus:border-[var(--fc-accent)] bg-[var(--fc-surface)]" />
             {selectedLiability && (
               <div className="dashboard-paycc-quick-actions">
                 <button type="button" onClick={() => { setAmount((selectedLiability.current_balance / 2).toFixed(2)); setError(null) }}>
@@ -169,7 +169,7 @@ function PayLiabilityModal({ liabilities, liquidityAccounts, periodId, onClose, 
               </div>
             )}
             {selectedLiability && !isNaN(parsedAmount) && parsedAmount > 0 && (
-              <p className="text-[10px] text-[#7A9A8A] mt-1.5 font-mono">
+              <p className="text-[10px] text-[var(--fc-text-2)] mt-1.5 font-mono">
                 Deuda restante: {fmt(remainingDebt, selectedLiability.currency)}
               </p>
             )}
@@ -177,9 +177,9 @@ function PayLiabilityModal({ liabilities, liquidityAccounts, periodId, onClose, 
 
           {/* Selector de deuda */}
           <div>
-            <label className="block text-[11px] uppercase tracking-widest text-[#7A9A8A] mb-1">Deuda</label>
+            <label className="block text-[11px] uppercase tracking-widest text-[var(--fc-text-2)] mb-1">Deuda</label>
             <select value={liabilityId} onChange={e => { setLiabilityId(e.target.value); setAmount(''); setError(null) }}
-              className="w-full px-3 py-2.5 rounded-lg border border-[#D0DDD6] text-[14px] text-[#141F19] focus:outline-none focus:border-[#2E7D52] bg-white">
+              className="w-full px-3 py-2.5 rounded-lg border border-[var(--fc-line)] text-[14px] text-[var(--fc-text)] focus:outline-none focus:border-[var(--fc-accent)] bg-[var(--fc-surface)]">
               {liabilities.map(liability => (
                 <option key={liability.id} value={liability.id}>
                   {liability.name} · {LIABILITY_LABELS[liability.liability_type] ?? 'Deuda'}{liability.owner_name ? ` (${liability.owner_name})` : ''}
@@ -187,13 +187,13 @@ function PayLiabilityModal({ liabilities, liquidityAccounts, periodId, onClose, 
               ))}
             </select>
             {selectedLiability && (
-              <div className="dashboard-paycc-summary mt-2 rounded-xl border border-[#E8443430] bg-[#FFF0EF] px-3 py-2">
-                <p className="text-[10px] uppercase tracking-widest text-[#E84434] mb-0.5">Deuda actual</p>
-                <p className="font-mono text-[20px] font-semibold leading-tight text-[#E84434]">
+              <div className="dashboard-paycc-summary mt-2 rounded-xl border border-[var(--fc-danger-soft)] bg-[var(--fc-danger-soft)] px-3 py-2">
+                <p className="text-[10px] uppercase tracking-widest text-[var(--fc-danger)] mb-0.5">Deuda actual</p>
+                <p className="font-mono text-[20px] font-semibold leading-tight text-[var(--fc-danger)]">
                   {fmt(selectedLiability.current_balance, selectedLiability.currency)}
                 </p>
                 {selectedLiability.monthly_payment != null && (
-                  <p className="text-[10px] text-[#7A9A8A] mt-1">
+                  <p className="text-[10px] text-[var(--fc-text-2)] mt-1">
                     Pago mensual registrado: {fmt(selectedLiability.monthly_payment, selectedLiability.currency)}
                   </p>
                 )}
@@ -203,11 +203,11 @@ function PayLiabilityModal({ liabilities, liquidityAccounts, periodId, onClose, 
 
           {/* Cuenta */}
           <div>
-            <label className="block text-[11px] uppercase tracking-widest text-[#7A9A8A] mb-1">Pagar desde</label>
+            <label className="block text-[11px] uppercase tracking-widest text-[var(--fc-text-2)] mb-1">Pagar desde</label>
             {bankAccounts.length > 0 ? (
               <>
                 <select value={liquidityAssetId} onChange={e => { setLiquidityAssetId(e.target.value); setError(null) }}
-                  className="w-full px-3 py-2.5 rounded-lg border border-[#D0DDD6] text-[14px] text-[#141F19] focus:outline-none focus:border-[#2E7D52] bg-white">
+                  className="w-full px-3 py-2.5 rounded-lg border border-[var(--fc-line)] text-[14px] text-[var(--fc-text)] focus:outline-none focus:border-[var(--fc-accent)] bg-[var(--fc-surface)]">
                   {bankAccounts.map(account => (
                     <option key={account.id} value={account.id}>
                       {account.name} · {account.institution} ({fmt(account.current_value, account.currency)})
@@ -215,15 +215,15 @@ function PayLiabilityModal({ liabilities, liquidityAccounts, periodId, onClose, 
                   ))}
                 </select>
                 {selectedAccount && (
-                  <p className="text-[10px] text-[#7A9A8A] mt-1.5 font-mono">
+                  <p className="text-[10px] text-[var(--fc-text-2)] mt-1.5 font-mono">
                     Disponible: {fmt(selectedAccount.current_value, selectedAccount.currency)}
                   </p>
                 )}
               </>
             ) : (
-              <div className="rounded-xl border border-[#C69B3040] bg-[#C69B3014] px-3 py-2.5">
-                <p className="text-[12px] font-medium text-[#C69B30]">No hay cuentas bancarias disponibles</p>
-                <p className="text-[10px] text-[#7A9A8A] mt-1">
+              <div className="rounded-xl border border-[var(--fc-warn-soft)] bg-[var(--fc-warn-soft)] px-3 py-2.5">
+                <p className="text-[12px] font-medium text-[var(--fc-warn)]">No hay cuentas bancarias disponibles</p>
+                <p className="text-[10px] text-[var(--fc-text-2)] mt-1">
                   Crea un activo líquido tipo banco en Brújula para pagar deudas.
                 </p>
               </div>
@@ -232,41 +232,41 @@ function PayLiabilityModal({ liabilities, liquidityAccounts, periodId, onClose, 
 
           {/* Fecha */}
           <div>
-            <label className="block text-[11px] uppercase tracking-widest text-[#7A9A8A] mb-1">Fecha</label>
+            <label className="block text-[11px] uppercase tracking-widest text-[var(--fc-text-2)] mb-1">Fecha</label>
             <input type="date" value={date} onChange={e => setDate(e.target.value)}
-              className="w-full px-3 py-2.5 rounded-lg border border-[#D0DDD6] text-[14px] text-[#141F19] focus:outline-none focus:border-[#2E7D52] bg-white" />
+              className="w-full px-3 py-2.5 rounded-lg border border-[var(--fc-line)] text-[14px] text-[var(--fc-text)] focus:outline-none focus:border-[var(--fc-accent)] bg-[var(--fc-surface)]" />
           </div>
 
           {/* Notas */}
           <div>
-            <label className="block text-[11px] uppercase tracking-widest text-[#7A9A8A] mb-1">Notas (opcional)</label>
+            <label className="block text-[11px] uppercase tracking-widest text-[var(--fc-text-2)] mb-1">Notas (opcional)</label>
             <input type="text" value={notes} onChange={e => setNotes(e.target.value)}
               placeholder="Ej: Pago mínimo, Pago total..."
-              className="w-full px-3 py-2.5 rounded-lg border border-[#D0DDD6] text-[14px] text-[#141F19] focus:outline-none focus:border-[#2E7D52] bg-white" />
+              className="w-full px-3 py-2.5 rounded-lg border border-[var(--fc-line)] text-[14px] text-[var(--fc-text)] focus:outline-none focus:border-[var(--fc-accent)] bg-[var(--fc-surface)]" />
           </div>
 
           {/* Recurrente */}
-          <div className="rounded-xl border border-[#D0DDD6] bg-[#EAF0EC] p-3">
+          <div className="rounded-xl border border-[var(--fc-line)] bg-[var(--fc-surface-2)] p-3">
             <label className="flex items-center gap-2 cursor-pointer">
               <input type="checkbox" checked={isRecurring} onChange={e => setIsRecurring(e.target.checked)} />
-              <span className="text-[12px] font-medium text-[#141F19]">Programar como pago habitual</span>
+              <span className="text-[12px] font-medium text-[var(--fc-text)]">Programar como pago habitual</span>
             </label>
             {isRecurring && (
               <div className="mt-3 space-y-3">
                 <label className="flex items-center gap-2 cursor-pointer">
                   <input type="checkbox" checked={registerToday} onChange={e => setRegisterToday(e.target.checked)} />
-                  <span className="text-[11px] text-[#7A9A8A]">También registrar este pago hoy</span>
+                  <span className="text-[11px] text-[var(--fc-text-2)]">También registrar este pago hoy</span>
                 </label>
                 <div>
-                  <label className="block text-[11px] uppercase tracking-widest text-[#7A9A8A] mb-1">Frecuencia</label>
+                  <label className="block text-[11px] uppercase tracking-widest text-[var(--fc-text-2)] mb-1">Frecuencia</label>
                   <div className="flex flex-wrap gap-1.5">
                     {FREQ_OPTIONS.map(option => (
                       <button key={option.value} type="button" onClick={() => setFrequency(option.value)}
                         className="px-2.5 py-1.5 rounded-md border text-[11px]"
                         style={{
-                          borderColor: frequency === option.value ? '#2E7D52' : '#D0DDD6',
-                          backgroundColor: frequency === option.value ? '#2E7D5218' : 'white',
-                          color: frequency === option.value ? '#2E7D52' : '#7A9A8A',
+                          borderColor: frequency === option.value ? 'var(--fc-accent)' : 'var(--fc-line)',
+                          backgroundColor: frequency === option.value ? 'var(--fc-accent-soft)' : 'white',
+                          color: frequency === option.value ? 'var(--fc-accent)' : 'var(--fc-text-2)',
                         }}>
                         {option.label}
                       </button>
@@ -275,56 +275,56 @@ function PayLiabilityModal({ liabilities, liquidityAccounts, periodId, onClose, 
                 </div>
                 {(frequency === 'weekly' || frequency === 'biweekly') && (
                   <div>
-                    <label className="block text-[11px] uppercase tracking-widest text-[#7A9A8A] mb-1">Día de la semana</label>
+                    <label className="block text-[11px] uppercase tracking-widest text-[var(--fc-text-2)] mb-1">Día de la semana</label>
                     <select value={dayOfWeek} onChange={e => setDayOfWeek(Number(e.target.value))}
-                      className="w-full px-3 py-2.5 rounded-lg border border-[#D0DDD6] text-[14px] text-[#141F19] bg-white">
+                      className="w-full px-3 py-2.5 rounded-lg border border-[var(--fc-line)] text-[14px] text-[var(--fc-text)] bg-[var(--fc-surface)]">
                       {DAY_OPTIONS.map(day => <option key={day.value} value={day.value}>{day.label}</option>)}
                     </select>
                   </div>
                 )}
                 {frequency === 'monthly' && (
                   <div>
-                    <label className="block text-[11px] uppercase tracking-widest text-[#7A9A8A] mb-1">Día del mes</label>
+                    <label className="block text-[11px] uppercase tracking-widest text-[var(--fc-text-2)] mb-1">Día del mes</label>
                     <input type="number" value={dayOfMonth} onChange={e => setDayOfMonth(e.target.value)} min="1" max="31"
-                      className="w-24 px-3 py-2.5 rounded-lg border border-[#D0DDD6] text-[14px] font-mono text-[#141F19] bg-white" />
+                      className="w-24 px-3 py-2.5 rounded-lg border border-[var(--fc-line)] text-[14px] font-mono text-[var(--fc-text)] bg-[var(--fc-surface)]" />
                   </div>
                 )}
                 {frequency === 'annual' && (
                   <div className="grid grid-cols-2 gap-2">
                     <div>
-                      <label className="block text-[11px] uppercase tracking-widest text-[#7A9A8A] mb-1">Mes</label>
+                      <label className="block text-[11px] uppercase tracking-widest text-[var(--fc-text-2)] mb-1">Mes</label>
                       <select value={monthOfYear} onChange={e => setMonthOfYear(Number(e.target.value))}
-                        className="w-full px-3 py-2.5 rounded-lg border border-[#D0DDD6] text-[14px] text-[#141F19] bg-white">
+                        className="w-full px-3 py-2.5 rounded-lg border border-[var(--fc-line)] text-[14px] text-[var(--fc-text)] bg-[var(--fc-surface)]">
                         {MONTH_OPTIONS.map((month, index) => <option key={month} value={index + 1}>{month}</option>)}
                       </select>
                     </div>
                     <div>
-                      <label className="block text-[11px] uppercase tracking-widest text-[#7A9A8A] mb-1">Día</label>
+                      <label className="block text-[11px] uppercase tracking-widest text-[var(--fc-text-2)] mb-1">Día</label>
                       <input type="number" value={dayOfMonth} onChange={e => setDayOfMonth(e.target.value)} min="1" max="31"
-                        className="w-full px-3 py-2.5 rounded-lg border border-[#D0DDD6] text-[14px] font-mono text-[#141F19] bg-white" />
+                        className="w-full px-3 py-2.5 rounded-lg border border-[var(--fc-line)] text-[14px] font-mono text-[var(--fc-text)] bg-[var(--fc-surface)]" />
                     </div>
                   </div>
                 )}
                 {frequency === 'custom' && (
                   <div>
-                    <label className="block text-[11px] uppercase tracking-widest text-[#7A9A8A] mb-1">Cada cuántos días</label>
+                    <label className="block text-[11px] uppercase tracking-widest text-[var(--fc-text-2)] mb-1">Cada cuántos días</label>
                     <input type="number" value={customDays} onChange={e => setCustomDays(e.target.value)} min="1"
-                      className="w-24 px-3 py-2.5 rounded-lg border border-[#D0DDD6] text-[14px] font-mono text-[#141F19] bg-white" />
+                      className="w-24 px-3 py-2.5 rounded-lg border border-[var(--fc-line)] text-[14px] font-mono text-[var(--fc-text)] bg-[var(--fc-surface)]" />
                   </div>
                 )}
               </div>
             )}
           </div>
 
-          {error && <p className="text-[#E84434] text-[12px]">{error}</p>}
+          {error && <p className="text-[var(--fc-danger)] text-[12px]">{error}</p>}
 
           <div className="dashboard-paycc-actions flex gap-3 pt-1">
             <button type="button" onClick={onClose} disabled={pending}
-              className="flex-1 py-2.5 rounded-xl border border-[#D0DDD6] text-[13px] font-medium text-[#7A9A8A]">
+              className="flex-1 py-2.5 rounded-xl border border-[var(--fc-line)] text-[13px] font-medium text-[var(--fc-text-2)]">
               Cancelar
             </button>
             <button type="submit" disabled={pending || !amount || bankAccounts.length === 0}
-              className="flex-1 py-2.5 rounded-xl bg-[#2E7D52] text-white text-[13px] font-medium hover:bg-[#3A9E6A] transition-colors disabled:opacity-60">
+              className="flex-1 py-2.5 rounded-xl bg-[var(--fc-accent)] text-[var(--fc-accent-ink)] text-[13px] font-medium hover:bg-[var(--fc-accent)] transition-colors disabled:opacity-60">
               {pending ? 'Guardando…' : isRecurring && !registerToday ? 'Programar pago' : 'Registrar pago'}
             </button>
           </div>
@@ -374,51 +374,51 @@ function TransferModal({ accounts, onClose, onSaved }: {
 
   return (
     <div className="dashboard-paycc-backdrop fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/60 px-4">
-      <div className="dashboard-paycc-card w-full max-w-sm bg-white rounded-2xl p-6 shadow-xl" onClick={e => e.stopPropagation()}>
+      <div className="dashboard-paycc-card w-full max-w-sm bg-[var(--fc-surface)] rounded-2xl p-6 shadow-xl" onClick={e => e.stopPropagation()}>
         <div className="flex items-center justify-between mb-4">
-          <p style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.08em', color: '#2E7D52' }}>
+          <p style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--fc-accent)' }}>
             Transferir entre cuentas
           </p>
-          <button onClick={onClose} style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#7A9A8A', fontSize: '18px' }}>✕</button>
+          <button onClick={onClose} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--fc-text-2)', fontSize: '18px' }}>✕</button>
         </div>
         <form onSubmit={handleSubmit}>
           {/* Monto */}
-          <label style={{ fontFamily: 'var(--font-mono)', fontSize: '9px', textTransform: 'uppercase', letterSpacing: '0.08em', color: '#7A9A8A', display: 'block', marginBottom: '4px' }}>Monto</label>
+          <label style={{ fontFamily: 'var(--font-mono)', fontSize: '9px', textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--fc-text-2)', display: 'block', marginBottom: '4px' }}>Monto</label>
           <input type="number" step="0.01" min="0" value={amount} onChange={e => setAmount(e.target.value)}
             placeholder="0.00"
             autoFocus
-            style={{ width: '100%', padding: '8px 10px', fontSize: '18px', textAlign: 'center', borderRadius: '6px', border: '1px solid #D6E2DA', backgroundColor: '#F2F7F4', marginBottom: '10px', fontFamily: 'var(--font-mono)', color: '#2E7D52', fontWeight: 600 }} />
+            style={{ width: '100%', padding: '8px 10px', fontSize: '18px', textAlign: 'center', borderRadius: '6px', border: '1px solid var(--fc-line)', backgroundColor: 'var(--fc-bg)', marginBottom: '10px', fontFamily: 'var(--font-mono)', color: 'var(--fc-accent)', fontWeight: 600 }} />
 
           {/* Desde */}
-          <label style={{ fontFamily: 'var(--font-mono)', fontSize: '9px', textTransform: 'uppercase', letterSpacing: '0.08em', color: '#7A9A8A', display: 'block', marginBottom: '4px' }}>Desde</label>
+          <label style={{ fontFamily: 'var(--font-mono)', fontSize: '9px', textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--fc-text-2)', display: 'block', marginBottom: '4px' }}>Desde</label>
           <select value={fromId} onChange={e => { setFromId(e.target.value); if (e.target.value === toId) setToId('') }}
-            style={{ width: '100%', padding: '8px 10px', fontSize: '13px', borderRadius: '6px', border: '1px solid #D6E2DA', backgroundColor: '#F2F7F4', marginBottom: '10px', fontFamily: 'var(--font-mono)' }}>
+            style={{ width: '100%', padding: '8px 10px', fontSize: '13px', borderRadius: '6px', border: '1px solid var(--fc-line)', backgroundColor: 'var(--fc-bg)', marginBottom: '10px', fontFamily: 'var(--font-mono)' }}>
             {accounts.map(a => (
               <option key={a.id} value={a.id}>{a.name} · {fmt(a.current_value, a.currency)}</option>
             ))}
           </select>
 
           {/* Hacia */}
-          <label style={{ fontFamily: 'var(--font-mono)', fontSize: '9px', textTransform: 'uppercase', letterSpacing: '0.08em', color: '#7A9A8A', display: 'block', marginBottom: '4px' }}>Hacia</label>
+          <label style={{ fontFamily: 'var(--font-mono)', fontSize: '9px', textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--fc-text-2)', display: 'block', marginBottom: '4px' }}>Hacia</label>
           <select value={toId} onChange={e => setToId(e.target.value)}
-            style={{ width: '100%', padding: '8px 10px', fontSize: '13px', borderRadius: '6px', border: '1px solid #D6E2DA', backgroundColor: '#F2F7F4', marginBottom: '10px', fontFamily: 'var(--font-mono)' }}>
+            style={{ width: '100%', padding: '8px 10px', fontSize: '13px', borderRadius: '6px', border: '1px solid var(--fc-line)', backgroundColor: 'var(--fc-bg)', marginBottom: '10px', fontFamily: 'var(--font-mono)' }}>
             {accounts.filter(a => a.id !== fromId).map(a => (
               <option key={a.id} value={a.id}>{a.name} · {fmt(a.current_value, a.currency)}</option>
             ))}
           </select>
 
           {/* Notas */}
-          <label style={{ fontFamily: 'var(--font-mono)', fontSize: '9px', textTransform: 'uppercase', letterSpacing: '0.08em', color: '#7A9A8A', display: 'block', marginBottom: '4px' }}>Notas (opcional)</label>
+          <label style={{ fontFamily: 'var(--font-mono)', fontSize: '9px', textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--fc-text-2)', display: 'block', marginBottom: '4px' }}>Notas (opcional)</label>
           <input type="text" value={notes} onChange={e => setNotes(e.target.value)}
             placeholder="Ej: Ahorro para x"
-            style={{ width: '100%', padding: '8px 10px', fontSize: '13px', borderRadius: '6px', border: '1px solid #D6E2DA', backgroundColor: '#F2F7F4', marginBottom: '12px', fontFamily: 'var(--font-mono)' }} />
+            style={{ width: '100%', padding: '8px 10px', fontSize: '13px', borderRadius: '6px', border: '1px solid var(--fc-line)', backgroundColor: 'var(--fc-bg)', marginBottom: '12px', fontFamily: 'var(--font-mono)' }} />
 
-          {error && <p style={{ color: '#E84434', fontSize: '11px', marginBottom: '8px', fontFamily: 'var(--font-sans)' }}>{error}</p>}
+          {error && <p style={{ color: 'var(--fc-danger)', fontSize: '11px', marginBottom: '8px', fontFamily: 'var(--font-sans)' }}>{error}</p>}
 
           <button type="submit" disabled={pending}
             style={{
               width: '100%', padding: '10px', borderRadius: '8px', border: 'none',
-              backgroundColor: pending ? '#B0C8BA' : '#2E7D52', color: 'white',
+              backgroundColor: pending ? 'var(--fc-surface-3)' : 'var(--fc-accent)', color: 'var(--fc-text)',
               fontSize: '13px', fontWeight: 600, cursor: pending ? 'default' : 'pointer',
               fontFamily: 'var(--font-mono)',
             }}>
@@ -488,8 +488,8 @@ export function DashboardClient({ data }: DashboardClientProps) {
           onDataChanged={refresh}
         />
       ) : (
-        <div style={{ backgroundColor: '#EAF0EC', borderRadius: '16px', padding: '24px', textAlign: 'center' }}>
-          <p style={{ fontFamily: 'var(--font-sans)', fontSize: '14px', color: '#7A9A8A' }}>
+        <div style={{ backgroundColor: 'var(--fc-surface-2)', borderRadius: '16px', padding: '24px', textAlign: 'center' }}>
+          <p style={{ fontFamily: 'var(--font-sans)', fontSize: '14px', color: 'var(--fc-text-2)' }}>
             Sin período activo. Configura uno en Mi Realidad.
           </p>
         </div>
@@ -505,8 +505,8 @@ export function DashboardClient({ data }: DashboardClientProps) {
               title="Transferir entre cuentas"
               style={{
                 width: '48px', height: '48px', borderRadius: '50%',
-                backgroundColor: '#C69B30', border: 'none', color: 'white',
-                cursor: 'pointer', boxShadow: '0 4px 14px rgba(198,155,48,0.35)',
+                backgroundColor: 'var(--fc-warn)', border: 'none', color: 'var(--fc-warn-ink)',
+                cursor: 'pointer', boxShadow: '0 4px 14px var(--fc-warn-soft)',
                 display: 'flex', alignItems: 'center', justifyContent: 'center',
               }}
             >
@@ -522,8 +522,8 @@ export function DashboardClient({ data }: DashboardClientProps) {
               title="Pagar deuda"
               style={{
                 width: '48px', height: '48px', borderRadius: '50%',
-                backgroundColor: '#E84434', border: 'none', color: 'white',
-                cursor: 'pointer', boxShadow: '0 4px 14px rgba(232,68,52,0.35)',
+                backgroundColor: 'var(--fc-danger)', border: 'none', color: 'var(--fc-danger-ink)',
+                cursor: 'pointer', boxShadow: '0 4px 14px var(--fc-danger-soft)',
                 display: 'flex', alignItems: 'center', justifyContent: 'center',
               }}
             >
@@ -538,9 +538,9 @@ export function DashboardClient({ data }: DashboardClientProps) {
             onClick={() => setModal({ type: 'add' })}
             style={{
               width: '52px', height: '52px', borderRadius: '50%',
-              backgroundColor: '#2E7D52', border: 'none', color: 'white',
+              backgroundColor: 'var(--fc-accent)', border: 'none', color: 'var(--fc-accent-ink)',
               fontSize: '26px', lineHeight: 1, cursor: 'pointer',
-              boxShadow: '0 4px 16px rgba(46,125,82,0.4)',
+              boxShadow: '0 4px 16px var(--fc-accent-soft)',
               display: 'flex', alignItems: 'center', justifyContent: 'center',
             }}
           >

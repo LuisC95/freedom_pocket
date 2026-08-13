@@ -60,7 +60,7 @@ export function InlinePayFlow({
   return (
     <div style={{
       margin: '11px 14px 0', padding: '12px', borderRadius: '14px',
-      background: 'rgba(46,125,82,0.16)', border: '1px solid rgba(58,158,106,0.40)',
+      background: 'var(--fc-accent-soft)', border: '1px solid var(--fc-accent)',
     }}>
       <div style={{ fontSize: '12px', color: TEXTO.primario, marginBottom: '10px' }}>
         {cuenta
@@ -86,8 +86,8 @@ export function InlinePayFlow({
               }}
               style={{
                 flex: 1, minWidth: 0, padding: '9px 10px', borderRadius: '10px',
-                background: activo ? 'rgba(58,158,106,0.30)' : 'rgba(255,255,255,0.05)',
-                border: `1px solid ${activo ? '#4DC98A' : 'rgba(255,255,255,0.10)'}`,
+                background: activo ? 'var(--fc-accent-soft)' : 'var(--fc-surface-2)',
+                border: `1px solid ${activo ? 'var(--fc-accent-strong)' : 'var(--fc-line)'}`,
                 cursor: 'pointer', textAlign: 'left',
               }}
             >
@@ -122,7 +122,7 @@ export function InlinePayFlow({
           }}
           style={{
             width: '100%', marginBottom: '11px', padding: '9px 10px', borderRadius: '10px',
-            background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.10)',
+            background: 'var(--fc-surface-2)', border: '1px solid var(--fc-line)',
             color: TEXTO.primario, fontFamily: 'var(--font-mono)', fontSize: '14px',
           }}
         />
@@ -140,7 +140,7 @@ export function InlinePayFlow({
           onClick={onCancelar}
           style={{
             flex: '0 0 auto', padding: '10px 14px', borderRadius: '10px',
-            border: '1px solid rgba(255,255,255,0.10)', background: 'transparent',
+            border: '1px solid var(--fc-line)', background: 'transparent',
             fontSize: '12px', color: TEXTO.medio, cursor: 'pointer',
           }}
         >
@@ -152,9 +152,9 @@ export function InlinePayFlow({
           disabled={!puedeConfirmar}
           style={{
             flex: 1, padding: '10px 14px', borderRadius: '10px', border: 'none',
-            background: puedeConfirmar ? 'linear-gradient(180deg,#3A9E6A,#2E7D52)' : 'rgba(255,255,255,0.06)',
+            background: puedeConfirmar ? 'var(--fc-accent)' : 'var(--fc-surface-2)',
             fontSize: '12px', fontWeight: 600,
-            color: puedeConfirmar ? '#EEF5F0' : TEXTO.tenue,
+            color: puedeConfirmar ? 'var(--fc-text)' : TEXTO.tenue,
             cursor: puedeConfirmar ? 'pointer' : 'not-allowed',
           }}
         >

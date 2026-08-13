@@ -110,15 +110,15 @@ export function ScanBalancesModal({ onClose, onSaved }: {
 
   return (
     <div className="brujula-modal-backdrop fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/70 px-4 backdrop-blur-sm">
-      <div className="brujula-modal-card w-full max-w-md bg-[#1A2520] rounded-2xl shadow-xl border border-white/10 max-h-[90vh] flex flex-col">
+      <div className="brujula-modal-card w-full max-w-md bg-[var(--fc-surface)] rounded-2xl shadow-xl border border-[var(--fc-line)] max-h-[90vh] flex flex-col">
 
         {/* Header */}
         <div className="flex items-start justify-between px-6 pt-5 pb-3">
           <div>
-            <p className="text-[15px] font-semibold text-white">Actualizar saldos</p>
-            <p className="text-[11px] text-[#7A9A8A] mt-0.5">Con capturas de tu banco o tarjeta</p>
+            <p className="text-[15px] font-semibold text-[var(--fc-text)]">Actualizar saldos</p>
+            <p className="text-[11px] text-[var(--fc-text-2)] mt-0.5">Con capturas de tu banco o tarjeta</p>
           </div>
-          <button onClick={onClose} className="text-[18px] text-[#7A9A8A] leading-none">×</button>
+          <button onClick={onClose} className="text-[18px] text-[var(--fc-text-2)] leading-none">×</button>
         </div>
 
         <div className="flex-1 overflow-y-auto px-6 pb-4 min-h-0">
@@ -126,7 +126,7 @@ export function ScanBalancesModal({ onClose, onSaved }: {
           {/* ── Paso 1: elegir capturas ── */}
           {step === 'pick' && (
             <div className="py-2">
-              <p className="text-[12px] text-[#7A9A8A] leading-relaxed mb-4">
+              <p className="text-[12px] text-[var(--fc-text-2)] leading-relaxed mb-4">
                 Sube hasta 4 capturas de pantalla de tus cuentas bancarias o del dashboard
                 de tu tarjeta de crédito. La IA detecta los saldos y tú confirmas antes de
                 aplicar cualquier cambio. Las imágenes no se guardan.
@@ -143,7 +143,7 @@ export function ScanBalancesModal({ onClose, onSaved }: {
                 type="button"
                 disabled={busy}
                 onClick={() => inputRef.current?.click()}
-                className="w-full flex items-center justify-center gap-2 rounded-xl border border-dashed border-[#2E7D52]/60 bg-white/[3%] px-4 py-6 text-[12px] uppercase tracking-widest text-[#3A9E6A] disabled:text-[#7A9A8A]"
+                className="w-full flex items-center justify-center gap-2 rounded-xl border border-dashed border-[var(--fc-accent)] bg-[var(--fc-surface-2)]%] px-4 py-6 text-[12px] uppercase tracking-widest text-[var(--fc-accent-strong)] disabled:text-[var(--fc-text-2)]"
               >
                 {busy ? <Loader2 size={16} className="animate-spin" /> : <Camera size={16} />}
                 {busy ? 'Analizando capturas…' : 'Elegir capturas'}
@@ -155,7 +155,7 @@ export function ScanBalancesModal({ onClose, onSaved }: {
           {step === 'review' && (
             <div className="space-y-3 py-1">
               {scanWarnings.map((w, i) => (
-                <p key={i} className="text-[11px] text-[#C69B30]">{w}</p>
+                <p key={i} className="text-[11px] text-[var(--fc-warn)]">{w}</p>
               ))}
               {rows.map((row, i) => {
                 const selected = row.selectedRef ? candidateByRef.get(row.selectedRef) : null
@@ -163,19 +163,19 @@ export function ScanBalancesModal({ onClose, onSaved }: {
                 const noChange = delta !== null && Math.abs(delta) < 0.005
                 const deltaColor = selected && delta !== null && !noChange
                   ? (selected.kind === 'asset'
-                    ? (delta > 0 ? '#3A9E6A' : '#E84434')
-                    : (delta > 0 ? '#E84434' : '#3A9E6A'))
-                  : '#7A9A8A'
+                    ? (delta > 0 ? 'var(--fc-accent-strong)' : 'var(--fc-danger)')
+                    : (delta > 0 ? 'var(--fc-danger)' : 'var(--fc-accent-strong)'))
+                  : 'var(--fc-text-2)'
                 const currencyMismatch = selected && row.detected.currency && selected.currency !== row.detected.currency
 
                 return (
-                  <div key={i} className="rounded-xl border border-white/10 bg-white/[3%] p-3">
+                  <div key={i} className="rounded-xl border border-[var(--fc-line)] bg-[var(--fc-surface-2)]%] p-3">
                     <div className="flex items-baseline justify-between gap-3 mb-2">
-                      <p className="min-w-0 truncate text-[13px] font-medium text-white">
+                      <p className="min-w-0 truncate text-[13px] font-medium text-[var(--fc-text)]">
                         {row.detected.label}
-                        {row.detected.last4 && <span className="text-[#7A9A8A]"> ··{row.detected.last4}</span>}
+                        {row.detected.last4 && <span className="text-[var(--fc-text-2)]"> ··{row.detected.last4}</span>}
                       </p>
-                      <p className="shrink-0 font-mono text-[14px] font-semibold text-white">
+                      <p className="shrink-0 font-mono text-[14px] font-semibold text-[var(--fc-text)]">
                         {fmtMoney(row.detected.balance, row.detected.currency ?? selected?.currency ?? 'USD')}
                       </p>
                     </div>
@@ -183,7 +183,7 @@ export function ScanBalancesModal({ onClose, onSaved }: {
                     <select
                       value={row.selectedRef}
                       onChange={e => updateRowRef(i, e.target.value)}
-                      className="w-full rounded-lg bg-[#0E1512] border border-white/10 px-2.5 py-2 text-[12px] text-white"
+                      className="w-full rounded-lg bg-[var(--fc-bg)] border border-[var(--fc-line)] px-2.5 py-2 text-[12px] text-[var(--fc-text)]"
                     >
                       <option value="">No aplicar</option>
                       <optgroup label="Cuentas de liquidez">
@@ -206,15 +206,15 @@ export function ScanBalancesModal({ onClose, onSaved }: {
                       </p>
                     )}
                     {currencyMismatch && (
-                      <p className="mt-1 text-[10px] text-[#C69B30]">
+                      <p className="mt-1 text-[10px] text-[var(--fc-warn)]">
                         Moneda detectada {row.detected.currency} ≠ {selected!.currency} de la cuenta — verifica el match
                       </p>
                     )}
                     {row.detected.warning && (
-                      <p className="mt-1 text-[10px] text-[#C69B30]">{row.detected.warning}</p>
+                      <p className="mt-1 text-[10px] text-[var(--fc-warn)]">{row.detected.warning}</p>
                     )}
                     {row.detected.match_confidence === 'low' && row.selectedRef && (
-                      <p className="mt-1 text-[10px] text-[#C69B30]">Match con confianza baja — verifica la cuenta</p>
+                      <p className="mt-1 text-[10px] text-[var(--fc-warn)]">Match con confianza baja — verifica la cuenta</p>
                     )}
                   </div>
                 )
@@ -225,31 +225,31 @@ export function ScanBalancesModal({ onClose, onSaved }: {
           {/* ── Paso 3: resultado ── */}
           {step === 'done' && result && (
             <div className="py-4 space-y-2">
-              <p className="text-[13px] text-white">
+              <p className="text-[13px] text-[var(--fc-text)]">
                 {result.applied} {result.applied === 1 ? 'saldo actualizado' : 'saldos actualizados'}
                 {result.skipped > 0 && ` · ${result.skipped} sin cambio`}
               </p>
               {result.errors.map((e, i) => (
-                <p key={i} className="text-[11px] text-[#E84434]">{e}</p>
+                <p key={i} className="text-[11px] text-[var(--fc-danger)]">{e}</p>
               ))}
-              <p className="text-[11px] text-[#7A9A8A]">
+              <p className="text-[11px] text-[var(--fc-text-2)]">
                 Los ajustes quedaron registrados en el historial de cada cuenta y tarjeta.
               </p>
             </div>
           )}
 
-          {error && <p className="mt-3 text-[12px] text-[#E84434]">{error}</p>}
+          {error && <p className="mt-3 text-[12px] text-[var(--fc-danger)]">{error}</p>}
         </div>
 
         {/* Footer */}
-        <div className="border-t border-white/10 px-6 py-4 flex gap-2">
+        <div className="border-t border-[var(--fc-line)] px-6 py-4 flex gap-2">
           {step === 'review' && (
             <>
               <button
                 type="button"
                 disabled={busy}
                 onClick={() => { setStep('pick'); setRows([]); setError(null) }}
-                className="flex-1 rounded-xl border border-white/15 py-2.5 text-[12px] text-[#7A9A8A]"
+                className="flex-1 rounded-xl border border-[var(--fc-line-strong)] py-2.5 text-[12px] text-[var(--fc-text-2)]"
               >
                 Volver
               </button>
@@ -257,7 +257,7 @@ export function ScanBalancesModal({ onClose, onSaved }: {
                 type="button"
                 disabled={busy}
                 onClick={handleApply}
-                className="flex-[2] rounded-xl bg-[#2E7D52] py-2.5 text-[12px] font-medium text-white disabled:opacity-60 flex items-center justify-center gap-2"
+                className="flex-[2] rounded-xl bg-[var(--fc-accent)] py-2.5 text-[12px] font-medium text-[var(--fc-accent-ink)] disabled:opacity-60 flex items-center justify-center gap-2"
               >
                 {busy && <Loader2 size={14} className="animate-spin" />}
                 {busy ? 'Aplicando…' : `Aplicar (${rows.filter(r => r.selectedRef).length})`}
@@ -268,7 +268,7 @@ export function ScanBalancesModal({ onClose, onSaved }: {
             <button
               type="button"
               onClick={step === 'done' ? onSaved : onClose}
-              className="flex-1 rounded-xl border border-white/15 py-2.5 text-[12px] text-white"
+              className="flex-1 rounded-xl border border-[var(--fc-line-strong)] py-2.5 text-[12px] text-[var(--fc-text)]"
             >
               {step === 'done' ? 'Listo' : 'Cancelar'}
             </button>

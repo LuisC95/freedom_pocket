@@ -2,11 +2,11 @@
 // Single source of truth para Ideas de Negocio v2.
 
 export const IDEA_STATUSES_V2 = [
-  { key: 'nueva',             label: 'Nueva',              color: '#2E7D52' },
-  { key: 'en_sprint',         label: 'En sprint',          color: '#C69B30' },
-  { key: 'sprint_completado', label: 'Sprint completado',  color: '#3A9E6A' },
-  { key: 'promovida',         label: 'Promovida',          color: '#2E7D52' },
-  { key: 'descartada',        label: 'Descartada',         color: '#E84434' },
+  { key: 'nueva',             label: 'Nueva',              color: 'var(--fc-accent)' },
+  { key: 'en_sprint',         label: 'En sprint',          color: 'var(--fc-warn)' },
+  { key: 'sprint_completado', label: 'Sprint completado',  color: 'var(--fc-accent-strong)' },
+  { key: 'promovida',         label: 'Promovida',          color: 'var(--fc-accent)' },
+  { key: 'descartada',        label: 'Descartada',         color: 'var(--fc-danger)' },
 ] as const
 
 export const IDEA_SOURCES = [
@@ -34,7 +34,7 @@ export const CAMINOS = [
   {
     id:      'servicios',
     emoji:   '🔧',
-    color:   '#2E7D52',
+    color:   'var(--fc-accent)',
     titulo:  'Monetiza lo que ya sabes',
     sub:     'El camino más rápido al primer ingreso',
     tiempo:  '2-4 semanas',
@@ -44,7 +44,7 @@ export const CAMINOS = [
   {
     id:      'problemas',
     emoji:   '🎯',
-    color:   '#6366f1',
+    color:   'var(--fc-link)',
     titulo:  'Resuelve un problema real',
     sub:     'El camino más sostenible a largo plazo',
     tiempo:  '4-8 semanas',
@@ -54,7 +54,7 @@ export const CAMINOS = [
   {
     id:      'contenido',
     emoji:   '📱',
-    color:   '#C69B30',
+    color:   'var(--fc-warn)',
     titulo:  'Construye una audiencia',
     sub:     'El camino con mayor potencial de escala',
     tiempo:  '3-6 meses',

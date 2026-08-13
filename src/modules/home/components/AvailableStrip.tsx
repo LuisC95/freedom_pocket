@@ -9,7 +9,8 @@ import { AccountChip, AccountChipDetail } from './AccountChip'
  * Queda pegada arriba mientras el resto scrollea: el momento de decidir qué
  * deuda pagar requiere ver el saldo disponible simultáneamente.
  *
- * Uno de los DOS únicos backdrop-filter permitidos en esta pantalla.
+ * Se apoya en un escalón de superficie opaco, no en blur: la paleta v5 hace la
+ * jerarquía con fondos y la tira tiene que tapar lo que le pasa por debajo.
  * Ver HANDOFF_HOME.md § 6.2
  */
 export function AvailableStrip({
@@ -44,7 +45,7 @@ export function AvailableStrip({
       : 'elige la cuenta de origen'
 
   const etiquetaColor = modoPago ? TEXTO.verdeOscuro : TEXTO.tenue
-  const borde = modoPago ? 'rgba(58,158,106,0.55)' : 'rgba(255,255,255,0.10)'
+  const borde = modoPago ? 'var(--fc-accent-soft)' : 'var(--fc-line)'
 
   const detalle = chipAbierto ? cuentas.find(c => c.account.id === chipAbierto) ?? null : null
 
@@ -52,11 +53,9 @@ export function AvailableStrip({
     <div style={{ position: 'sticky', top: 0, zIndex: 10, padding: '12px 0 0' }}>
       <div style={{
         margin: '0 12px', borderRadius: '18px', padding: '12px 0',
-        background: 'rgba(13,24,16,0.82)',
-        backdropFilter: 'blur(14px)',
-        WebkitBackdropFilter: 'blur(14px)',
+        background: 'var(--fc-surface)',
         border: `1px solid ${borde}`,
-        boxShadow: '0 10px 30px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.06)',
+        boxShadow: 'var(--fc-shadow-modal)',
       }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px', padding: '0 14px 10px' }}>
           <div style={{ ...labelMicro, color: etiquetaColor, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
@@ -91,7 +90,7 @@ export function AvailableStrip({
             style={{
               flex: '0 0 auto', display: 'flex', alignItems: 'center',
               padding: '0 14px', borderRadius: '14px',
-              border: '1px dashed rgba(255,255,255,0.16)', background: 'transparent',
+              border: '1px dashed var(--fc-line-strong)', background: 'transparent',
               color: TEXTO.medio, fontSize: '11px', whiteSpace: 'nowrap', cursor: 'pointer',
             }}
           >

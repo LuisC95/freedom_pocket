@@ -32,8 +32,8 @@ export function IdeasModuleNav({ activeSprintId }: IdeasModuleNavProps) {
           <>
             <span className="text-[16px] leading-none">{item.icon}</span>
             <span className="text-[10px] font-semibold">{item.label}</span>
-            {active && <span className="h-1 w-1 rounded-full" style={{ background: 'var(--green-bright)' }} />}
-            {isSprintActive && <span className="h-1 w-1 rounded-full" style={{ background: 'var(--text-gold)' }} />}
+            {active && <span className="h-1 w-1 rounded-full" style={{ background: 'var(--fc-accent-strong)' }} />}
+            {isSprintActive && <span className="h-1 w-1 rounded-full" style={{ background: 'var(--fc-warn)' }} />}
           </>
         )
 
@@ -44,7 +44,7 @@ export function IdeasModuleNav({ activeSprintId }: IdeasModuleNavProps) {
               type="button"
               disabled
               className="flex flex-1 flex-col items-center justify-center gap-0.5 rounded-xl py-2 opacity-25"
-              style={{ color: 'var(--text-muted)' }}
+              style={{ color: 'var(--fc-text-3)' }}
             >
               {content}
             </button>
@@ -58,16 +58,16 @@ export function IdeasModuleNav({ activeSprintId }: IdeasModuleNavProps) {
             className="flex flex-1 flex-col items-center justify-center gap-0.5 rounded-xl py-2 transition-all"
             style={{
               color: active
-                ? 'var(--green-bright)'
+                ? 'var(--fc-accent-strong)'
                 : isSprintActive
-                  ? 'var(--text-gold)'
-                  : 'var(--text-muted)',
+                  ? 'var(--fc-warn)'
+                  : 'var(--fc-text-3)',
               background: active
-                ? 'var(--green-dim)'
+                ? 'var(--fc-accent-soft)'
                 : isSprintActive
-                  ? 'rgba(198,155,48,0.12)'
+                  ? 'var(--fc-warn-soft)'
                   : 'transparent',
-              border: isSprintActive ? '1px solid rgba(198,155,48,0.2)' : undefined,
+              border: isSprintActive ? '1px solid var(--fc-warn)' : undefined,
             }}
           >
             {content}

@@ -20,11 +20,11 @@ interface Props {
 }
 
 const STATUS_COLOR: Record<string, string> = {
-  nueva:             '#3A9E6A',
-  en_sprint:         '#D4A93A',
-  sprint_completado: '#4DC98A',
-  promovida:         '#3A9E6A',
-  descartada:        '#F2675A',
+  nueva:             'var(--fc-accent-strong)',
+  en_sprint:         'var(--fc-warn)',
+  sprint_completado: 'var(--fc-accent-strong)',
+  promovida:         'var(--fc-accent-strong)',
+  descartada:        'var(--fc-danger)',
 }
 
 const STATUS_LABEL: Record<string, string> = {
@@ -156,7 +156,7 @@ export function BancoPage({ ideas: initialIdeas, initialFilter, caminoId }: Prop
       {/* Back */}
       <button
         onClick={() => router.push('/ideas')}
-        style={{ background: 'none', border: 'none', color: 'var(--text-secondary)', fontSize: 13, cursor: 'pointer', padding: '0 0 8px 0', display: 'flex', alignItems: 'center', gap: 4, fontFamily: 'var(--font-sans)' }}
+        style={{ background: 'none', border: 'none', color: 'var(--fc-text-2)', fontSize: 13, cursor: 'pointer', padding: '0 0 8px 0', display: 'flex', alignItems: 'center', gap: 4, fontFamily: 'var(--font-sans)' }}
       >
         ← Volver
       </button>
@@ -164,22 +164,22 @@ export function BancoPage({ ideas: initialIdeas, initialFilter, caminoId }: Prop
       {/* Header */}
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
         <div>
-          <h1 style={{ fontSize: 22, fontWeight: 800, color: 'var(--text-primary)', fontFamily: 'var(--font-sans)', marginBottom: 2 }}>Mis Ideas</h1>
-          <p style={{ fontSize: 13, color: 'var(--text-secondary)', fontFamily: 'var(--font-sans)' }}>Elige una idea para lanzar tu sprint personalizado</p>
+          <h1 style={{ fontSize: 22, fontWeight: 800, color: 'var(--fc-text)', fontFamily: 'var(--font-sans)', marginBottom: 2 }}>Mis Ideas</h1>
+          <p style={{ fontSize: 13, color: 'var(--fc-text-2)', fontFamily: 'var(--font-sans)' }}>Elige una idea para lanzar tu sprint personalizado</p>
         </div>
         <button
           onClick={() => setShowModal(true)}
           style={{
-            background: 'linear-gradient(135deg, #2E7D52 0%, #1A5038 100%)',
-            color: '#fff',
-            border: '1px solid rgba(77,201,138,0.25)',
+            background: 'var(--fc-accent)',
+            color: 'var(--fc-accent-ink)',
+            border: '1px solid var(--fc-accent)',
             borderRadius: 12,
             padding: '8px 14px',
             fontSize: 13,
             fontWeight: 600,
             cursor: 'pointer',
             fontFamily: 'var(--font-sans)',
-            boxShadow: '0 4px 16px rgba(46,125,82,0.3)',
+            boxShadow: '0 4px 16px var(--fc-accent-soft)',
           }}
         >
           + Nueva
@@ -201,12 +201,12 @@ export function BancoPage({ ideas: initialIdeas, initialFilter, caminoId }: Prop
 
       {/* Camino banner */}
       {selectedCamino && !selectedCaminoExists && (
-        <div style={{ background: 'rgba(198,155,48,0.10)', border: '1px solid rgba(198,155,48,0.25)', borderRadius: 16, padding: 16 }}>
+        <div style={{ background: 'var(--fc-warn-soft)', border: '1px solid var(--fc-warn)', borderRadius: 16, padding: 16 }}>
           <div style={{ display: 'flex', alignItems: 'flex-start', gap: 12, marginBottom: 12 }}>
             <span style={{ fontSize: 24, lineHeight: 1 }}>{selectedCamino.emoji}</span>
             <div>
-              <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--text-primary)', fontFamily: 'var(--font-sans)', marginBottom: 2 }}>{selectedCamino.titulo}</div>
-              <p style={{ fontSize: 12, color: 'var(--text-secondary)', lineHeight: 1.5, fontFamily: 'var(--font-sans)' }}>{selectedCamino.desc}</p>
+              <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--fc-text)', fontFamily: 'var(--font-sans)', marginBottom: 2 }}>{selectedCamino.titulo}</div>
+              <p style={{ fontSize: 12, color: 'var(--fc-text-2)', lineHeight: 1.5, fontFamily: 'var(--font-sans)' }}>{selectedCamino.desc}</p>
             </div>
           </div>
           {createMapIdea && (
@@ -215,9 +215,9 @@ export function BancoPage({ ideas: initialIdeas, initialFilter, caminoId }: Prop
               disabled={isPending}
               style={{
                 width: '100%',
-                background: 'linear-gradient(135deg, #2E7D52 0%, #1A5038 100%)',
-                color: '#fff',
-                border: '1px solid rgba(77,201,138,0.25)',
+                background: 'var(--fc-accent)',
+                color: 'var(--fc-accent-ink)',
+                border: '1px solid var(--fc-accent)',
                 borderRadius: 12,
                 padding: '10px',
                 fontSize: 13,
@@ -234,14 +234,14 @@ export function BancoPage({ ideas: initialIdeas, initialFilter, caminoId }: Prop
       )}
 
       {actionError && (
-        <p style={{ fontSize: 12, color: 'var(--text-red)', fontFamily: 'var(--font-sans)', padding: '0 4px' }}>{actionError}</p>
+        <p style={{ fontSize: 12, color: 'var(--fc-danger)', fontFamily: 'var(--font-sans)', padding: '0 4px' }}>{actionError}</p>
       )}
 
       {/* Ideas list */}
       {filtered.length === 0 ? (
         <div className="fc-empty-state">
           <div style={{ marginBottom: 4, fontSize: 22 }}>💡</div>
-          <p style={{ fontSize: 13, color: 'var(--text-secondary)', fontFamily: 'var(--font-sans)' }}>No hay ideas aquí aún. Usa el Cazador o crea una manualmente.</p>
+          <p style={{ fontSize: 13, color: 'var(--fc-text-2)', fontFamily: 'var(--font-sans)' }}>No hay ideas aquí aún. Usa el Cazador o crea una manualmente.</p>
         </div>
       ) : (
         <div className="flex flex-col gap-2.5">
@@ -251,21 +251,21 @@ export function BancoPage({ ideas: initialIdeas, initialFilter, caminoId }: Prop
                 <span style={{ fontSize: 26, lineHeight: 1 }}>{ideaEmoji(idea.title)}</span>
                 <div style={{ flex: 1 }}>
                   <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 8, marginBottom: 4 }}>
-                    <span style={{ fontSize: 14, fontWeight: 700, color: 'var(--text-primary)', lineHeight: 1.3, fontFamily: 'var(--font-sans)' }}>{idea.title}</span>
+                    <span style={{ fontSize: 14, fontWeight: 700, color: 'var(--fc-text)', lineHeight: 1.3, fontFamily: 'var(--font-sans)' }}>{idea.title}</span>
                     {idea.potential_score != null && (
-                      <span style={{ flexShrink: 0, background: 'rgba(58,158,106,0.15)', color: 'var(--green-bright)', borderRadius: 999, padding: '2px 8px', fontFamily: 'var(--font-mono)', fontSize: 11, fontWeight: 700, border: '1px solid rgba(58,158,106,0.25)' }}>
+                      <span style={{ flexShrink: 0, background: 'var(--fc-accent-soft)', color: 'var(--fc-accent-strong)', borderRadius: 999, padding: '2px 8px', fontFamily: 'var(--font-mono)', fontSize: 11, fontWeight: 700, border: '1px solid var(--fc-accent)' }}>
                         {idea.potential_score}
                       </span>
                     )}
                   </div>
-                  <p style={{ fontSize: 12, color: 'var(--text-secondary)', lineHeight: 1.5, marginBottom: 8, fontFamily: 'var(--font-sans)' }}>
+                  <p style={{ fontSize: 12, color: 'var(--fc-text-2)', lineHeight: 1.5, marginBottom: 8, fontFamily: 'var(--font-sans)' }}>
                     {idea.description ?? idea.concept ?? ''}
                   </p>
                   <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
-                    <span style={{ background: STATUS_COLOR[idea.status] + '18', color: STATUS_COLOR[idea.status], border: `1px solid ${STATUS_COLOR[idea.status]}30`, borderRadius: 999, padding: '2px 10px', fontFamily: 'var(--font-mono)', fontSize: 11, fontWeight: 600 }}>
+                    <span style={{ background: `color-mix(in srgb, ${STATUS_COLOR[idea.status]} 14%, transparent)`, color: STATUS_COLOR[idea.status], border: `1px solid color-mix(in srgb, ${STATUS_COLOR[idea.status]} 30%, transparent)`, borderRadius: 999, padding: '2px 10px', fontFamily: 'var(--font-mono)', fontSize: 11, fontWeight: 600 }}>
                       {STATUS_LABEL[idea.status]}
                     </span>
-                    <span style={{ background: 'rgba(255,255,255,0.05)', color: 'var(--text-secondary)', border: '1px solid rgba(255,255,255,0.07)', borderRadius: 999, padding: '2px 10px', fontFamily: 'var(--font-mono)', fontSize: 11, fontWeight: 600 }}>
+                    <span style={{ background: 'var(--fc-surface-2)', color: 'var(--fc-text-2)', border: '1px solid var(--fc-line)', borderRadius: 999, padding: '2px 10px', fontFamily: 'var(--font-mono)', fontSize: 11, fontWeight: 600 }}>
                       {SOURCE_LABEL[idea.source]}
                     </span>
                   </div>
@@ -280,16 +280,16 @@ export function BancoPage({ ideas: initialIdeas, initialFilter, caminoId }: Prop
                     style={{
                       flex: 1,
                       background: idea.status === 'en_sprint'
-                        ? 'rgba(198,155,48,0.14)'
-                        : 'rgba(58,158,106,0.12)',
+                        ? 'var(--fc-warn-soft)'
+                        : 'var(--fc-accent-soft)',
                       border: idea.status === 'en_sprint'
-                        ? '1px solid rgba(198,155,48,0.35)'
-                        : '1px solid rgba(58,158,106,0.25)',
+                        ? '1px solid var(--fc-warn)'
+                        : '1px solid var(--fc-accent-soft)',
                       borderRadius: 12,
                       padding: '10px',
                       fontSize: 13,
                       fontWeight: 700,
-                      color: idea.status === 'en_sprint' ? 'var(--text-gold)' : 'var(--green-bright)',
+                      color: idea.status === 'en_sprint' ? 'var(--fc-warn)' : 'var(--fc-accent-strong)',
                       cursor: 'pointer',
                       fontFamily: 'var(--font-sans)',
                       opacity: isPending ? 0.5 : 1,
@@ -303,12 +303,12 @@ export function BancoPage({ ideas: initialIdeas, initialFilter, caminoId }: Prop
                     disabled={isPending}
                     title="Descartar idea"
                     style={{
-                      background: 'rgba(255,255,255,0.04)',
-                      border: '1px solid rgba(255,255,255,0.08)',
+                      background: 'var(--fc-surface-2)',
+                      border: '1px solid var(--fc-line)',
                       borderRadius: 12,
                       padding: '10px 14px',
                       fontSize: 13,
-                      color: 'var(--text-muted)',
+                      color: 'var(--fc-text-3)',
                       cursor: 'pointer',
                       opacity: isPending ? 0.5 : 1,
                     }}
@@ -327,35 +327,35 @@ export function BancoPage({ ideas: initialIdeas, initialFilter, caminoId }: Prop
         <div className="fc-modal-overlay" onClick={e => e.target === e.currentTarget && setShowModal(false)}>
           <div className="fc-modal-sheet" style={{ maxWidth: 460, width: '100%' }}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 20 }}>
-              <h2 style={{ fontSize: 16, fontWeight: 600, color: 'var(--text-primary)', fontFamily: 'var(--font-sans)' }}>Nueva idea</h2>
-              <button onClick={() => { setShowModal(false); setFormError(null) }} style={{ background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.08)', borderRadius: 8, color: 'var(--text-secondary)', cursor: 'pointer', padding: 6, lineHeight: 0 }}>
+              <h2 style={{ fontSize: 16, fontWeight: 600, color: 'var(--fc-text)', fontFamily: 'var(--font-sans)' }}>Nueva idea</h2>
+              <button onClick={() => { setShowModal(false); setFormError(null) }} style={{ background: 'var(--fc-surface-2)', border: '1px solid var(--fc-line)', borderRadius: 8, color: 'var(--fc-text-2)', cursor: 'pointer', padding: 6, lineHeight: 0 }}>
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" width="16" height="16"><path d="M18 6L6 18M6 6l12 12"/></svg>
               </button>
             </div>
 
             <div style={{ marginBottom: 12 }}>
-              <label style={{ display: 'block', fontSize: 11, fontWeight: 600, color: 'var(--text-muted)', marginBottom: 6, fontFamily: 'var(--font-sans)' }}>Título *</label>
+              <label style={{ display: 'block', fontSize: 11, fontWeight: 600, color: 'var(--fc-text-3)', marginBottom: 6, fontFamily: 'var(--font-sans)' }}>Título *</label>
               <input value={form.title} onChange={e => setForm(p => ({ ...p, title: e.target.value }))} placeholder="Ej: Consultoría de finanzas personales" className="fc-input" />
             </div>
             <div style={{ marginBottom: 12 }}>
-              <label style={{ display: 'block', fontSize: 11, fontWeight: 600, color: 'var(--text-muted)', marginBottom: 6, fontFamily: 'var(--font-sans)' }}>Descripción *</label>
+              <label style={{ display: 'block', fontSize: 11, fontWeight: 600, color: 'var(--fc-text-3)', marginBottom: 6, fontFamily: 'var(--font-sans)' }}>Descripción *</label>
               <textarea value={form.description} onChange={e => setForm(p => ({ ...p, description: e.target.value }))} placeholder="¿Qué problema resuelve? ¿A quién?" rows={3} className="fc-input" style={{ resize: 'none', lineHeight: 1.5 }} />
             </div>
             <div style={{ marginBottom: 20 }}>
-              <label style={{ display: 'block', fontSize: 11, fontWeight: 600, color: 'var(--text-muted)', marginBottom: 6, fontFamily: 'var(--font-sans)' }}>Modelo de negocio (opcional)</label>
+              <label style={{ display: 'block', fontSize: 11, fontWeight: 600, color: 'var(--fc-text-3)', marginBottom: 6, fontFamily: 'var(--font-sans)' }}>Modelo de negocio (opcional)</label>
               <select value={form.business_model} onChange={e => setForm(p => ({ ...p, business_model: e.target.value }))} className="fc-input">
                 <option value="">Seleccionar...</option>
                 {BUSINESS_MODELS.map(m => <option key={m.key} value={m.key}>{m.label}</option>)}
               </select>
             </div>
 
-            {formError && <p style={{ marginBottom: 12, fontSize: 11, color: 'var(--text-red)', fontFamily: 'var(--font-sans)' }}>{formError}</p>}
+            {formError && <p style={{ marginBottom: 12, fontSize: 11, color: 'var(--fc-danger)', fontFamily: 'var(--font-sans)' }}>{formError}</p>}
 
             <div style={{ display: 'flex', gap: 8 }}>
-              <button onClick={() => { setShowModal(false); setFormError(null) }} style={{ flex: 1, background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.09)', borderRadius: 9999, padding: '12px', fontSize: 13, fontWeight: 600, color: 'var(--text-secondary)', cursor: 'pointer', fontFamily: 'var(--font-sans)' }}>
+              <button onClick={() => { setShowModal(false); setFormError(null) }} style={{ flex: 1, background: 'var(--fc-surface-2)', border: '1px solid var(--fc-line)', borderRadius: 9999, padding: '12px', fontSize: 13, fontWeight: 600, color: 'var(--fc-text-2)', cursor: 'pointer', fontFamily: 'var(--font-sans)' }}>
                 Cancelar
               </button>
-              <button onClick={handleCreate} disabled={isPending} style={{ flex: 1, background: 'linear-gradient(135deg, #2E7D52 0%, #1A5038 100%)', border: '1px solid rgba(77,201,138,0.25)', borderRadius: 9999, padding: '12px', fontSize: 13, fontWeight: 600, color: '#fff', cursor: 'pointer', fontFamily: 'var(--font-sans)', opacity: isPending ? 0.5 : 1, boxShadow: '0 4px 16px rgba(46,125,82,0.3)' }}>
+              <button onClick={handleCreate} disabled={isPending} style={{ flex: 1, background: 'var(--fc-accent)', border: '1px solid var(--fc-accent)', borderRadius: 9999, padding: '12px', fontSize: 13, fontWeight: 600, color: 'var(--fc-accent-ink)', cursor: 'pointer', fontFamily: 'var(--font-sans)', opacity: isPending ? 0.5 : 1, boxShadow: '0 4px 16px var(--fc-accent-soft)' }}>
                 Crear idea
               </button>
             </div>

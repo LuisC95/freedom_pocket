@@ -85,9 +85,9 @@ export function InvitationsDetail({ codes: initialCodes, onBack }: Props) {
         <button
           onClick={onBack}
           style={{
-            background: 'rgba(255,255,255,0.06)', border: 'none', borderRadius: 10,
+            background: 'var(--fc-surface-2)', border: 'none', borderRadius: 10,
             width: 34, height: 34, display: 'flex', alignItems: 'center', justifyContent: 'center',
-            cursor: 'pointer', color: 'var(--text-primary)', fontSize: 16,
+            cursor: 'pointer', color: 'var(--fc-text)', fontSize: 16,
           }}
         >
           ←
@@ -107,8 +107,8 @@ export function InvitationsDetail({ codes: initialCodes, onBack }: Props) {
           disabled={isPending}
           style={{
             width: '100%', padding: '13px 0', borderRadius: 12, border: 'none',
-            background: isPending ? 'rgba(46,125,82,0.4)' : 'var(--fc-accent)',
-            color: '#fff', fontSize: 14, fontWeight: 600, cursor: isPending ? 'not-allowed' : 'pointer',
+            background: isPending ? 'var(--fc-accent-soft)' : 'var(--fc-accent)',
+            color: 'var(--fc-text)', fontSize: 14, fontWeight: 600, cursor: isPending ? 'not-allowed' : 'pointer',
             fontFamily: 'var(--font-sans)', transition: 'background 0.15s',
           }}
         >
@@ -126,21 +126,21 @@ export function InvitationsDetail({ codes: initialCodes, onBack }: Props) {
             }}
           >
             <div>
-              <div style={{ fontSize: 9, color: 'var(--text-secondary)', marginBottom: 4, textTransform: 'uppercase', letterSpacing: '0.08em' }}>
+              <div style={{ fontSize: 9, color: 'var(--fc-text-2)', marginBottom: 4, textTransform: 'uppercase', letterSpacing: '0.08em' }}>
                 Nuevo código
               </div>
-              <div style={{ fontFamily: 'var(--font-mono)', fontSize: 22, fontWeight: 700, color: 'var(--text-green)', letterSpacing: '0.12em' }}>
+              <div style={{ fontFamily: 'var(--font-mono)', fontSize: 22, fontWeight: 700, color: 'var(--fc-accent-strong)', letterSpacing: '0.12em' }}>
                 {newCode}
               </div>
             </div>
             <button
               onClick={() => handleCopy(newCode)}
               style={{
-                background: copied === newCode ? 'rgba(46,125,82,0.2)' : 'rgba(255,255,255,0.06)',
+                background: copied === newCode ? 'var(--fc-accent-soft)' : 'var(--fc-surface-2)',
                 border: '1px solid',
-                borderColor: copied === newCode ? 'rgba(46,125,82,0.4)' : 'rgba(255,255,255,0.1)',
+                borderColor: copied === newCode ? 'var(--fc-accent)' : 'var(--fc-line)',
                 borderRadius: 8, padding: '6px 12px',
-                fontSize: 12, cursor: 'pointer', color: 'var(--text-primary)',
+                fontSize: 12, cursor: 'pointer', color: 'var(--fc-text)',
                 transition: 'all 0.15s',
               }}
             >
@@ -159,7 +159,7 @@ export function InvitationsDetail({ codes: initialCodes, onBack }: Props) {
         {codes.length === 0 ? (
           <div style={{ textAlign: 'center', padding: '32px 0' }}>
             <div style={{ fontSize: 28, marginBottom: 8 }}>🎟️</div>
-            <p style={{ color: 'var(--text-secondary)', fontSize: 13 }}>
+            <p style={{ color: 'var(--fc-text-2)', fontSize: 13 }}>
               Aún no has generado ningún código
             </p>
           </div>
@@ -171,10 +171,10 @@ export function InvitationsDetail({ codes: initialCodes, onBack }: Props) {
               const badgeStyle: React.CSSProperties = {
                 fontSize: 10, fontWeight: 600, padding: '2px 7px', borderRadius: 99,
                 ...(status === 'available'
-                  ? { background: 'rgba(46,125,82,0.18)', color: 'var(--fc-accent)' }
+                  ? { background: 'var(--fc-accent-soft)', color: 'var(--fc-accent)' }
                   : status === 'expired'
-                    ? { background: 'rgba(232,68,52,0.15)', color: 'var(--fc-danger)' }
-                    : { background: 'rgba(255,255,255,0.08)', color: 'var(--text-muted)' }),
+                    ? { background: 'var(--fc-danger-soft)', color: 'var(--fc-danger)' }
+                    : { background: 'var(--fc-surface-3)', color: 'var(--fc-text-3)' }),
               }
 
               return (
@@ -184,7 +184,7 @@ export function InvitationsDetail({ codes: initialCodes, onBack }: Props) {
                   style={{ padding: '12px 14px', borderRadius: 12, opacity: isAvailable ? 1 : 0.65 }}
                 >
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 }}>
-                    <span style={{ fontFamily: 'var(--font-mono)', fontSize: 17, fontWeight: 700, color: 'var(--text-primary)', letterSpacing: '0.1em' }}>
+                    <span style={{ fontFamily: 'var(--font-mono)', fontSize: 17, fontWeight: 700, color: 'var(--fc-text)', letterSpacing: '0.1em' }}>
                       {code.code}
                     </span>
                     <span style={badgeStyle}>
@@ -193,7 +193,7 @@ export function InvitationsDetail({ codes: initialCodes, onBack }: Props) {
                   </div>
 
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                    <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>
+                    <span style={{ fontSize: 11, color: 'var(--fc-text-3)' }}>
                       {status === 'used' && code.used_at
                         ? `Usado el ${formatDate(code.used_at)}`
                         : `Creado el ${formatDate(code.created_at)}`}
@@ -204,10 +204,10 @@ export function InvitationsDetail({ codes: initialCodes, onBack }: Props) {
                         <button
                           onClick={() => handleCopy(code.code)}
                           style={{
-                            background: copied === code.code ? 'rgba(46,125,82,0.2)' : 'rgba(255,255,255,0.06)',
-                            border: '1px solid rgba(255,255,255,0.1)',
+                            background: copied === code.code ? 'var(--fc-accent-soft)' : 'var(--fc-surface-2)',
+                            border: '1px solid var(--fc-line)',
                             borderRadius: 7, padding: '4px 10px',
-                            fontSize: 11, cursor: 'pointer', color: 'var(--text-primary)',
+                            fontSize: 11, cursor: 'pointer', color: 'var(--fc-text)',
                           }}
                         >
                           {copied === code.code ? '✓' : 'Copiar'}
@@ -216,11 +216,11 @@ export function InvitationsDetail({ codes: initialCodes, onBack }: Props) {
                           onClick={() => handleRevoke(code.id)}
                           disabled={isPending}
                           style={{
-                            background: confirmRevoke === code.id ? 'rgba(232,68,52,0.15)' : 'rgba(255,255,255,0.04)',
-                            border: `1px solid ${confirmRevoke === code.id ? 'rgba(232,68,52,0.4)' : 'rgba(255,255,255,0.08)'}`,
+                            background: confirmRevoke === code.id ? 'var(--fc-danger-soft)' : 'var(--fc-surface-2)',
+                            border: `1px solid ${confirmRevoke === code.id ? 'var(--fc-danger-soft)' : 'var(--fc-surface-3)'}`,
                             borderRadius: 7, padding: '4px 10px',
                             fontSize: 11, cursor: 'pointer',
-                            color: confirmRevoke === code.id ? 'var(--fc-danger)' : 'var(--text-muted)',
+                            color: confirmRevoke === code.id ? 'var(--fc-danger)' : 'var(--fc-text-3)',
                           }}
                         >
                           {confirmRevoke === code.id ? '¿Eliminar?' : 'Eliminar'}

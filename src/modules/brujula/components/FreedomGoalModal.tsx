@@ -10,8 +10,8 @@ interface FreedomGoalModalProps {
   onSaved: () => void
 }
 
-const NUM_CLASS = 'w-full px-3 py-2.5 rounded-lg border border-[#D0DDD6] text-[14px] text-[#141F19] focus:outline-none focus:border-[#2E7D52] transition-colors font-mono bg-white'
-const LABEL_CLASS = 'block text-[11px] uppercase tracking-widest text-[#7A9A8A] mb-1'
+const NUM_CLASS = 'w-full px-3 py-2.5 rounded-lg border border-[var(--fc-line)] text-[14px] text-[var(--fc-text)] focus:outline-none focus:border-[var(--fc-accent)] transition-colors font-mono bg-[var(--fc-surface)]'
+const LABEL_CLASS = 'block text-[11px] uppercase tracking-widest text-[var(--fc-text-2)] mb-1'
 
 const PRESETS = [
   { label: '1 semana libre', days: 7 },
@@ -59,12 +59,12 @@ export function FreedomGoalModal({ goal, onClose, onSaved }: FreedomGoalModalPro
 
   return (
     <div className="brujula-modal-backdrop fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/60 px-4">
-      <div className="brujula-modal-card w-full max-w-md bg-white rounded-2xl p-6 shadow-xl">
+      <div className="brujula-modal-card w-full max-w-md bg-[var(--fc-surface)] rounded-2xl p-6 shadow-xl">
         <div className="flex items-center justify-between mb-5">
-          <h2 className="text-[15px] font-semibold text-[#141F19]">
+          <h2 className="text-[15px] font-semibold text-[var(--fc-text)]">
             {goal ? 'Editar meta' : 'Nueva meta de libertad'}
           </h2>
-          <button onClick={onClose} className="text-[#7A9A8A] hover:text-[#141F19] transition-colors text-xl leading-none">×</button>
+          <button onClick={onClose} className="text-[var(--fc-text-2)] hover:text-[var(--fc-text)] transition-colors text-xl leading-none">×</button>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">
@@ -84,8 +84,8 @@ export function FreedomGoalModal({ goal, onClose, onSaved }: FreedomGoalModalPro
                   onClick={() => { set('target_days', p.days.toString()); set('label', form.label || p.label) }}
                   className={`py-2 rounded-lg text-[11px] font-medium border transition-colors ${
                     form.target_days === p.days.toString()
-                      ? 'bg-[#2E7D52] text-white border-[#2E7D52]'
-                      : 'bg-[#EAF0EC] text-[#7A9A8A] border-transparent hover:border-[#2E7D52]'
+                      ? 'bg-[var(--fc-accent)] text-[var(--fc-accent-ink)] border-[var(--fc-accent)]'
+                      : 'bg-[var(--fc-surface-2)] text-[var(--fc-text-2)] border-transparent hover:border-[var(--fc-accent)]'
                   }`}>
                   {p.label}
                 </button>
@@ -98,20 +98,20 @@ export function FreedomGoalModal({ goal, onClose, onSaved }: FreedomGoalModalPro
             <label className={LABEL_CLASS}>Días objetivo (opcional)</label>
             <input type="number" value={form.target_days} onChange={e => set('target_days', e.target.value)}
               placeholder="365" min="1" step="1" className={NUM_CLASS} />
-            <p className="text-[10px] text-[#7A9A8A] mt-1">
+            <p className="text-[10px] text-[var(--fc-text-2)] mt-1">
               Días que tu ingreso pasivo puede cubrir tus gastos sin trabajar
             </p>
           </div>
 
-          {error && <p className="text-[#E84434] text-[12px]">{error}</p>}
+          {error && <p className="text-[var(--fc-danger)] text-[12px]">{error}</p>}
 
           <div className="brujula-modal-actions flex gap-3 pt-1">
             <button type="button" onClick={onClose} disabled={pending}
-              className="flex-1 py-2.5 rounded-xl border border-[#D0DDD6] text-[13px] font-medium text-[#7A9A8A] hover:text-[#141F19] transition-colors">
+              className="flex-1 py-2.5 rounded-xl border border-[var(--fc-line)] text-[13px] font-medium text-[var(--fc-text-2)] hover:text-[var(--fc-text)] transition-colors">
               Cancelar
             </button>
             <button type="submit" disabled={pending}
-              className="flex-1 py-2.5 rounded-xl bg-[#2E7D52] text-white text-[13px] font-medium hover:bg-[#3A9E6A] transition-colors disabled:opacity-60">
+              className="flex-1 py-2.5 rounded-xl bg-[var(--fc-accent)] text-[var(--fc-accent-ink)] text-[13px] font-medium hover:bg-[var(--fc-accent)] transition-colors disabled:opacity-60">
               {pending ? 'Guardando…' : goal ? 'Guardar' : 'Agregar'}
             </button>
           </div>

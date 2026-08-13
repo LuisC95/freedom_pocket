@@ -30,7 +30,7 @@ function Toggle({ on, disabled, onChange }: ToggleProps) {
       onClick={() => !disabled && onChange(!on)}
       style={{
         width: 44, height: 26, borderRadius: 13,
-        background: on ? 'var(--fc-accent)' : 'rgba(255,255,255,0.12)',
+        background: on ? 'var(--fc-accent)' : 'var(--fc-line)',
         border: 'none', cursor: disabled ? 'default' : 'pointer',
         position: 'relative', flexShrink: 0, transition: 'background 0.2s',
         opacity: disabled ? 0.5 : 1,
@@ -39,8 +39,9 @@ function Toggle({ on, disabled, onChange }: ToggleProps) {
       <span style={{
         position: 'absolute', top: 2, left: 2,
         width: 22, height: 22, borderRadius: '50%',
-        background: 'rgba(255,255,255,0.92)',
-        boxShadow: '0 1px 4px rgba(0,0,0,0.35)',
+        // Encendido: la tinta del verde. Apagado: una superficie, para que se
+        // recorte contra la línea del track en los dos temas.
+        background: on ? 'var(--fc-accent-ink)' : 'var(--fc-surface)',
         transition: 'transform 0.2s',
         transform: on ? 'translateX(18px)' : 'translateX(0)',
       }} />
@@ -88,10 +89,10 @@ export function HouseholdDetail({ household, members, currentUserRole, onBack }:
         {!isOwner && (
           <div style={{
             padding: '10px 14px', marginBottom: 16,
-            background: 'rgba(198,155,48,0.1)',
-            border: '1px solid rgba(198,155,48,0.2)',
+            background: 'var(--fc-warn-soft)',
+            border: '1px solid var(--fc-warn)',
             borderRadius: 10,
-            fontSize: 12, color: 'var(--text-gold)',
+            fontSize: 12, color: 'var(--fc-warn)',
           }}>
             Solo el propietario puede modificar estas opciones
           </div>
@@ -114,28 +115,29 @@ export function HouseholdDetail({ household, members, currentUserRole, onBack }:
             <div key={m.user_id} style={{
               display: 'flex', alignItems: 'center', gap: 12,
               padding: 14,
-              background: 'var(--glass-bg)',
-              backdropFilter: 'var(--glass-blur)',
-              WebkitBackdropFilter: 'var(--glass-blur)',
-              border: '1px solid var(--glass-border)',
+              background: 'var(--fc-surface)',
+              border: '1px solid var(--fc-line)',
               borderRadius: 12,
               marginBottom: 8,
             }}>
               <div style={{
                 width: 40, height: 40, borderRadius: '50%', flexShrink: 0,
                 background: m.role === 'owner'
-                  ? 'linear-gradient(135deg, var(--fc-accent) 0%, #1F6B3E 100%)'
-                  : 'linear-gradient(135deg, var(--gold) 0%, #8B6820 100%)',
+                  ? 'var(--fc-accent)'
+                  : 'var(--fc-warn)',
                 display: 'flex', alignItems: 'center', justifyContent: 'center',
-                fontSize: 16, fontWeight: 600, color: 'white',
+                // Tinta sobre relleno saturado: el avatar es verde o ámbar
+                // según el rol, y en los dos casos la tinta es la del relleno.
+                fontSize: 16, fontWeight: 600,
+                color: m.role === 'owner' ? 'var(--fc-accent-ink)' : 'var(--fc-warn-ink)',
               }}>
                 {getInitials(m.display_name)}
               </div>
               <div>
-                <div style={{ fontSize: 14, fontWeight: 600, color: 'var(--text-primary)' }}>
+                <div style={{ fontSize: 14, fontWeight: 600, color: 'var(--fc-text)' }}>
                   {m.display_name}
                 </div>
-                <div style={{ fontSize: 11, color: 'var(--text-secondary)', marginTop: 2 }}>
+                <div style={{ fontSize: 11, color: 'var(--fc-text-2)', marginTop: 2 }}>
                   {m.role === 'owner' ? 'Propietario' : 'Miembro'}
                 </div>
               </div>
@@ -152,11 +154,11 @@ export function HouseholdDetail({ household, members, currentUserRole, onBack }:
             <div key={item.key} style={{
               display: 'flex', alignItems: 'center', justifyContent: 'space-between',
               padding: '14px 0',
-              borderTop: i > 0 ? '1px solid rgba(255,255,255,0.06)' : 'none',
+              borderTop: i > 0 ? '1px solid var(--fc-line)' : 'none',
             }}>
               <div>
-                <div style={{ fontSize: 14, fontWeight: 500, color: 'var(--text-primary)' }}>{item.label}</div>
-                <div style={{ fontSize: 11, color: 'var(--text-secondary)', marginTop: 2 }}>{item.desc}</div>
+                <div style={{ fontSize: 14, fontWeight: 500, color: 'var(--fc-text)' }}>{item.label}</div>
+                <div style={{ fontSize: 11, color: 'var(--fc-text-2)', marginTop: 2 }}>{item.desc}</div>
               </div>
               <Toggle on={item.val} disabled={!isOwner} onChange={item.setter} />
             </div>

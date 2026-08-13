@@ -83,19 +83,16 @@ export function Sidebar({ isAdmin = false }: SidebarProps) {
     <aside
       className="fixed left-0 top-0 z-40 hidden md:flex flex-col items-center w-[72px] h-screen py-[18px] pb-4 gap-0.5"
       style={{
-        background: 'rgba(10,20,14,0.70)',
-        backdropFilter: 'blur(24px)',
-        WebkitBackdropFilter: 'blur(24px)',
-        borderRight: '1px solid rgba(255,255,255,0.08)',
+        background: 'var(--fc-surface)',
+        borderRight: '1px solid var(--fc-line)',
       }}
     >
       {/* Logo */}
       <div
-        className="w-10 h-10 rounded-xl flex items-center justify-center mb-4 font-bold text-sm text-white shrink-0"
+        className="w-10 h-10 rounded-xl flex items-center justify-center mb-4 font-bold text-sm text-[var(--fc-accent-ink)] shrink-0"
         style={{
-          background: 'linear-gradient(135deg, #2E7D52 0%, #1F6B3E 100%)',
+          background: 'var(--fc-accent)',
           fontFamily: 'var(--font-mono)',
-          boxShadow: '0 4px 20px rgba(46,125,82,0.5), inset 0 1px 0 rgba(255,255,255,0.2)',
         }}
       >
         FC
@@ -112,16 +109,16 @@ export function Sidebar({ isAdmin = false }: SidebarProps) {
               className={cn(
                 'relative flex flex-col items-center gap-1 w-[58px] py-2.5 px-1 rounded-xl transition-all duration-150',
                 isActive
-                  ? 'text-[#4DC98A]'
-                  : 'text-[rgba(238,245,240,0.3)] hover:text-[rgba(238,245,240,0.65)] hover:bg-[rgba(255,255,255,0.04)]'
+                  ? 'text-[var(--fc-accent-strong)]'
+                  : 'text-[var(--fc-text-3)] hover:text-[var(--fc-text-2)] hover:bg-[var(--fc-surface-2)]'
               )}
               style={isActive ? {
-                background: 'rgba(58,158,106,0.18)',
-                border: '1px solid rgba(58,158,106,0.35)',
+                background: 'var(--fc-accent-soft)',
+                border: '1px solid var(--fc-accent)',
               } : undefined}
             >
               {isActive && (
-                <span className="absolute left-[-1px] top-1/2 -translate-y-1/2 w-[3px] h-[18px] bg-[#4DC98A] rounded-r-full" />
+                <span className="absolute left-[-1px] top-1/2 -translate-y-1/2 w-[3px] h-[18px] bg-[var(--fc-accent)] rounded-r-full" />
               )}
               {item.icon}
               <span className="text-[9px] font-medium leading-tight text-center" style={{ fontFamily: 'var(--font-sans)' }}>

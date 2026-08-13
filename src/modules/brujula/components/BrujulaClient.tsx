@@ -77,17 +77,17 @@ function ScoreRing({ score, level_label }: { score: number; level_label: string 
         style={{ transform: 'rotate(-90deg)', position: 'absolute', top: 0, left: 0 }}>
         <defs>
           <linearGradient id="scoreGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-            <stop offset="0%" stopColor="#2E7D52" />
-            <stop offset="100%" stopColor="#5DCAA5" />
+            <stop offset="0%" style={{ stopColor: 'var(--fc-accent)' }} />
+            <stop offset="100%" style={{ stopColor: 'var(--fc-accent-strong)' }} />
           </linearGradient>
         </defs>
-        <circle cx="48" cy="48" r={r} strokeWidth="6" stroke="rgba(255,255,255,0.08)" fill="none" />
+        <circle cx="48" cy="48" r={r} strokeWidth="6" style={{ stroke: 'var(--fc-surface-3)' }} fill="none" />
         <circle cx="48" cy="48" r={r} strokeWidth="6" stroke="url(#scoreGrad)" fill="none"
           strokeDasharray={`${dash} ${circ}`} strokeLinecap="round" />
       </svg>
       <div style={{ position: 'relative', zIndex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
-        <span className="mono glow-green" style={{ fontSize: 22, fontWeight: 700, color: 'var(--green-bright)', lineHeight: 1 }}>{score.toFixed(0)}</span>
-        <span style={{ fontSize: 8, color: 'var(--text-muted)', marginTop: 2 }}>{level_label}</span>
+        <span className="mono glow-green" style={{ fontSize: 22, fontWeight: 700, color: 'var(--fc-accent-strong)', lineHeight: 1 }}>{score.toFixed(0)}</span>
+        <span style={{ fontSize: 8, color: 'var(--fc-text-3)', marginTop: 2 }}>{level_label}</span>
       </div>
     </div>
   )
@@ -97,15 +97,15 @@ function ScoreRing({ score, level_label }: { score: number; level_label: string 
 
 function DimPill({ label, score, description }: { label: string; score: number; description: string }) {
   return (
-    <div className="min-w-0 bg-white/[6%] rounded-xl px-3 py-2.5">
+    <div className="min-w-0 bg-[var(--fc-surface-2)]%] rounded-xl px-3 py-2.5">
       <div className="flex items-center justify-between gap-2 mb-1.5">
-        <span className="min-w-0 truncate text-[10px] uppercase tracking-widest text-[#5DCAA5]/70">{label}</span>
-        <span className="font-mono text-[13px] text-white">{score.toFixed(0)}</span>
+        <span className="min-w-0 truncate text-[10px] uppercase tracking-widest text-[var(--fc-accent-strong)]">{label}</span>
+        <span className="font-mono text-[13px] text-[var(--fc-text)]">{score.toFixed(0)}</span>
       </div>
-      <div className="h-1 bg-white/10 rounded-full overflow-hidden">
-        <div className="h-full bg-[#5DCAA5] rounded-full transition-all" style={{ width: `${score}%` }} />
+      <div className="h-1 bg-[var(--fc-surface-3)] rounded-full overflow-hidden">
+        <div className="h-full bg-[var(--fc-accent)] rounded-full transition-all" style={{ width: `${score}%` }} />
       </div>
-      <p className="text-[9px] text-white/30 mt-1.5 leading-tight">{description}</p>
+      <p className="text-[9px] text-[var(--fc-text-3)] mt-1.5 leading-tight">{description}</p>
     </div>
   )
 }
@@ -116,7 +116,7 @@ function DebtMeter({ totalLiabilities, totalAssets }: { totalLiabilities: number
   const ratio = totalAssets > 0 ? Math.min(totalLiabilities / totalAssets, 1) : 0
   const pct = ratio * 100
   const label = pct < 30 ? 'Saludable' : pct < 60 ? 'Moderado' : 'Alto'
-  const color = pct < 30 ? 'var(--green-bright)' : pct < 60 ? 'var(--text-gold)' : 'var(--text-red)'
+  const color = pct < 30 ? 'var(--fc-accent-strong)' : pct < 60 ? 'var(--fc-warn)' : 'var(--fc-danger)'
   return (
     <div style={{ marginTop: 14 }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 6 }}>
@@ -156,16 +156,16 @@ function AssetBpItem({ asset, precioHora, isSelected, onToggle, onEdit, onDelete
           <svg width="13" height="13" viewBox="0 0 13 13" fill="none" aria-hidden>
             {asset.is_liquid ? (
               <>
-                <rect x="1" y="3.5" width="11" height="7.5" rx="1.5" stroke="var(--green-bright)" strokeWidth="1.2"/>
-                <path d="M4 3.5V2.5a.5.5 0 0 1 .5-.5h4a.5.5 0 0 1 .5.5v1" stroke="var(--green-bright)" strokeWidth="1.2"/>
+                <rect x="1" y="3.5" width="11" height="7.5" rx="1.5" style={{ stroke: 'var(--fc-accent-strong)' }} strokeWidth="1.2"/>
+                <path d="M4 3.5V2.5a.5.5 0 0 1 .5-.5h4a.5.5 0 0 1 .5.5v1" style={{ stroke: 'var(--fc-accent-strong)' }} strokeWidth="1.2"/>
               </>
             ) : (
-              <path d="M1.5 11L3.5 5.5L6.5 8L9.5 3.5L11.5 11" stroke="var(--green-bright)" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round"/>
+              <path d="M1.5 11L3.5 5.5L6.5 8L9.5 3.5L11.5 11" style={{ stroke: 'var(--fc-accent-strong)' }} strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round"/>
             )}
           </svg>
         </div>
         <div style={{ flex: 1, minWidth: 0 }}>
-          <p style={{ fontSize: 12, fontWeight: 500, color: 'var(--text-primary)', margin: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+          <p style={{ fontSize: 12, fontWeight: 500, color: 'var(--fc-text)', margin: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
             {asset.name}
           </p>
           {hrs !== null && !isSelected && (
@@ -174,17 +174,17 @@ function AssetBpItem({ asset, precioHora, isSelected, onToggle, onEdit, onDelete
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 3, flexShrink: 0 }}>
           {!isSelected && (
-            <span className="mono" style={{ fontSize: 11, fontWeight: 600, color: 'var(--green-bright)' }}>
+            <span className="mono" style={{ fontSize: 11, fontWeight: 600, color: 'var(--fc-accent-strong)' }}>
               {fmt(asset.current_value, asset.currency)}
             </span>
           )}
-          <span style={{ fontSize: 9, color: 'var(--text-muted)', transition: 'transform 0.2s', transform: isSelected ? 'rotate(180deg)' : 'none', display: 'block' }}>▾</span>
+          <span style={{ fontSize: 9, color: 'var(--fc-text-3)', transition: 'transform 0.2s', transform: isSelected ? 'rotate(180deg)' : 'none', display: 'block' }}>▾</span>
         </div>
       </div>
 
       {isSelected && (
         <div className="bp-expand">
-          <div className="mono" style={{ fontSize: 17, fontWeight: 700, color: 'var(--green-bright)', marginBottom: 2, lineHeight: 1 }}>
+          <div className="mono" style={{ fontSize: 17, fontWeight: 700, color: 'var(--fc-accent-strong)', marginBottom: 2, lineHeight: 1 }}>
             {fmt(asset.current_value, asset.currency)}
           </div>
           <span className="section-label" style={{ display: 'block', marginBottom: hrs !== null ? 2 : 6 }}>
@@ -196,7 +196,7 @@ function AssetBpItem({ asset, precioHora, isSelected, onToggle, onEdit, onDelete
             </span>
           )}
           {asset.monthly_yield != null && asset.monthly_yield > 0 && (
-            <span className="section-label" style={{ display: 'block', color: 'rgba(93,202,165,0.7)', marginBottom: 6 }}>
+            <span className="section-label" style={{ display: 'block', color: 'var(--fc-accent-soft)', marginBottom: 6 }}>
               +{fmt(asset.monthly_yield, asset.currency)}/mes
               {asset.annual_rate_pct != null && ` · ${asset.annual_rate_pct}% anual`}
             </span>
@@ -237,37 +237,37 @@ function LiabilityBpItem({ liability, precioHora, isSelected, onToggle, onViewDe
         style={{ borderBottom: 'none' }}>
         <div className="bp-icon">
           <svg width="13" height="13" viewBox="0 0 13 13" fill="none" aria-hidden>
-            <path d="M3 6.5h7M3 4h4a2.5 2.5 0 0 1 0 5H3V2" stroke="var(--text-red)" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round"/>
+            <path d="M3 6.5h7M3 4h4a2.5 2.5 0 0 1 0 5H3V2" style={{ stroke: 'var(--fc-danger)' }} strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round"/>
           </svg>
         </div>
         <div style={{ flex: 1, minWidth: 0 }}>
-          <p style={{ fontSize: 12, fontWeight: 500, color: 'var(--text-primary)', margin: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+          <p style={{ fontSize: 12, fontWeight: 500, color: 'var(--fc-text)', margin: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
             {liability.name}
           </p>
           {hrs !== null && !isSelected && (
-            <span className="section-label" style={{ marginTop: 2, color: 'rgba(242,103,90,0.6)' }}>{hrs.toLocaleString()} hrs vida</span>
+            <span className="section-label" style={{ marginTop: 2, color: 'var(--fc-danger-soft)' }}>{hrs.toLocaleString()} hrs vida</span>
           )}
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 3, flexShrink: 0 }}>
           {!isSelected && (
-            <span className="mono" style={{ fontSize: 11, fontWeight: 600, color: 'var(--text-red)' }}>
+            <span className="mono" style={{ fontSize: 11, fontWeight: 600, color: 'var(--fc-danger)' }}>
               {fmt(liability.current_balance, liability.currency)}
             </span>
           )}
-          <span style={{ fontSize: 9, color: 'var(--text-muted)', transition: 'transform 0.2s', transform: isSelected ? 'rotate(180deg)' : 'none', display: 'block' }}>▾</span>
+          <span style={{ fontSize: 9, color: 'var(--fc-text-3)', transition: 'transform 0.2s', transform: isSelected ? 'rotate(180deg)' : 'none', display: 'block' }}>▾</span>
         </div>
       </div>
 
       {isSelected && (
         <div className="bp-expand">
-          <div className="mono" style={{ fontSize: 17, fontWeight: 700, color: 'var(--text-red)', marginBottom: 2, lineHeight: 1 }}>
+          <div className="mono" style={{ fontSize: 17, fontWeight: 700, color: 'var(--fc-danger)', marginBottom: 2, lineHeight: 1 }}>
             {fmt(liability.current_balance, liability.currency)}
           </div>
           <span className="section-label" style={{ display: 'block', marginBottom: hrs !== null ? 2 : 6 }}>
             {LIABILITY_TYPE_LABELS[liability.liability_type]}
           </span>
           {hrs !== null && (
-            <span className="section-label" style={{ display: 'block', marginBottom: 6, color: 'rgba(242,103,90,0.55)' }}>
+            <span className="section-label" style={{ display: 'block', marginBottom: 6, color: 'var(--fc-danger-soft)' }}>
               {hrs.toLocaleString()} hrs de vida
             </span>
           )}
@@ -277,8 +277,8 @@ function LiabilityBpItem({ liability, precioHora, isSelected, onToggle, onViewDe
                 <span className="section-label">Límite {fmt(liability.credit_limit ?? 0, liability.currency)}</span>
                 <span className="mono section-label">{usage.pct.toFixed(0)}%</span>
               </div>
-              <div style={{ height: 4, borderRadius: 2, background: 'rgba(255,255,255,0.08)', overflow: 'hidden' }}>
-                <div style={{ height: '100%', width: `${Math.min(usage.pct, 100)}%`, borderRadius: 2, background: 'var(--text-red)', transition: 'width 0.4s' }} />
+              <div style={{ height: 4, borderRadius: 2, background: 'var(--fc-surface-3)', overflow: 'hidden' }}>
+                <div style={{ height: '100%', width: `${Math.min(usage.pct, 100)}%`, borderRadius: 2, background: 'var(--fc-danger)', transition: 'width 0.4s' }} />
               </div>
             </div>
           )}
@@ -304,7 +304,7 @@ function NotaHome({ texto }: { texto: string }) {
   return (
     <Link href="/home" style={{
       display: 'block', marginTop: 8, fontSize: 10,
-      color: 'var(--text-muted)', textAlign: 'center', textDecoration: 'none',
+      color: 'var(--fc-text-3)', textAlign: 'center', textDecoration: 'none',
     }}>
       {texto} →
     </Link>
@@ -318,14 +318,14 @@ function DeleteBtn({ onConfirm, pending }: { onConfirm: () => void; pending: boo
   if (confirming) {
     return (
       <button type="button" onClick={onConfirm} disabled={pending}
-        className="text-[11px] font-medium text-white bg-[#E84434] rounded-lg px-2.5 py-1 transition-colors disabled:opacity-60">
+        className="text-[11px] font-medium text-[var(--fc-text)] bg-[var(--fc-danger)] rounded-lg px-2.5 py-1 transition-colors disabled:opacity-60">
         ¿Eliminar?
       </button>
     )
   }
   return (
     <button type="button" onClick={() => setConfirming(true)}
-      className="text-[#7A9A8A] hover:text-[#E84434] transition-colors text-[16px] leading-none p-1">
+      className="text-[var(--fc-text-2)] hover:text-[var(--fc-danger)] transition-colors text-[16px] leading-none p-1">
       ×
     </button>
   )
@@ -351,7 +351,7 @@ function AssetCard({ asset, onClick }: {
 }) {
   return (
     <div
-      className="brujula-list-card glass rounded-xl p-3.5 cursor-pointer transition-colors hover:bg-white/[4%] active:bg-white/[6%] select-none"
+      className="brujula-list-card glass rounded-xl p-3.5 cursor-pointer transition-colors hover:bg-[var(--fc-surface-2)]%] active:bg-[var(--fc-surface-3)]%] select-none"
       onClick={onClick}
       role="button"
       tabIndex={0}
@@ -360,33 +360,33 @@ function AssetCard({ asset, onClick }: {
       <div className="flex gap-3 items-start">
         <div className="flex-1 min-w-0">
           <div className="brujula-card-badges flex items-center gap-2 mb-1 flex-wrap">
-            <span className="text-[13px] font-medium truncate" style={{ color: 'var(--text-primary)' }}>{asset.name}</span>
-            <span className="shrink-0 text-[10px] rounded-md px-1.5 py-0.5" style={{ background: 'rgba(255,255,255,0.08)', color: 'var(--text-secondary)' }}>
+            <span className="text-[13px] font-medium truncate" style={{ color: 'var(--fc-text)' }}>{asset.name}</span>
+            <span className="shrink-0 text-[10px] rounded-md px-1.5 py-0.5" style={{ background: 'var(--fc-surface-3)', color: 'var(--fc-text-2)' }}>
               {ASSET_TYPE_LABELS[asset.asset_type]}
             </span>
             {asset.is_liquid && (
-              <span className="shrink-0 text-[10px] rounded-md px-1.5 py-0.5" style={{ background: 'rgba(58,158,106,0.15)', color: 'var(--green-bright)' }}>Líquido</span>
+              <span className="shrink-0 text-[10px] rounded-md px-1.5 py-0.5" style={{ background: 'var(--fc-accent-soft)', color: 'var(--fc-accent-strong)' }}>Líquido</span>
             )}
             {asset.liquidity_kind && (
-              <span className="shrink-0 text-[10px] rounded-md px-1.5 py-0.5" style={{ background: 'rgba(58,158,106,0.15)', color: 'var(--green-bright)' }}>
+              <span className="shrink-0 text-[10px] rounded-md px-1.5 py-0.5" style={{ background: 'var(--fc-accent-soft)', color: 'var(--fc-accent-strong)' }}>
                 {asset.liquidity_kind === 'cash' ? 'Cash' : asset.institution ?? 'Banco'}
               </span>
             )}
             {asset.account_ownership === 'joint' && (
-              <span className="shrink-0 text-[10px] rounded-md px-1.5 py-0.5" style={{ background: 'rgba(58,158,106,0.15)', color: 'var(--green-bright)' }}>Mancomunada</span>
+              <span className="shrink-0 text-[10px] rounded-md px-1.5 py-0.5" style={{ background: 'var(--fc-accent-soft)', color: 'var(--fc-accent-strong)' }}>Mancomunada</span>
             )}
           </div>
-          <p className="font-mono text-[20px] font-semibold leading-tight" style={{ color: 'var(--text-primary)' }}>
+          <p className="font-mono text-[20px] font-semibold leading-tight" style={{ color: 'var(--fc-text)' }}>
             {fmtFull(asset.current_value, asset.currency)}
           </p>
           {asset.monthly_yield != null && asset.monthly_yield > 0 && (
-            <p className="text-[11px] mt-0.5" style={{ color: 'var(--text-secondary)' }}>
+            <p className="text-[11px] mt-0.5" style={{ color: 'var(--fc-text-2)' }}>
               +{fmtFull(asset.monthly_yield, asset.currency)}/mes
               {asset.annual_rate_pct != null && ` · ${asset.annual_rate_pct}% anual`}
             </p>
           )}
-          {asset.notes && <p className="text-[10px] mt-1 truncate" style={{ color: 'var(--text-secondary)' }}>{asset.notes}</p>}
-          {asset.registered_by_name && <p className="text-[10px] mt-1 truncate" style={{ color: 'var(--text-secondary)' }}>Registró {asset.registered_by_name}</p>}
+          {asset.notes && <p className="text-[10px] mt-1 truncate" style={{ color: 'var(--fc-text-2)' }}>{asset.notes}</p>}
+          {asset.registered_by_name && <p className="text-[10px] mt-1 truncate" style={{ color: 'var(--fc-text-2)' }}>Registró {asset.registered_by_name}</p>}
         </div>
         <Chevron />
       </div>
@@ -402,32 +402,32 @@ function BusinessCard({ business, onEdit, onDelete, pending }: {
   onDelete: () => void
   pending: boolean
 }) {
-  const statusColor = business.status === 'active' ? 'text-[#2E7D52] bg-[#EAF0EC]' : 'text-[#7A9A8A] bg-[#F5F7F6]'
+  const statusColor = business.status === 'active' ? 'text-[var(--fc-accent)] bg-[var(--fc-surface-2)]' : 'text-[var(--fc-text-2)] bg-[var(--fc-surface)]'
   return (
-    <div className="brujula-list-card bg-white border border-[#EAF0EC] rounded-xl p-3.5 flex gap-3 items-start">
+    <div className="brujula-list-card bg-[var(--fc-surface)] border border-[var(--fc-line)] rounded-xl p-3.5 flex gap-3 items-start">
       <div className="flex-1 min-w-0">
         <div className="brujula-card-badges flex items-center gap-2 mb-1 flex-wrap">
-          <span className="text-[13px] font-medium text-[#141F19] truncate">{business.name}</span>
-          <span className="shrink-0 text-[10px] bg-[#EAF0EC] text-[#7A9A8A] rounded-md px-1.5 py-0.5">
+          <span className="text-[13px] font-medium text-[var(--fc-text)] truncate">{business.name}</span>
+          <span className="shrink-0 text-[10px] bg-[var(--fc-surface-2)] text-[var(--fc-text-2)] rounded-md px-1.5 py-0.5">
             {BUSINESS_MODEL_LABELS[business.business_model]}
           </span>
           <span className={`shrink-0 text-[10px] rounded-md px-1.5 py-0.5 ${statusColor}`}>
             {BUSINESS_STATUS_LABELS[business.status]}
           </span>
           {business.is_passive && (
-            <span className="shrink-0 text-[10px] bg-[#EAF0EC] text-[#2E7D52] rounded-md px-1.5 py-0.5">Pasivo</span>
+            <span className="shrink-0 text-[10px] bg-[var(--fc-surface-2)] text-[var(--fc-accent)] rounded-md px-1.5 py-0.5">Pasivo</span>
           )}
         </div>
-        <p className="font-mono text-[20px] font-semibold text-[#141F19] leading-tight">
-          {fmtFull(business.monthly_net_profit, business.currency)}<span className="text-[12px] text-[#7A9A8A] font-normal">/mes</span>
+        <p className="font-mono text-[20px] font-semibold text-[var(--fc-text)] leading-tight">
+          {fmtFull(business.monthly_net_profit, business.currency)}<span className="text-[12px] text-[var(--fc-text-2)] font-normal">/mes</span>
         </p>
-        <p className="text-[11px] text-[#7A9A8A] mt-0.5">
+        <p className="text-[11px] text-[var(--fc-text-2)] mt-0.5">
           Reinv. {business.reinvestment_percentage}% · ×{business.sector_multiplier} sector
           {business.started_at && ` · desde ${business.started_at.slice(0, 7)}`}
         </p>
       </div>
       <div className="brujula-card-actions flex items-center gap-1 shrink-0">
-        <button onClick={onEdit} className="text-[12px] text-[#7A9A8A] hover:text-[#2E7D52] transition-colors px-1">
+        <button onClick={onEdit} className="text-[12px] text-[var(--fc-text-2)] hover:text-[var(--fc-accent)] transition-colors px-1">
           Editar
         </button>
         <DeleteBtn onConfirm={onDelete} pending={pending} />
@@ -448,7 +448,7 @@ function LiabilityCard({ liability, onClick }: {
 
   return (
     <div
-      className="brujula-list-card glass rounded-xl p-3.5 cursor-pointer transition-colors hover:bg-white/[4%] active:bg-white/[6%] select-none"
+      className="brujula-list-card glass rounded-xl p-3.5 cursor-pointer transition-colors hover:bg-[var(--fc-surface-2)]%] active:bg-[var(--fc-surface-3)]%] select-none"
       onClick={onClick}
       role="button"
       tabIndex={0}
@@ -457,36 +457,36 @@ function LiabilityCard({ liability, onClick }: {
       <div className="flex gap-3 items-start">
         <div className="flex-1 min-w-0">
           <div className="brujula-card-badges flex items-center gap-2 mb-1">
-            <span className="text-[13px] font-medium truncate" style={{ color: 'var(--text-primary)' }}>{liability.name}</span>
-            <span className="shrink-0 text-[10px] rounded-md px-1.5 py-0.5" style={{ background: 'rgba(232,68,52,0.15)', color: 'var(--text-red)' }}>
+            <span className="text-[13px] font-medium truncate" style={{ color: 'var(--fc-text)' }}>{liability.name}</span>
+            <span className="shrink-0 text-[10px] rounded-md px-1.5 py-0.5" style={{ background: 'var(--fc-danger-soft)', color: 'var(--fc-danger)' }}>
               {LIABILITY_TYPE_LABELS[liability.liability_type]}
             </span>
           </div>
-          <p className="font-mono text-[20px] font-semibold leading-tight" style={{ color: 'var(--text-red)' }}>
+          <p className="font-mono text-[20px] font-semibold leading-tight" style={{ color: 'var(--fc-danger)' }}>
             {fmtFull(liability.current_balance, liability.currency)}
           </p>
-          <p className="text-[11px] mt-0.5" style={{ color: 'var(--text-secondary)' }}>
+          <p className="text-[11px] mt-0.5" style={{ color: 'var(--fc-text-2)' }}>
             {liability.interest_rate_pct != null && `${liability.interest_rate_pct}% interés`}
             {liability.monthly_payment != null && ` · ${fmtFull(liability.monthly_payment, liability.currency)}/mes`}
           </p>
-          {liability.notes && <p className="text-[10px] mt-1 truncate" style={{ color: 'var(--text-secondary)' }}>{liability.notes}</p>}
-          {liability.registered_by_name && <p className="text-[10px] mt-1 truncate" style={{ color: 'var(--text-secondary)' }}>Registró {liability.registered_by_name}</p>}
+          {liability.notes && <p className="text-[10px] mt-1 truncate" style={{ color: 'var(--fc-text-2)' }}>{liability.notes}</p>}
+          {liability.registered_by_name && <p className="text-[10px] mt-1 truncate" style={{ color: 'var(--fc-text-2)' }}>Registró {liability.registered_by_name}</p>}
           {usage && (
             <div className="mt-3">
               <div className="flex items-center justify-between gap-2 mb-1">
-                <span className="text-[10px]" style={{ color: 'var(--text-secondary)' }}>
+                <span className="text-[10px]" style={{ color: 'var(--fc-text-2)' }}>
                   Uso {fmtFull(liability.current_balance, liability.currency)} de {fmtFull(liability.credit_limit ?? 0, liability.currency)}
                 </span>
-                <span className="font-mono text-[11px] font-semibold" style={{ color: 'var(--text-red)' }}>{usage.pct.toFixed(0)}%</span>
+                <span className="font-mono text-[11px] font-semibold" style={{ color: 'var(--fc-danger)' }}>{usage.pct.toFixed(0)}%</span>
               </div>
-              <div className="h-1.5 rounded-full bg-white/10 overflow-hidden">
-                <div className="h-full rounded-full bg-[#E84434] transition-all" style={{ width: `${Math.min(usage.pct, 100)}%` }} />
+              <div className="h-1.5 rounded-full bg-[var(--fc-surface-3)] overflow-hidden">
+                <div className="h-full rounded-full bg-[var(--fc-danger)] transition-all" style={{ width: `${Math.min(usage.pct, 100)}%` }} />
               </div>
-              <p className="text-[10px] mt-1" style={{ color: 'var(--text-secondary)' }}>Disponible: {fmtFull(usage.available, liability.currency)}</p>
+              <p className="text-[10px] mt-1" style={{ color: 'var(--fc-text-2)' }}>Disponible: {fmtFull(usage.available, liability.currency)}</p>
             </div>
           )}
           {liability.liability_type === 'credit_card' && !usage && (
-            <p className="text-[10px] mt-1.5" style={{ color: 'var(--text-secondary)' }}>Sin límite registrado · toca para editar</p>
+            <p className="text-[10px] mt-1.5" style={{ color: 'var(--fc-text-2)' }}>Sin límite registrado · toca para editar</p>
           )}
         </div>
         <Chevron />
@@ -511,12 +511,12 @@ function FreedomGoalRow({ goal, diasActuales, onEdit, onDelete, onToggle, pendin
 
   return (
     <div className="glass card"
-      style={{ borderColor: goal.is_completed ? 'rgba(46,125,82,0.3)' : 'rgba(255,255,255,0.09)' }}>
+      style={{ borderColor: goal.is_completed ? 'var(--fc-accent)' : 'var(--fc-surface-3)' }}>
       <div style={{ display: 'flex', gap: 10 }}>
         <button onClick={onToggle} disabled={pending} style={{
           width: 22, height: 22, borderRadius: '50%', flexShrink: 0, marginTop: 1,
-          border: `2px solid ${goal.is_completed ? 'var(--green)' : 'rgba(255,255,255,0.15)'}`,
-          background: goal.is_completed ? 'var(--green)' : 'transparent',
+          border: `2px solid ${goal.is_completed ? 'var(--fc-accent)' : 'var(--fc-line)'}`,
+          background: goal.is_completed ? 'var(--fc-accent)' : 'transparent',
           display: 'flex', alignItems: 'center', justifyContent: 'center',
           cursor: pending ? 'default' : 'pointer', padding: 0,
         }}>
@@ -529,11 +529,11 @@ function FreedomGoalRow({ goal, diasActuales, onEdit, onDelete, onToggle, pendin
 
         <div style={{ flex: 1, minWidth: 0 }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 4 }}>
-            <p style={{ fontSize: 13, fontWeight: 500, color: goal.is_completed ? 'var(--text-muted)' : 'var(--text-primary)', margin: 0, textDecoration: goal.is_completed ? 'line-through' : 'none', flex: 1, marginRight: 8, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+            <p style={{ fontSize: 13, fontWeight: 500, color: goal.is_completed ? 'var(--fc-text-3)' : 'var(--fc-text)', margin: 0, textDecoration: goal.is_completed ? 'line-through' : 'none', flex: 1, marginRight: 8, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
               {goal.label}
             </p>
             {goal.target_days != null && (
-              <span className="mono" style={{ fontSize: 12, fontWeight: 700, color: goal.is_completed ? 'var(--text-muted)' : 'var(--green)', flexShrink: 0 }}>
+              <span className="mono" style={{ fontSize: 12, fontWeight: 700, color: goal.is_completed ? 'var(--fc-text-3)' : 'var(--fc-accent)', flexShrink: 0 }}>
                 {goal.target_days}d
               </span>
             )}
@@ -541,12 +541,12 @@ function FreedomGoalRow({ goal, diasActuales, onEdit, onDelete, onToggle, pendin
 
           {progreso !== null && (
             <div className="prog-track" style={{ marginBottom: 8 }}>
-              <div className="prog-fill" style={{ width: `${progreso}%`, background: 'var(--green)' }} />
+              <div className="prog-fill" style={{ width: `${progreso}%`, background: 'var(--fc-accent)' }} />
             </div>
           )}
 
           <div style={{ display: 'flex', gap: 6, justifyContent: 'flex-end', alignItems: 'center' }}>
-            <button onClick={onEdit} style={{ fontSize: 10, color: 'var(--text-muted)', background: 'none', border: 'none', cursor: 'pointer', padding: '2px 4px', fontFamily: 'var(--font-sans)' }}>
+            <button onClick={onEdit} style={{ fontSize: 10, color: 'var(--fc-text-3)', background: 'none', border: 'none', cursor: 'pointer', padding: '2px 4px', fontFamily: 'var(--font-sans)' }}>
               Editar
             </button>
             <DeleteBtn onConfirm={onDelete} pending={pending} />
@@ -591,11 +591,11 @@ function AssetDetailModal({ asset, onClose, onEdit, onSaved }: {
 
   return (
     <div className="brujula-modal-backdrop fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/70 sm:px-4 backdrop-blur-sm">
-      <div className="brujula-modal-card w-full sm:max-w-md bg-[#0D1A12] sm:rounded-2xl shadow-xl border border-white/10 max-h-[90dvh] flex flex-col">
+      <div className="brujula-modal-card w-full sm:max-w-md bg-[var(--fc-bg)] sm:rounded-2xl shadow-xl border border-[var(--fc-line)] max-h-[90dvh] flex flex-col">
 
         {/* Drag handle — mobile only */}
         <div className="sm:hidden flex justify-center pt-2.5 pb-0.5 shrink-0">
-          <div style={{ width: 36, height: 4, borderRadius: 2, background: 'rgba(255,255,255,0.18)' }} />
+          <div style={{ width: 36, height: 4, borderRadius: 2, background: 'var(--fc-line-strong)' }} />
         </div>
 
         {/* ── Header ── */}
@@ -603,30 +603,30 @@ function AssetDetailModal({ asset, onClose, onEdit, onSaved }: {
           <div className="flex items-start justify-between gap-3 mb-4">
             <div className="min-w-0">
               <div className="flex items-center gap-2 mb-1 flex-wrap">
-                <h2 className="text-[15px] font-semibold text-white truncate">{asset.name}</h2>
-                <span className="shrink-0 text-[10px] rounded-md px-1.5 py-0.5" style={{ background: 'rgba(255,255,255,0.08)', color: 'var(--text-secondary)' }}>
+                <h2 className="text-[15px] font-semibold text-[var(--fc-text)] truncate">{asset.name}</h2>
+                <span className="shrink-0 text-[10px] rounded-md px-1.5 py-0.5" style={{ background: 'var(--fc-surface-3)', color: 'var(--fc-text-2)' }}>
                   {ASSET_TYPE_LABELS[asset.asset_type]}
                 </span>
                 {asset.is_liquid && (
-                  <span className="shrink-0 text-[10px] rounded-md px-1.5 py-0.5" style={{ background: 'rgba(58,158,106,0.15)', color: 'var(--green-bright)' }}>Líquido</span>
+                  <span className="shrink-0 text-[10px] rounded-md px-1.5 py-0.5" style={{ background: 'var(--fc-accent-soft)', color: 'var(--fc-accent-strong)' }}>Líquido</span>
                 )}
                 {asset.account_ownership === 'joint' && (
-                  <span className="shrink-0 text-[10px] rounded-md px-1.5 py-0.5" style={{ background: 'rgba(58,158,106,0.15)', color: 'var(--green-bright)' }}>Mancomunada</span>
+                  <span className="shrink-0 text-[10px] rounded-md px-1.5 py-0.5" style={{ background: 'var(--fc-accent-soft)', color: 'var(--fc-accent-strong)' }}>Mancomunada</span>
                 )}
               </div>
               {asset.institution && (
-                <p className="text-[11px] text-[#7A9A8A]">{asset.institution}</p>
+                <p className="text-[11px] text-[var(--fc-text-2)]">{asset.institution}</p>
               )}
             </div>
-            <button onClick={onClose} className="flex items-center justify-center w-9 h-9 rounded-full text-[#7A9A8A] hover:text-white transition-colors text-xl shrink-0" style={{ background: 'rgba(255,255,255,0.06)' }}>×</button>
+            <button onClick={onClose} className="flex items-center justify-center w-9 h-9 rounded-full text-[var(--fc-text-2)] hover:text-[var(--fc-text)] transition-colors text-xl shrink-0" style={{ background: 'var(--fc-surface-2)' }}>×</button>
           </div>
 
           {/* Valor */}
-          <div className="rounded-xl p-3 mb-4" style={{ background: 'rgba(93,202,165,0.10)', border: '1px solid rgba(93,202,165,0.20)' }}>
-            <p className="text-[10px] uppercase tracking-widest text-[#5DCAA5] mb-0.5">Valor actual</p>
-            <p className="font-mono text-[24px] font-semibold text-white leading-tight">{fmtFull(asset.current_value, asset.currency)}</p>
+          <div className="rounded-xl p-3 mb-4" style={{ background: 'var(--fc-accent-soft)', border: '1px solid var(--fc-accent)' }}>
+            <p className="text-[10px] uppercase tracking-widest text-[var(--fc-accent-strong)] mb-0.5">Valor actual</p>
+            <p className="font-mono text-[24px] font-semibold text-[var(--fc-text)] leading-tight">{fmtFull(asset.current_value, asset.currency)}</p>
             {asset.monthly_yield != null && asset.monthly_yield > 0 && (
-              <p className="text-[11px] text-[#5DCAA5] mt-1">
+              <p className="text-[11px] text-[var(--fc-accent-strong)] mt-1">
                 +{fmtFull(asset.monthly_yield, asset.currency)}/mes
                 {asset.annual_rate_pct != null && ` · ${asset.annual_rate_pct}% anual`}
               </p>
@@ -635,7 +635,7 @@ function AssetDetailModal({ asset, onClose, onEdit, onSaved }: {
 
           {/* Detalles extras */}
           {(asset.ticker_symbol || asset.quantity != null || asset.notes || asset.registered_by_name) && (
-            <div className="space-y-1 mb-4 text-[11px] text-[#7A9A8A]">
+            <div className="space-y-1 mb-4 text-[11px] text-[var(--fc-text-2)]">
               {asset.ticker_symbol && asset.quantity != null && (
                 <p>{asset.quantity} unidades · {asset.ticker_symbol}</p>
               )}
@@ -645,35 +645,35 @@ function AssetDetailModal({ asset, onClose, onEdit, onSaved }: {
           )}
 
           {isLiquid && (
-            <p className="text-[10px] uppercase tracking-widest mb-2" style={{ color: 'var(--green-bright)', opacity: 0.7 }}>Movimientos</p>
+            <p className="text-[10px] uppercase tracking-widest mb-2" style={{ color: 'var(--fc-accent-strong)', opacity: 0.7 }}>Movimientos</p>
           )}
         </div>
 
         {/* ── Movimientos (solo cuentas líquidas) ── */}
         {isLiquid ? (
           <div className="flex-1 overflow-y-auto px-4 pb-4 sm:px-6 min-h-0">
-            {loading && <p className="text-[13px] text-[#7A9A8A] py-6 text-center">Cargando movimientos…</p>}
-            {!loading && histError && <p className="text-[13px] text-[#E84434] py-6 text-center">{histError}</p>}
+            {loading && <p className="text-[13px] text-[var(--fc-text-2)] py-6 text-center">Cargando movimientos…</p>}
+            {!loading && histError && <p className="text-[13px] text-[var(--fc-danger)] py-6 text-center">{histError}</p>}
             {!loading && !histError && items.length === 0 && (
-              <p className="text-[13px] text-[#7A9A8A] py-6 text-center">Sin movimientos registrados.</p>
+              <p className="text-[13px] text-[var(--fc-text-2)] py-6 text-center">Sin movimientos registrados.</p>
             )}
             {!loading && !histError && items.length > 0 && (
               <div className="space-y-2">
                 {items.map(item => (
-                  <div key={item.id} className="rounded-xl border border-white/10 bg-white/[3%] p-3">
+                  <div key={item.id} className="rounded-xl border border-[var(--fc-line)] bg-[var(--fc-surface-2)]%] p-3">
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0">
-                        <p className="text-[13px] font-medium text-white">
+                        <p className="text-[13px] font-medium text-[var(--fc-text)]">
                           {MOVEMENT_LABELS[item.movement_type] ?? item.movement_type}
                         </p>
-                        <p className="text-[11px] text-[#7A9A8A]">
+                        <p className="text-[11px] text-[var(--fc-text-2)]">
                           {fmtIsoDate(item.created_at)}
                           {item.registered_by_name && ` · ${item.registered_by_name}`}
                         </p>
-                        {item.notes && <p className="text-[11px] text-[#7A9A8A] mt-0.5 truncate">{item.notes}</p>}
+                        {item.notes && <p className="text-[11px] text-[var(--fc-text-2)] mt-0.5 truncate">{item.notes}</p>}
                       </div>
-                      <p className={`font-mono text-[14px] font-semibold shrink-0 ${item.amount >= 0 ? 'text-[#3A9E6A]' : ''}`}
-                        style={item.amount < 0 ? { color: 'var(--text-red)' } : undefined}>
+                      <p className={`font-mono text-[14px] font-semibold shrink-0 ${item.amount >= 0 ? 'text-[var(--fc-accent-strong)]' : ''}`}
+                        style={item.amount < 0 ? { color: 'var(--fc-danger)' } : undefined}>
                         {item.amount >= 0 ? '+' : ''}{fmtFull(item.amount, item.currency)}
                       </p>
                     </div>
@@ -687,22 +687,22 @@ function AssetDetailModal({ asset, onClose, onEdit, onSaved }: {
         )}
 
         {/* ── Footer ── */}
-        <div className="shrink-0 px-4 pt-3 sm:px-6 sm:pt-4 flex gap-2 items-center border-t border-white/[6%]"
+        <div className="shrink-0 px-4 pt-3 sm:px-6 sm:pt-4 flex gap-2 items-center border-t border-[var(--fc-line)]%]"
           style={{ paddingBottom: 'max(20px, env(safe-area-inset-bottom, 20px))' }}>
           {confirming ? (
             <button type="button" onClick={handleDelete} disabled={deletePending}
-              className="py-2.5 px-4 rounded-xl bg-[#E84434] text-white text-[13px] font-medium disabled:opacity-60 transition-colors">
+              className="py-2.5 px-4 rounded-xl bg-[var(--fc-danger)] text-[var(--fc-danger-ink)] text-[13px] font-medium disabled:opacity-60 transition-colors">
               {deletePending ? 'Eliminando…' : '¿Confirmar?'}
             </button>
           ) : (
             <button type="button" onClick={() => setConfirming(true)}
-              className="py-2.5 px-4 rounded-xl border border-white/10 text-[13px] font-medium text-[#7A9A8A] hover:text-[#E84434] transition-colors">
+              className="py-2.5 px-4 rounded-xl border border-[var(--fc-line)] text-[13px] font-medium text-[var(--fc-text-2)] hover:text-[var(--fc-danger)] transition-colors">
               Eliminar
             </button>
           )}
           <div className="flex-1" />
           <button type="button" onClick={onEdit}
-            className="py-2.5 px-5 rounded-xl bg-[#2E7D52] text-white text-[13px] font-medium hover:bg-[#3A9E6A] transition-colors">
+            className="py-2.5 px-5 rounded-xl bg-[var(--fc-accent)] text-[var(--fc-accent-ink)] text-[13px] font-medium hover:bg-[var(--fc-accent)] transition-colors">
             Editar
           </button>
         </div>
@@ -750,11 +750,11 @@ function LiabilityDetailModal({ liability, onClose }: {
 
   return (
     <div className="brujula-modal-backdrop fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/70 sm:px-4 backdrop-blur-sm">
-      <div className="brujula-modal-card w-full sm:max-w-md bg-[#0D1A12] sm:rounded-2xl shadow-xl border border-white/10 max-h-[90dvh] flex flex-col">
+      <div className="brujula-modal-card w-full sm:max-w-md bg-[var(--fc-bg)] sm:rounded-2xl shadow-xl border border-[var(--fc-line)] max-h-[90dvh] flex flex-col">
 
         {/* Drag handle — mobile only */}
         <div className="sm:hidden flex justify-center pt-2.5 pb-0.5 shrink-0">
-          <div style={{ width: 36, height: 4, borderRadius: 2, background: 'rgba(255,255,255,0.18)' }} />
+          <div style={{ width: 36, height: 4, borderRadius: 2, background: 'var(--fc-line-strong)' }} />
         </div>
 
         {/* ── Header ── */}
@@ -762,82 +762,82 @@ function LiabilityDetailModal({ liability, onClose }: {
           <div className="flex items-start justify-between gap-3 mb-4">
             <div className="min-w-0">
               <div className="flex items-center gap-2 mb-0.5 flex-wrap">
-                <h2 className="text-[15px] font-semibold text-white truncate">{liability.name}</h2>
-                <span className="shrink-0 text-[10px] rounded-md px-1.5 py-0.5" style={{ background: 'rgba(232,68,52,0.15)', color: 'var(--text-red)' }}>
+                <h2 className="text-[15px] font-semibold text-[var(--fc-text)] truncate">{liability.name}</h2>
+                <span className="shrink-0 text-[10px] rounded-md px-1.5 py-0.5" style={{ background: 'var(--fc-danger-soft)', color: 'var(--fc-danger)' }}>
                   {LIABILITY_TYPE_LABELS[liability.liability_type]}
                 </span>
               </div>
               {liability.registered_by_name && (
-                <p className="text-[11px] text-[#7A9A8A]">Registró {liability.registered_by_name}</p>
+                <p className="text-[11px] text-[var(--fc-text-2)]">Registró {liability.registered_by_name}</p>
               )}
             </div>
-            <button onClick={onClose} className="flex items-center justify-center w-9 h-9 rounded-full text-[#7A9A8A] hover:text-white transition-colors text-xl shrink-0" style={{ background: 'rgba(255,255,255,0.06)' }}>×</button>
+            <button onClick={onClose} className="flex items-center justify-center w-9 h-9 rounded-full text-[var(--fc-text-2)] hover:text-[var(--fc-text)] transition-colors text-xl shrink-0" style={{ background: 'var(--fc-surface-2)' }}>×</button>
           </div>
 
           {/* CC Summary */}
           {isCC && (
             <>
               <div className="grid grid-cols-1 gap-2 mb-3 min-[380px]:grid-cols-3">
-                <div className="rounded-xl p-3" style={{ background: 'rgba(232,68,52,0.15)', border: '1px solid rgba(232,68,52,0.20)' }}>
-                  <p className="text-[10px] uppercase tracking-widest text-[#E84434] mb-0.5">Deuda actual</p>
-                  <p className="font-mono text-[16px] font-semibold leading-tight" style={{ color: 'var(--text-red)' }}>
+                <div className="rounded-xl p-3" style={{ background: 'var(--fc-danger-soft)', border: '1px solid var(--fc-danger)' }}>
+                  <p className="text-[10px] uppercase tracking-widest text-[var(--fc-danger)] mb-0.5">Deuda actual</p>
+                  <p className="font-mono text-[16px] font-semibold leading-tight" style={{ color: 'var(--fc-danger)' }}>
                     {fmtFull(liability.current_balance, liability.currency)}
                   </p>
                 </div>
-                <div className="rounded-xl p-3" style={{ background: 'rgba(232,68,52,0.15)', border: '1px solid rgba(232,68,52,0.20)' }}>
-                  <p className="text-[10px] uppercase tracking-widest text-[#E84434] mb-0.5">Gastos</p>
-                  <p className="font-mono text-[16px] font-semibold leading-tight" style={{ color: 'var(--text-red)' }}>
+                <div className="rounded-xl p-3" style={{ background: 'var(--fc-danger-soft)', border: '1px solid var(--fc-danger)' }}>
+                  <p className="text-[10px] uppercase tracking-widest text-[var(--fc-danger)] mb-0.5">Gastos</p>
+                  <p className="font-mono text-[16px] font-semibold leading-tight" style={{ color: 'var(--fc-danger)' }}>
                     {fmtFull(expenseTotal, liability.currency)}
                   </p>
                 </div>
-                <div className="rounded-xl p-3" style={{ background: 'rgba(46,125,82,0.15)', border: '1px solid rgba(46,125,82,0.25)' }}>
-                  <p className="text-[10px] uppercase tracking-widest mb-0.5" style={{ color: 'var(--green-bright)' }}>Pagos</p>
-                  <p className="font-mono text-[16px] font-semibold leading-tight text-white">
+                <div className="rounded-xl p-3" style={{ background: 'var(--fc-accent-soft)', border: '1px solid var(--fc-accent)' }}>
+                  <p className="text-[10px] uppercase tracking-widest mb-0.5" style={{ color: 'var(--fc-accent-strong)' }}>Pagos</p>
+                  <p className="font-mono text-[16px] font-semibold leading-tight text-[var(--fc-text)]">
                     {fmtFull(paymentTotal, liability.currency)}
                   </p>
                 </div>
               </div>
               {usage ? (
-                <div className="rounded-xl border border-white/10 bg-white/[4%] p-3 mb-3">
+                <div className="rounded-xl border border-[var(--fc-line)] bg-[var(--fc-surface-2)]%] p-3 mb-3">
                   <div className="flex items-center justify-between gap-3 mb-1.5">
-                    <p className="text-[10px] uppercase tracking-widest text-[#7A9A8A]">Uso del límite</p>
-                    <p className="font-mono text-[13px] font-semibold text-[#E84434]">{usage.pct.toFixed(0)}%</p>
+                    <p className="text-[10px] uppercase tracking-widest text-[var(--fc-text-2)]">Uso del límite</p>
+                    <p className="font-mono text-[13px] font-semibold text-[var(--fc-danger)]">{usage.pct.toFixed(0)}%</p>
                   </div>
-                  <div className="h-2 rounded-full bg-white/10 overflow-hidden">
-                    <div className="h-full rounded-full bg-[#E84434] transition-all" style={{ width: `${Math.min(usage.pct, 100)}%` }} />
+                  <div className="h-2 rounded-full bg-[var(--fc-surface-3)] overflow-hidden">
+                    <div className="h-full rounded-full bg-[var(--fc-danger)] transition-all" style={{ width: `${Math.min(usage.pct, 100)}%` }} />
                   </div>
-                  <div className="mt-2 flex items-center justify-between gap-3 text-[11px] text-[#7A9A8A]">
+                  <div className="mt-2 flex items-center justify-between gap-3 text-[11px] text-[var(--fc-text-2)]">
                     <span>Límite {fmtFull(liability.credit_limit ?? 0, liability.currency)}</span>
                     <span>Disponible {fmtFull(usage.available, liability.currency)}</span>
                   </div>
                 </div>
               ) : (
-                <div className="rounded-xl border border-white/10 bg-white/[4%] p-3 mb-3">
-                  <p className="text-[10px] uppercase tracking-widest text-[#7A9A8A]">Límite no registrado</p>
-                  <p className="text-[11px] text-white/50 mt-1">Editá el pasivo para agregar el límite y ver el porcentaje de uso.</p>
+                <div className="rounded-xl border border-[var(--fc-line)] bg-[var(--fc-surface-2)]%] p-3 mb-3">
+                  <p className="text-[10px] uppercase tracking-widest text-[var(--fc-text-2)]">Límite no registrado</p>
+                  <p className="text-[11px] text-[var(--fc-text-2)] mt-1">Editá el pasivo para agregar el límite y ver el porcentaje de uso.</p>
                 </div>
               )}
-              <p className="text-[10px] uppercase tracking-widest text-[#7A9A8A] mb-2">Historial</p>
+              <p className="text-[10px] uppercase tracking-widest text-[var(--fc-text-2)] mb-2">Historial</p>
             </>
           )}
 
           {/* Non-CC balance */}
           {!isCC && (
             <>
-              <div className="rounded-xl p-3 mb-4" style={{ background: 'rgba(232,68,52,0.10)', border: '1px solid rgba(232,68,52,0.20)' }}>
-                <p className="text-[10px] uppercase tracking-widest text-[#E84434] mb-0.5">Deuda actual</p>
-                <p className="font-mono text-[24px] font-semibold leading-tight" style={{ color: 'var(--text-red)' }}>
+              <div className="rounded-xl p-3 mb-4" style={{ background: 'var(--fc-danger-soft)', border: '1px solid var(--fc-danger)' }}>
+                <p className="text-[10px] uppercase tracking-widest text-[var(--fc-danger)] mb-0.5">Deuda actual</p>
+                <p className="font-mono text-[24px] font-semibold leading-tight" style={{ color: 'var(--fc-danger)' }}>
                   {fmtFull(liability.current_balance, liability.currency)}
                 </p>
                 {(liability.interest_rate_pct != null || liability.monthly_payment != null) && (
-                  <p className="text-[11px] text-[#7A9A8A] mt-1">
+                  <p className="text-[11px] text-[var(--fc-text-2)] mt-1">
                     {liability.interest_rate_pct != null && `${liability.interest_rate_pct}% interés`}
                     {liability.monthly_payment != null && ` · ${fmtFull(liability.monthly_payment, liability.currency)}/mes`}
                   </p>
                 )}
               </div>
-              {liability.notes && <p className="text-[11px] text-[#7A9A8A] mb-3">{liability.notes}</p>}
-              <p className="text-[10px] uppercase tracking-widest text-[#7A9A8A] mb-2">Pagos registrados</p>
+              {liability.notes && <p className="text-[11px] text-[var(--fc-text-2)] mb-3">{liability.notes}</p>}
+              <p className="text-[10px] uppercase tracking-widest text-[var(--fc-text-2)] mb-2">Pagos registrados</p>
             </>
           )}
         </div>
@@ -845,44 +845,44 @@ function LiabilityDetailModal({ liability, onClose }: {
         {/* ── Contenido scrolleable ── */}
         <div className="flex-1 overflow-y-auto px-4 pb-4 sm:px-6 min-h-0">
             <>
-              {loading && <p className="text-[13px] text-[#7A9A8A] py-6 text-center">Cargando historial…</p>}
-              {!loading && histError && <p className="text-[13px] text-[#E84434] py-6 text-center">{histError}</p>}
+              {loading && <p className="text-[13px] text-[var(--fc-text-2)] py-6 text-center">Cargando historial…</p>}
+              {!loading && histError && <p className="text-[13px] text-[var(--fc-danger)] py-6 text-center">{histError}</p>}
 
               {/* CC history */}
               {isCC && !loading && !histError && ccItems.length === 0 && (
-                <p className="text-[13px] text-[#7A9A8A] py-6 text-center">Sin gastos registrados con esta tarjeta.</p>
+                <p className="text-[13px] text-[var(--fc-text-2)] py-6 text-center">Sin gastos registrados con esta tarjeta.</p>
               )}
               {isCC && !loading && !histError && ccItems.length > 0 && (
                 <div className="space-y-2">
                   {ccItems.map(item => (
-                    <div key={item.id} className="rounded-xl border border-white/10 bg-white/[3%] p-3">
+                    <div key={item.id} className="rounded-xl border border-[var(--fc-line)] bg-[var(--fc-surface-2)]%] p-3">
                       <div className="flex items-start justify-between gap-3">
                         <div className="min-w-0">
                           <div className="flex items-center gap-2 mb-1">
                             {item.kind === 'expense' ? (
-                              <span className="h-2 w-2 rounded-full shrink-0" style={{ background: item.category_color ?? '#7A9A8A' }} />
+                              <span className="h-2 w-2 rounded-full shrink-0" style={{ background: item.category_color ?? 'var(--fc-surface-2)' }} />
                             ) : (
-                              <span className="h-2 w-2 rounded-full shrink-0" style={{ background: item.kind === 'adjustment' ? '#C69B30' : '#3A9E6A' }} />
+                              <span className="h-2 w-2 rounded-full shrink-0" style={{ background: item.kind === 'adjustment' ? 'var(--fc-warn)' : 'var(--fc-accent)' }} />
                             )}
-                            <p className="text-[13px] font-medium text-white truncate">
+                            <p className="text-[13px] font-medium text-[var(--fc-text)] truncate">
                               {item.kind === 'expense' ? (item.category_name ?? 'Sin categoría') : item.kind === 'adjustment' ? 'Ajuste de saldo' : 'Pago realizado'}
                             </p>
                             {item.kind === 'payment' && (
-                              <span className="shrink-0 text-[10px] rounded-md px-1.5 py-0.5" style={{ background: 'rgba(46,125,82,0.25)', color: '#3A9E6A' }}>Pago</span>
+                              <span className="shrink-0 text-[10px] rounded-md px-1.5 py-0.5" style={{ background: 'var(--fc-accent-soft)', color: 'var(--fc-accent-strong)' }}>Pago</span>
                             )}
                             {item.kind === 'adjustment' && (
-                              <span className="shrink-0 text-[10px] rounded-md px-1.5 py-0.5" style={{ background: 'rgba(198,155,48,0.20)', color: '#C69B30' }}>Ajuste</span>
+                              <span className="shrink-0 text-[10px] rounded-md px-1.5 py-0.5" style={{ background: 'var(--fc-warn-soft)', color: 'var(--fc-warn)' }}>Ajuste</span>
                             )}
                           </div>
-                          <p className="text-[11px] text-[#7A9A8A]">
+                          <p className="text-[11px] text-[var(--fc-text-2)]">
                             {fmtDate(item.transaction_date)}
                             {item.registered_by_name ? ` · ${item.registered_by_name}` : ''}
                             {item.kind === 'payment' && item.source_account_name && ` · desde ${item.source_account_name}`}
                           </p>
-                          {item.notes && <p className="text-[11px] text-[#7A9A8A] mt-1 truncate">{item.notes}</p>}
+                          {item.notes && <p className="text-[11px] text-[var(--fc-text-2)] mt-1 truncate">{item.notes}</p>}
                         </div>
-                        <p className={`font-mono text-[14px] font-semibold shrink-0 ${item.kind === 'payment' ? 'text-[#3A9E6A]' : item.kind === 'adjustment' ? 'text-[#C69B30]' : ''}`}
-                          style={item.kind === 'expense' ? { color: 'var(--text-red)' } : undefined}>
+                        <p className={`font-mono text-[14px] font-semibold shrink-0 ${item.kind === 'payment' ? 'text-[var(--fc-accent-strong)]' : item.kind === 'adjustment' ? 'text-[var(--fc-warn)]' : ''}`}
+                          style={item.kind === 'expense' ? { color: 'var(--fc-danger)' } : undefined}>
                           {item.kind === 'payment' ? `-${fmtFull(item.amount, item.currency)}` : fmtFull(item.amount, item.currency)}
                         </p>
                       </div>
@@ -893,23 +893,23 @@ function LiabilityDetailModal({ liability, onClose }: {
 
               {/* Non-CC payment history */}
               {!isCC && !loading && !histError && payItems.length === 0 && (
-                <p className="text-[13px] text-[#7A9A8A] py-6 text-center">Sin pagos registrados.</p>
+                <p className="text-[13px] text-[var(--fc-text-2)] py-6 text-center">Sin pagos registrados.</p>
               )}
               {!isCC && !loading && !histError && payItems.length > 0 && (
                 <div className="space-y-2">
                   {payItems.map(item => (
-                    <div key={item.id} className="rounded-xl border border-white/10 bg-white/[3%] p-3">
+                    <div key={item.id} className="rounded-xl border border-[var(--fc-line)] bg-[var(--fc-surface-2)]%] p-3">
                       <div className="flex items-start justify-between gap-3">
                         <div className="min-w-0">
-                          <p className="text-[13px] font-medium text-white">Pago realizado</p>
-                          <p className="text-[11px] text-[#7A9A8A]">
+                          <p className="text-[13px] font-medium text-[var(--fc-text)]">Pago realizado</p>
+                          <p className="text-[11px] text-[var(--fc-text-2)]">
                             {fmtIsoDate(item.created_at)}
                             {item.source_account_name && ` · desde ${item.source_account_name}`}
                             {item.registered_by_name && ` · ${item.registered_by_name}`}
                           </p>
-                          {item.notes && <p className="text-[11px] text-[#7A9A8A] mt-0.5 truncate">{item.notes}</p>}
+                          {item.notes && <p className="text-[11px] text-[var(--fc-text-2)] mt-0.5 truncate">{item.notes}</p>}
                         </div>
-                        <p className="font-mono text-[14px] font-semibold shrink-0 text-[#3A9E6A]">
+                        <p className="font-mono text-[14px] font-semibold shrink-0 text-[var(--fc-accent-strong)]">
                           -{fmtFull(item.amount, item.currency)}
                         </p>
                       </div>
@@ -921,11 +921,11 @@ function LiabilityDetailModal({ liability, onClose }: {
         </div>
 
         {/* ── Footer: sin acciones. Modo análisis. ── */}
-        <div className="shrink-0 px-4 pt-3 sm:px-6 sm:pt-4 border-t border-white/[6%]"
+        <div className="shrink-0 px-4 pt-3 sm:px-6 sm:pt-4 border-t border-[var(--fc-line)]%]"
           style={{ paddingBottom: 'max(20px, env(safe-area-inset-bottom, 20px))' }}>
           <div className="flex justify-end">
             <Link href="/home"
-              className="py-2.5 px-4 rounded-xl border border-white/10 text-[13px] font-medium text-[#7A9A8A] hover:text-white transition-colors">
+              className="py-2.5 px-4 rounded-xl border border-[var(--fc-line)] text-[13px] font-medium text-[var(--fc-text-2)] hover:text-[var(--fc-text)] transition-colors">
               Pagar o editar desde Home →
             </Link>
           </div>
@@ -1013,7 +1013,7 @@ export function BrujulaClient({ data }: BrujulaClientProps) {
         {/* Patrimonio neto */}
         <div style={{ textAlign: 'center', marginBottom: 12 }}>
           <div className="section-label">Patrimonio neto</div>
-          <div className="mono glow-green" style={{ fontSize: 'clamp(20px, 7.5vw, 30px)', fontWeight: 700, color: netWorth >= 0 ? 'var(--green-bright)' : 'var(--text-red)', lineHeight: 1.1, marginTop: 3 }}>
+          <div className="mono glow-green" style={{ fontSize: 'clamp(20px, 7.5vw, 30px)', fontWeight: 700, color: netWorth >= 0 ? 'var(--fc-accent-strong)' : 'var(--fc-danger)', lineHeight: 1.1, marginTop: 3 }}>
             {netWorth < 0 ? '-' : ''}{fmt(Math.abs(netWorth))}
           </div>
         </div>
@@ -1022,15 +1022,15 @@ export function BrujulaClient({ data }: BrujulaClientProps) {
         <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 14 }}>
           <div>
             <div className="section-label">Activos</div>
-            <div className="mono" style={{ fontSize: 13, fontWeight: 600, color: 'var(--text-primary)', marginTop: 2 }}>{fmt(totalAssets)}</div>
+            <div className="mono" style={{ fontSize: 13, fontWeight: 600, color: 'var(--fc-text)', marginTop: 2 }}>{fmt(totalAssets)}</div>
           </div>
           <div style={{ textAlign: 'center' }}>
             <div className="section-label">Libertad</div>
-            <div className="mono" style={{ fontSize: 13, fontWeight: 600, color: 'var(--green-bright)', marginTop: 2 }}>{fmtDias(diasLibertad)}</div>
+            <div className="mono" style={{ fontSize: 13, fontWeight: 600, color: 'var(--fc-accent-strong)', marginTop: 2 }}>{fmtDias(diasLibertad)}</div>
           </div>
           <div style={{ textAlign: 'right' }}>
             <div className="section-label">Pasivos</div>
-            <div className="mono" style={{ fontSize: 13, fontWeight: 600, color: 'var(--text-red)', marginTop: 2 }}>{fmt(totalLiabilities)}</div>
+            <div className="mono" style={{ fontSize: 13, fontWeight: 600, color: 'var(--fc-danger)', marginTop: 2 }}>{fmt(totalLiabilities)}</div>
           </div>
         </div>
 
@@ -1050,7 +1050,7 @@ export function BrujulaClient({ data }: BrujulaClientProps) {
           </div>
           {assets.length === 0 ? (
             <div className="glass" style={{ padding: '12px 14px', textAlign: 'center' }}>
-              <p style={{ fontSize: 11, color: 'var(--text-muted)', margin: 0 }}>Sin activos</p>
+              <p style={{ fontSize: 11, color: 'var(--fc-text-3)', margin: 0 }}>Sin activos</p>
             </div>
           ) : (
             <div className="glass balance-col-list" style={{ padding: '4px 12px' }}>
@@ -1081,7 +1081,7 @@ export function BrujulaClient({ data }: BrujulaClientProps) {
           </div>
           {liabilities.length === 0 ? (
             <div className="glass" style={{ padding: '12px 14px', textAlign: 'center' }}>
-              <p style={{ fontSize: 11, color: 'var(--text-muted)', margin: 0 }}>Sin pasivos</p>
+              <p style={{ fontSize: 11, color: 'var(--fc-text-3)', margin: 0 }}>Sin pasivos</p>
             </div>
           ) : (
             <div className="glass balance-col-list" style={{ padding: '4px 12px' }}>
@@ -1106,9 +1106,9 @@ export function BrujulaClient({ data }: BrujulaClientProps) {
         {businesses.length === 0 ? (
           <button onClick={() => setModal({ type: 'business_new' })} style={{
             width: '100%', background: 'transparent',
-            border: '1px dashed rgba(255,255,255,0.12)',
+            border: '1px dashed var(--fc-line)',
             borderRadius: 10, padding: '9px',
-            color: 'var(--text-muted)', fontFamily: 'var(--font-sans)', fontSize: 11, cursor: 'pointer',
+            color: 'var(--fc-text-3)', fontFamily: 'var(--font-sans)', fontSize: 11, cursor: 'pointer',
           }}>
             + Registrar negocio
           </button>
@@ -1140,10 +1140,10 @@ export function BrujulaClient({ data }: BrujulaClientProps) {
         {diasLibertad > 0 && (
           <div className="glass" style={{ padding: '12px 14px', marginBottom: 12, display: 'flex', alignItems: 'center', gap: 12 }}>
             <div style={{ textAlign: 'center', flexShrink: 0 }}>
-              <p className="mono" style={{ fontSize: 22, fontWeight: 700, color: 'var(--green-bright)', lineHeight: 1, margin: 0 }}>{fmtDias(diasLibertad)}</p>
+              <p className="mono" style={{ fontSize: 22, fontWeight: 700, color: 'var(--fc-accent-strong)', lineHeight: 1, margin: 0 }}>{fmtDias(diasLibertad)}</p>
               <div className="section-label" style={{ marginTop: 3 }}>días actuales</div>
             </div>
-            <p style={{ fontSize: 11, color: 'var(--text-secondary)', margin: 0, lineHeight: 1.5 }}>
+            <p style={{ fontSize: 11, color: 'var(--fc-text-2)', margin: 0, lineHeight: 1.5 }}>
               {fmt(ingresoPasivo)}/mes cubre {diasLibertad.toFixed(0)} días sin trabajar
             </p>
           </div>
@@ -1151,7 +1151,7 @@ export function BrujulaClient({ data }: BrujulaClientProps) {
 
         {freedom_goals.length === 0 ? (
           <div className="glass" style={{ padding: '16px', textAlign: 'center' }}>
-            <p style={{ fontSize: 13, color: 'var(--text-muted)', margin: '0 0 8px' }}>Sin metas definidas</p>
+            <p style={{ fontSize: 13, color: 'var(--fc-text-3)', margin: '0 0 8px' }}>Sin metas definidas</p>
             <button className="ghost-btn" onClick={() => setModal({ type: 'goal_new' })}>+ Agregar meta</button>
           </div>
         ) : (
@@ -1172,7 +1172,12 @@ export function BrujulaClient({ data }: BrujulaClientProps) {
         <AssetModal onClose={() => setModal(null)} onSaved={refresh} />
       )}
       {modal?.type === 'asset_edit' && (
-        <AssetModal asset={modal.asset} onClose={() => setModal(null)} onSaved={refresh} />
+        <AssetModal
+          asset={modal.asset}
+          onClose={() => setModal(null)}
+          onSaved={refresh}
+          onDeleted={async () => { await deleteAsset(modal.asset.id); router.refresh() }}
+        />
       )}
       {modal?.type === 'asset_detail' && (
         <AssetDetailModal

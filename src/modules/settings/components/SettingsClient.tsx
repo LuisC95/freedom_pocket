@@ -21,7 +21,7 @@ function getInitials(name: string | null): string {
 function ChevronRight() {
   return (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"
-      style={{ width: 14, height: 14, color: 'var(--text-muted)', flexShrink: 0 }}>
+      style={{ width: 14, height: 14, color: 'var(--fc-text-3)', flexShrink: 0 }}>
       <path d="M9 18l6-6-6-6" />
     </svg>
   )
@@ -60,7 +60,7 @@ export function SettingsClient({ data }: Props) {
           onMouseEnter={e => {
             const el = e.currentTarget
             el.style.transform = 'translateY(-1px)'
-            el.style.boxShadow = '0 12px 48px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.1)'
+            el.style.boxShadow = 'var(--fc-shadow-modal)'
           }}
           onMouseLeave={e => {
             const el = e.currentTarget
@@ -70,24 +70,24 @@ export function SettingsClient({ data }: Props) {
         >
           <div style={{
             width: 52, height: 52, borderRadius: '50%', flexShrink: 0,
-            background: 'linear-gradient(135deg, var(--fc-accent) 0%, #1F6B3E 100%)',
+            background: 'var(--fc-accent)',
             display: 'flex', alignItems: 'center', justifyContent: 'center',
-            fontSize: 20, fontWeight: 700, color: 'white',
-            boxShadow: '0 4px 20px rgba(46,125,82,0.4), inset 0 1px 0 rgba(255,255,255,0.2)',
+            fontSize: 20, fontWeight: 700, color: 'var(--fc-accent-ink)',
+            boxShadow: '0 4px 20px var(--fc-accent-soft), inset 0 1px 0 var(--fc-line-strong)',
             fontFamily: 'var(--font-sans)',
           }}>
             {getInitials(profile.display_name)}
           </div>
           <div style={{ flex: 1, minWidth: 0 }}>
-            <div style={{ fontSize: 16, fontWeight: 600, color: 'var(--text-primary)', lineHeight: 1.2 }}>
+            <div style={{ fontSize: 16, fontWeight: 600, color: 'var(--fc-text)', lineHeight: 1.2 }}>
               {profile.display_name ?? 'Sin nombre'}
             </div>
             {profile.occupation && (
-              <div style={{ fontSize: 11, color: 'var(--text-secondary)', marginTop: 2 }}>
+              <div style={{ fontSize: 11, color: 'var(--fc-text-2)', marginTop: 2 }}>
                 {profile.occupation}
               </div>
             )}
-            <div style={{ fontSize: 10, color: 'var(--text-green)', marginTop: 5, fontWeight: 500 }}>
+            <div style={{ fontSize: 10, color: 'var(--fc-accent-strong)', marginTop: 5, fontWeight: 500 }}>
               Editar perfil →
             </div>
           </div>
@@ -123,10 +123,10 @@ export function SettingsClient({ data }: Props) {
                       width: 20, height: 20, borderRadius: '50%',
                       fontSize: 9, fontWeight: 600,
                       display: 'flex', alignItems: 'center', justifyContent: 'center',
-                      color: 'white',
-                      background: m.role === 'owner' ? 'var(--fc-accent)' : 'var(--gold)',
+                      color: 'var(--fc-text)',
+                      background: m.role === 'owner' ? 'var(--fc-accent)' : 'var(--fc-warn)',
                       marginRight: -4, zIndex: members.length - i,
-                      border: '2px solid rgba(7,14,10,0.8)',
+                      border: '2px solid var(--fc-bg)',
                     }}>
                       {getInitials(m.display_name)}
                     </div>
@@ -259,10 +259,10 @@ interface RowItemProps {
 
 function RowItem({ icon, iconColor, label, detail, value, badge, extraContent, onClick, disabled }: RowItemProps) {
   const iconBg = iconColor === 'green'
-    ? 'var(--green-dim)'
+    ? 'var(--fc-accent-soft)'
     : iconColor === 'gold'
-      ? 'var(--gold-dim)'
-      : 'rgba(255,255,255,0.06)'
+      ? 'var(--fc-warn-soft)'
+      : 'var(--fc-surface-2)'
 
   const isInteractive = !!onClick && !disabled
 
@@ -277,7 +277,7 @@ function RowItem({ icon, iconColor, label, detail, value, badge, extraContent, o
         background: 'transparent',
         cursor: isInteractive ? 'pointer' : 'default',
         opacity: disabled && !onClick ? 0.4 : 1,
-        borderTop: '1px solid rgba(255,255,255,0.06)',
+        borderTop: '1px solid var(--fc-line)',
         transition: 'background 0.12s',
       }}
       className={isInteractive ? 'settings-row-interactive' : undefined}
@@ -294,14 +294,14 @@ function RowItem({ icon, iconColor, label, detail, value, badge, extraContent, o
       {/* Label + detail */}
       <div style={{ flex: 1, minWidth: 0 }}>
         <div style={{
-          fontSize: 14, fontWeight: 500, color: 'var(--text-primary)', lineHeight: 1.2,
+          fontSize: 14, fontWeight: 500, color: 'var(--fc-text)', lineHeight: 1.2,
           overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
         }}>
           {label}
         </div>
         {detail && (
           <div style={{
-            fontSize: 11, color: 'var(--text-secondary)', marginTop: 2,
+            fontSize: 11, color: 'var(--fc-text-2)', marginTop: 2,
             overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
           }}>
             {detail}
@@ -313,7 +313,7 @@ function RowItem({ icon, iconColor, label, detail, value, badge, extraContent, o
       {/* Right-side: value / badge / chevron — never wrap, shrink as needed */}
       <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexShrink: 0 }}>
         {value && (
-          <span style={{ fontFamily: 'var(--font-mono)', fontSize: 12, color: 'var(--text-secondary)' }}>
+          <span style={{ fontFamily: 'var(--font-mono)', fontSize: 12, color: 'var(--fc-text-2)' }}>
             {value}
           </span>
         )}

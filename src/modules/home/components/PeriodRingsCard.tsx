@@ -81,7 +81,7 @@ export function PeriodRingsCard({ data }: { data: HomeData }) {
   return (
     <div style={{
       margin: '12px 14px 0', padding: '14px 14px 13px', borderRadius: '18px',
-      background: 'rgba(255,255,255,0.045)', border: '1px solid rgba(255,255,255,0.09)',
+      background: 'var(--fc-surface-2)', border: '1px solid var(--fc-line)',
     }}>
       <div style={{ display: 'flex', justifyContent: 'space-between' }}>
         {anillos.map(a => <AnilloView key={a.label} {...a} />)}
@@ -89,9 +89,9 @@ export function PeriodRingsCard({ data }: { data: HomeData }) {
 
       <div style={{
         display: 'flex', height: '6px', borderRadius: '3px', overflow: 'hidden',
-        marginTop: '14px', background: 'rgba(232,68,52,0.22)',
+        marginTop: '14px', background: 'var(--fc-danger-soft)',
       }}>
-        <div style={{ width: `${ratio}%`, background: 'linear-gradient(90deg,#2E7D52,#4DC98A)' }} />
+        <div style={{ width: `${ratio}%`, background: 'var(--fc-accent)' }} />
       </div>
 
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: '10px', marginTop: '8px' }}>
@@ -135,8 +135,10 @@ function AnilloView({ label, pct, valor, color }: Anillo) {
     <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '7px' }}>
       <div style={{ position: 'relative', width: '58px', height: '58px' }}>
         <svg width="58" height="58" viewBox="0 0 58 58" style={{ transform: 'rotate(-90deg)' }} aria-hidden="true">
-          <circle cx="29" cy="29" r={R} fill="none" stroke="rgba(255,255,255,0.08)" strokeWidth="5" />
-          <circle cx="29" cy="29" r={R} fill="none" stroke={color} strokeWidth="5" strokeLinecap="round" strokeDasharray={dash} />
+          {/* El color va por `style`: Chrome no resuelve var() en el atributo
+              `stroke` y el anillo se dibujaría sin relleno. */}
+          <circle cx="29" cy="29" r={R} fill="none" style={{ stroke: 'var(--fc-surface-3)' }} strokeWidth="5" />
+          <circle cx="29" cy="29" r={R} fill="none" style={{ stroke: color }} strokeWidth="5" strokeLinecap="round" strokeDasharray={dash} />
         </svg>
         <div style={{
           position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center',

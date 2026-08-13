@@ -6,32 +6,43 @@
 // La paleta por estado vive junto a la lógica que la produce.
 export { ESTADO_COLOR, ESTADO_LABEL, colorDeEstado } from '@/modules/core/lib/debt-status'
 
+/**
+ * Escala de texto de la Home, sobre tokens de la paleta v5.
+ *
+ * Antes eran alfas de blanco calibradas para el fondo oscuro. Con los dos temas
+ * eso no se sostiene: en claro, un blanco al 55% sobre superficie blanca no se
+ * ve. Los tres escalones de la v5 (`text` → `text-2` → `text-3`) reemplazan a
+ * los siete niveles de alfa que había.
+ */
 export const TEXTO = {
-  /** Blanco pleno. Para montos y etiquetas que deben leerse primero. */
-  pleno: '#EEF5F0',
-  primario: '#EEF5F0',
+  /** Lo que debe leerse primero: montos y etiquetas protagonistas. */
+  pleno: 'var(--fc-text)',
+  primario: 'var(--fc-text)',
   /** Valores del detalle expandido: más presentes que `suave`. */
-  detalle: 'rgba(238,245,240,0.85)',
-  suave: 'rgba(238,245,240,0.75)',
-  medio: 'rgba(238,245,240,0.55)',
+  detalle: 'var(--fc-text)',
+  suave: 'var(--fc-text-2)',
+  medio: 'var(--fc-text-2)',
   /** Nombre de una deuda ya pagada: se apaga, dejó de pedir algo. */
-  apagado: 'rgba(238,245,240,0.6)',
-  tenue: 'rgba(238,245,240,0.32)',
-  /** Subtítulos sin urgencia. Más bajo que `tenue` a propósito. */
-  fondo: 'rgba(238,245,240,0.40)',
-  /** Texto e iconos SOBRE el verde brillante del botón primario. */
-  sobreVerde: '#071009',
-  verde: '#4DC98A',
-  verdeOscuro: '#3A9E6A',
-  rojo: '#F2675A',
-  ambar: '#C69B30',
+  apagado: 'var(--fc-text-3)',
+  tenue: 'var(--fc-text-3)',
+  /** Subtítulos sin urgencia. */
+  fondo: 'var(--fc-text-3)',
+  /** Texto e iconos SOBRE el relleno verde del botón primario. */
+  sobreVerde: 'var(--fc-accent-ink)',
+  verde: 'var(--fc-accent)',
+  verdeOscuro: 'var(--fc-accent-strong)',
+  rojo: 'var(--fc-danger)',
+  ambar: 'var(--fc-warn)',
+  /** Acero: links y filas navegables. Nunca un estado ni un valor. */
+  link: 'var(--fc-link)',
 }
 
-/** Etiqueta micro en mono, mayúsculas. */
+/** Etiqueta micro en mono, mayúsculas. Espeja a `.fc-label-micro`. */
 export const labelMicro: React.CSSProperties = {
   fontFamily: 'var(--font-mono)',
   fontSize: '9px',
-  letterSpacing: '0.09em',
+  fontWeight: 500,
+  letterSpacing: '0.12em',
   textTransform: 'uppercase',
   color: TEXTO.tenue,
 }
@@ -66,47 +77,24 @@ export function textoVencimiento(daysUntilDue: number | null): string | null {
 // ── v2 ───────────────────────────────────────────────────────────────────────
 
 /**
- * Reemplaza el alfa de un `rgba(...)`, dejando cualquier otro formato intacto.
- *
- * Los colores de `ESTADO_COLOR` vienen calibrados para el fondo de una fila; el
- * badge de identidad se apoya encima y necesita un punto más de opacidad para
- * no desaparecer contra ella.
- */
-export function conAlfa(color: string, alfa: number): string {
-  const m = /^rgba?\(([^)]+)\)$/.exec(color.trim())
-  if (!m) return color
-  const [r, g, b] = m[1].split(',').map(p => p.trim())
-  // Redondeado: multiplicar alfas produce 0.15400000000000003 y eso termina
-  // literal en el atributo style del HTML.
-  return `rgba(${r},${g},${b},${Number(alfa.toFixed(3))})`
-}
-
-/** Alfa actual de un `rgba(...)`. 1 para cualquier otro formato. */
-function alfaDe(color: string): number {
-  const m = /^rgba\(([^)]+)\)$/.exec(color.trim())
-  if (!m) return 1
-  const partes = m[1].split(',')
-  return partes.length < 4 ? 1 : Number(partes[3]) || 0
-}
-
-/**
  * Cuadro de identidad: el icono del tipo de deuda, cuenta o fijo.
  *
  * Reemplaza al punto de color de v1. El punto solo decía urgencia; el badge
  * dice urgencia (por el color) Y de qué se trata la fila (por el icono), que es
  * lo que permite barrer la lista sin leer los nombres.
  *
- * Fondo y borde se derivan del color de la fila con una sola regla, en vez de
- * fijarse: un badge rojo con borde al 0.5 es un contorno correcto, pero ese
- * mismo 0.5 sobre el blanco de una fila neutra sería el borde más brillante de
- * la pantalla —el más claro en cualquier otro lado es 0.22— y una deuda que no
- * pide nada terminaría gritando más que una vencida.
+ * Fondo y borde ya NO se derivan en runtime. Antes se calculaban multiplicando
+ * el alfa del fondo de la fila, porque el badge necesita un punto más de cuerpo
+ * para no desaparecer contra ella. Con la paleta v5 los colores llegan como
+ * `var(--fc-…)` y no hay alfa que leer: cada estado trae su par `badgeBg` /
+ * `badgeBorder` ya calibrado por tema en globals.css.
  */
-export function badge(color: string, fondoFila: string, size = 38): React.CSSProperties {
-  // El fondo de la fila es demasiado tenue debajo del icono: sube un 40%, pero
-  // topeado, para que las filas urgentes no se saturen.
-  const fondo = conAlfa(fondoFila, Math.min(0.3, alfaDe(fondoFila) * 1.4))
-  const borde = conAlfa(fondo, Math.min(0.5, alfaDe(fondo) * 2.2))
+export function badge(
+  color: string,
+  fondo: string,
+  borde: string,
+  size = 38
+): React.CSSProperties {
   return {
     width: `${size}px`, height: `${size}px`, borderRadius: '12px', flex: '0 0 auto',
     display: 'flex', alignItems: 'center', justifyContent: 'center',
@@ -114,24 +102,30 @@ export function badge(color: string, fondoFila: string, size = 38): React.CSSPro
   }
 }
 
-/** Botonera compartida por DebtRow, FixedRow, AccountChipDetail y AttentionSection. */
+/**
+ * Botonera compartida por DebtRow, FixedRow, AccountChipDetail y AttentionSection.
+ *
+ * Verde solo en el primario: es la única acción disponible de la fila. Lo
+ * secundario es navegación y va en acero.
+ */
 export const btnPrimario: React.CSSProperties = {
-  padding: '8px 13px', borderRadius: '9px', border: '1px solid rgba(58,158,106,0.40)',
-  background: 'rgba(46,125,82,0.22)', fontSize: '11px', fontWeight: 600,
+  padding: '8px 13px', borderRadius: '9px', border: 'none',
+  background: 'var(--fc-accent-soft)', fontSize: '11px', fontWeight: 700,
   color: TEXTO.verde, cursor: 'pointer',
 }
 
 export const btnSecundario: React.CSSProperties = {
-  padding: '8px 13px', borderRadius: '9px', border: '1px solid rgba(255,255,255,0.10)',
-  background: 'transparent', fontSize: '11px', color: TEXTO.medio, cursor: 'pointer',
+  padding: '8px 13px', borderRadius: '9px', border: 'none',
+  background: 'var(--fc-surface-2)', fontSize: '11px', fontWeight: 600,
+  color: TEXTO.link, cursor: 'pointer',
 }
 
 export const btnApagado: React.CSSProperties = {
-  padding: '8px 13px', borderRadius: '9px', border: '1px solid rgba(46,125,82,0.22)',
-  background: 'transparent', fontSize: '11px', color: 'rgba(58,158,106,0.85)', cursor: 'not-allowed',
+  padding: '8px 13px', borderRadius: '9px', border: 'none',
+  background: 'transparent', fontSize: '11px', color: TEXTO.tenue, cursor: 'not-allowed',
 }
 
 /** Enlace de borrado: sin caja, se pinta rojo solo al confirmar. */
 export const btnEliminar: React.CSSProperties = {
-  ...btnSecundario, border: 'none', padding: '6px 0', color: TEXTO.tenue,
+  ...btnSecundario, background: 'transparent', padding: '6px 0', color: TEXTO.tenue,
 }

@@ -175,18 +175,91 @@ Pendiente confirmar/aplicar migraciones reales para estas tablas si no existen e
 
 ---
 
-## Deuda técnica abierta — rendimiento de fondos y superficies glass
+## Capa de diseño — Paleta v5, Tipografía v2 y Modales v4 (2026-08-12)
 
-Anotado durante la Fase 3 de `HANDOFF_HOME.md` (2026-08-06). **Sigue abierto.**
+Se aplicaron los tres kits de `Handoff/design/design_handoff/ui_kits/`. Cambia
+toda la capa visual; la lógica de dominio no se tocó.
 
-- Los orbes animados (`.fc-bg-orb*` en `globals.css`) usan `filter: blur(80px)` sobre
-  elementos con animación infinita. Hoy se suprimen **solo en `/home`**, vía el componente
-  `src/components/shared/layout/BackgroundOrbs.tsx` (`usePathname()`).
-  El objetivo final es eliminarlos de toda la app y dejar el gradiente estático `.fc-home-bg`
-  como fondo general.
-- `globals.css` tiene **34 usos de `backdrop-filter`**. El objetivo es bajarlo a 2–3
-  superficies simultáneas. La Home nace ya con ese presupuesto: máximo 2 en toda la pantalla
-  (tira Disponible + barra de acciones).
+- **Paleta v5 "Slate + acero"** con reparto de roles estricto: verde = acción y
+  positivos (único relleno de botón), acero = links e interactivos, ámbar =
+  vence en 1–3 días y Motor AI, rojo = vencido/negativos, slate = el resto.
+  Ver `Handoff/HANDOFF_DESIGN_SYSTEM.md`.
+- **Modo claro y oscuro** con toggle en Configuración → Preferencias →
+  Apariencia. El tema lo fija un script inline en `layout.tsx` antes del primer
+  paint y vive en `localStorage` (`fc-theme`): es preferencia del dispositivo,
+  no de la cuenta, y no viaja a la base.
+- **Tipografía v2**: Manrope (interfaz), Instrument Serif (solo titulares),
+  JetBrains Mono (solo cifras y micro-labels). Reemplaza a IBM Plex.
+- **Modales v4**: `AssetModal` y `LiabilityModal` reconstruidos como hoja a
+  pantalla completa, sobre las piezas compartidas de
+  `src/modules/core/components/modal-kit.tsx`.
+
+## Patrimonio neto — medidor e historial (2026-08-13)
+
+### El medidor estaba orientado al revés
+
+El arco de `NetWorthCard` posicionaba el marcador en `clamp01(patrimonio / activos)`:
+izquierda = todo deuda, derecha = sin deuda. Eso es **lo opuesto** a `DebtMeter`
+(Brújula) y a la convención documentada en `.meter-track` de `globals.css`, donde
+izquierda = 0% de deuda y derecha = 100%. Como las dos comparten el gradiente
+verde→ámbar→rojo, en la Home el marcador caía en la zona verde justo cuando peor
+estabas; y con patrimonio negativo `clamp01` lo clavaba en 0, contradiciendo a su
+propia etiqueta ("109% en deuda" con el marcador en el extremo bueno).
+
+Ahora el arco es un **medidor de ratio de deuda** con la misma lectura que Brújula,
+y las zonas de color son fijas (transiciones centradas en los umbrales 30% / 60%
+que ya usaban `saludTexto` y `DebtMeter`), así que se lee como una escala. Con más
+de 100% de deuda el marcador va al tope derecho y se pinta rojo; la etiqueta sigue
+mostrando el porcentaje real **sin topar**.
+
+> Detalle pendiente: Brújula topea el porcentaje que muestra en 100% y la Home
+> muestra el real (109%). Los dos marcan igual y para el mismo lado, pero el número
+> difiere. Unificar cuando se toque `DebtMeter`.
+
+### El historial ahora es real
+
+`historial_patrimonio` estaba hardcodeado a `[]`. Ahora sale de la tabla
+**`net_worth_snapshots`** (migración `20260813000013`), una fila por usuario y mes:
+
+- **Captura**: `getHomeData` hace upsert del mes en curso en cada carga, con los
+  totales por usuario y `source='live'`. Es idempotente. No hace falta cron.
+- **Backfill**: la migración sembró may–jul reconstruyendo hacia atrás desde
+  `liquidity_movements` y `transactions`, con `source='backfill'`.
+- **Lectura**: se suman los miembros visibles por mes; un mes queda marcado como
+  estimado si *cualquier* miembro aportó un punto reconstruido.
+
+**El backfill de activos es exacto** — todo cambio pasa por `adjustLiquidityBalance`
+(`src/lib/liquidity.ts`), que escribe el delta firmado. **El de pasivos no**:
+`updateLiability` solo hace `.update(fields)` sin dejar rastro, y los 9 pasivos se
+corrigieron a mano, así que la reconstrucción les atribuye esas correcciones a cargos
+inexistentes. Por eso esos puntos van marcados y la curva los dibuja **punteados**,
+con la etiqueta `N meses · M est.` y el delta anotado `(est.)`.
+
+> Si en algún momento se quiere que el pasado sea reconstruible de verdad, el paso
+> es registrar un movimiento de ajuste cuando se edita un saldo a mano desde
+> `AssetModal` / `LiabilityModal`.
+
+**Límite conocido**: un mes en el que nunca se abra la app no genera punto y la
+serie queda con un hueco. Se resuelve con un cron mensual que llame a la misma
+función, si llega a molestar.
+
+---
+
+### Deuda técnica cerrada por el rediseño
+
+Lo anotado en la Fase 3 de `HANDOFF_HOME.md` (2026-08-06) quedó resuelto:
+
+- Los orbes animados (`.fc-bg-orb*`) y `BackgroundOrbs.tsx` **se eliminaron**.
+  El fondo es plano en toda la app.
+- Los **34 usos de `backdrop-filter`** bajaron a **cero**: la v5 hace la
+  jerarquía con escalones de superficie, no con blur.
+- Se borró el bloque de ~200 líneas de overrides legacy de `globals.css` (las
+  21 reglas con `!important` que forzaban a oscuro las clases Tailwind claras).
+  Era lo que hacía imposible el modo claro.
+- Los **836 hexes hardcodeados** en 39 archivos pasaron a tokens. Los únicos
+  colores literales que quedan son `CATEGORY_COLORS` en `AddTransactionModal`
+  (paleta categórica que se guarda en `categories.color`, no puede ser un
+  token) y `src/lib/client-image.ts`, que pinta sobre canvas y no lee CSS.
 
 ---
 

@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { AssetModal, LiabilityModal, ScanBalancesModal, RegisterPaymentModal, FixedExpenseModal } from '@/modules/core/components'
 import { AddTransactionModal } from '@/modules/dashboard/components/AddTransactionModal'
-import { deleteLiability } from '@/modules/brujula/actions'
+import { deleteAsset, deleteLiability } from '@/modules/brujula/actions'
 import { approveRecurringTransaction, deleteRecurringTemplate } from '@/modules/dashboard/actions'
 import { linkTransactionToTemplate, registrarFijoSinDescontar } from '../actions'
 import type { Asset } from '@/modules/brujula/types'
@@ -267,7 +267,7 @@ export function HomeClient({ data, incomes }: { data: HomeData; incomes: Income[
         </AvailableStrip>
 
         {error && (
-          <div style={{ margin: '10px 16px 0', padding: '10px 12px', borderRadius: '10px', background: 'rgba(232,68,52,0.12)', border: '1px solid rgba(232,68,52,0.30)', fontSize: '11px', color: TEXTO.rojo }}>
+          <div style={{ margin: '10px 16px 0', padding: '10px 12px', borderRadius: '10px', background: 'var(--fc-danger-soft)', border: '1px solid var(--fc-danger)', fontSize: '11px', color: TEXTO.rojo }}>
             {error}
           </div>
         )}
@@ -311,7 +311,7 @@ export function HomeClient({ data, incomes }: { data: HomeData; incomes: Income[
               ))}
             </div>
           ) : (
-            <div style={{ padding: '20px 16px', borderRadius: '16px', border: '1px dashed rgba(255,255,255,0.12)', background: 'rgba(255,255,255,0.03)', textAlign: 'center' }}>
+            <div style={{ padding: '20px 16px', borderRadius: '16px', border: '1px dashed var(--fc-line)', background: 'var(--fc-surface-2)', textAlign: 'center' }}>
               <div style={{ fontSize: '13px', color: TEXTO.primario, marginBottom: '5px' }}>Todavía no cargaste deudas</div>
               <div style={{ fontSize: '11px', color: TEXTO.medio, lineHeight: 1.5 }}>
                 Agrega una tarjeta o préstamo y vas a ver acá los vencimientos antes de que lleguen.
@@ -319,7 +319,7 @@ export function HomeClient({ data, incomes }: { data: HomeData; incomes: Income[
               <button
                 type="button"
                 onClick={() => setModal({ tipo: 'deuda-nueva' })}
-                style={{ marginTop: '12px', padding: '9px 14px', borderRadius: '10px', background: 'rgba(46,125,82,0.22)', border: '1px solid rgba(58,158,106,0.40)', fontSize: '12px', color: TEXTO.verde, cursor: 'pointer' }}
+                style={{ marginTop: '12px', padding: '9px 14px', borderRadius: '10px', background: 'var(--fc-accent-soft)', border: '1px solid var(--fc-accent)', fontSize: '12px', color: TEXTO.verde, cursor: 'pointer' }}
               >
                 + Agregar deuda
               </button>
@@ -358,7 +358,7 @@ export function HomeClient({ data, incomes }: { data: HomeData; incomes: Income[
               ))}
             </div>
           ) : (
-            <div style={{ padding: '18px 16px', borderRadius: '16px', border: '1px dashed rgba(255,255,255,0.12)', background: 'rgba(255,255,255,0.03)', textAlign: 'center' }}>
+            <div style={{ padding: '18px 16px', borderRadius: '16px', border: '1px dashed var(--fc-line)', background: 'var(--fc-surface-2)', textAlign: 'center' }}>
               <div style={{ fontSize: '13px', color: TEXTO.primario, marginBottom: '5px' }}>Sin gastos fijos cargados</div>
               <div style={{ fontSize: '11px', color: TEXTO.medio, lineHeight: 1.5 }}>
                 Renta, seguros, suscripciones. No son deuda, así que no suman a tu total.
@@ -366,7 +366,7 @@ export function HomeClient({ data, incomes }: { data: HomeData; incomes: Income[
               <button
                 type="button"
                 onClick={() => abrirFijo({ tipo: 'fijo-nuevo' })}
-                style={{ marginTop: '12px', padding: '9px 14px', borderRadius: '10px', background: 'rgba(46,125,82,0.22)', border: '1px solid rgba(58,158,106,0.40)', fontSize: '12px', color: TEXTO.verde, cursor: 'pointer' }}
+                style={{ marginTop: '12px', padding: '9px 14px', borderRadius: '10px', background: 'var(--fc-accent-soft)', border: '1px solid var(--fc-accent)', fontSize: '12px', color: TEXTO.verde, cursor: 'pointer' }}
               >
                 + Agregar gasto fijo
               </button>
@@ -388,9 +388,9 @@ export function HomeClient({ data, incomes }: { data: HomeData; incomes: Income[
           bottom: 'calc(var(--fc-bottomnav-outer) + var(--fc-fab-height) + 12px + env(safe-area-inset-bottom, 0px))',
           zIndex: 35,
           padding: '12px 14px', borderRadius: '12px',
-          background: 'rgba(46,125,82,0.92)', border: '1px solid rgba(77,201,138,0.5)',
+          background: 'var(--fc-accent-soft)', border: '1px solid var(--fc-accent)',
           display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px',
-          boxShadow: '0 12px 30px rgba(0,0,0,0.45)',
+          boxShadow: 'var(--fc-shadow-modal)',
         }}>
           <div style={{ fontSize: '12px', fontWeight: 600, color: TEXTO.primario }}>{toast.title}</div>
           <div style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', color: TEXTO.suave, flex: '0 0 auto' }}>{toast.sub}</div>
@@ -413,9 +413,27 @@ export function HomeClient({ data, incomes }: { data: HomeData; incomes: Income[
 
       {/* ── Modales ── */}
       {modal?.tipo === 'cuenta-nueva' && <AssetModal onClose={() => setModal(null)} onSaved={refrescar} />}
-      {modal?.tipo === 'cuenta-editar' && <AssetModal asset={modal.asset} onClose={() => setModal(null)} onSaved={refrescar} />}
+      {/* onDeleted habilita la fila de borrado dentro del formulario. El modal
+          se encarga de la confirmación inline y del toast; acá solo se borra y
+          se refresca. La lista sigue teniendo su propio camino de borrado. */}
+      {modal?.tipo === 'cuenta-editar' && (
+        <AssetModal
+          asset={modal.asset}
+          onClose={() => setModal(null)}
+          onSaved={refrescar}
+          onDeleted={async () => { await deleteAsset(modal.asset.id); router.refresh() }}
+        />
+      )}
       {modal?.tipo === 'deuda-nueva' && <LiabilityModal liquidityAccounts={cuentasPlanas} onClose={() => setModal(null)} onSaved={refrescar} />}
-      {modal?.tipo === 'deuda-editar' && <LiabilityModal liability={modal.row.liability} liquidityAccounts={cuentasPlanas} onClose={() => setModal(null)} onSaved={refrescar} />}
+      {modal?.tipo === 'deuda-editar' && (
+        <LiabilityModal
+          liability={modal.row.liability}
+          liquidityAccounts={cuentasPlanas}
+          onClose={() => setModal(null)}
+          onSaved={refrescar}
+          onDeleted={async () => { await deleteLiability(modal.row.liability.id); router.refresh() }}
+        />
+      )}
       {modal?.tipo === 'escanear-saldo' && <ScanBalancesModal onClose={() => setModal(null)} onSaved={refrescar} />}
 
       {(modal?.tipo === 'fijo-nuevo' || modal?.tipo === 'fijo-editar') && datosGasto && (

@@ -17,8 +17,8 @@ export function RecurringBanner({ pending, onApproved }: RecurringBannerProps) {
   if (!pending.length) return null
 
   return (
-    <div style={{ backgroundColor: '#1A2520', borderRadius: '12px', padding: '12px 16px', borderLeft: '3px solid #C69B30' }} className="mb-4">
-      <p style={{ fontFamily: 'var(--font-mono)', fontSize: '9px', textTransform: 'uppercase', letterSpacing: '0.09em', color: '#C69B30' }} className="mb-2.5">
+    <div style={{ backgroundColor: 'var(--fc-surface)', borderRadius: '12px', padding: '12px 16px', borderLeft: '3px solid var(--fc-warn)' }} className="mb-4">
+      <p style={{ fontFamily: 'var(--font-mono)', fontSize: '9px', textTransform: 'uppercase', letterSpacing: '0.09em', color: 'var(--fc-warn)' }} className="mb-2.5">
         Gastos habituales pendientes
       </p>
       {pending.map(t => (
@@ -38,15 +38,15 @@ function BannerItem({ template, onApproved }: { template: RecurringTemplate; onA
     })
   }
 
-  const dotColor = template.category?.color ?? '#7A9A8A'
+  const dotColor = template.category?.color ?? 'var(--fc-text-2)'
 
   return (
-    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '6px 0', borderBottom: '0.5px solid #2E7D5220' }}>
+    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '6px 0', borderBottom: '0.5px solid var(--fc-accent)' }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
         <div style={{ width: '7px', height: '7px', borderRadius: '50%', backgroundColor: dotColor, flexShrink: 0 }} />
         <div>
-          <p style={{ fontFamily: 'var(--font-sans)', fontSize: '12px', color: '#F2F7F4' }}>{template.name}</p>
-          <p style={{ fontFamily: 'var(--font-mono)', fontSize: '10px', color: '#7A9A8A' }}>
+          <p style={{ fontFamily: 'var(--font-sans)', fontSize: '12px', color: 'var(--fc-text)' }}>{template.name}</p>
+          <p style={{ fontFamily: 'var(--font-mono)', fontSize: '10px', color: 'var(--fc-text-2)' }}>
             {`${fmt(template.amount, template.currency)} · día ${template.day_of_month}`}
           </p>
         </div>
@@ -57,9 +57,9 @@ function BannerItem({ template, onApproved }: { template: RecurringTemplate; onA
         style={{
           fontFamily: 'var(--font-mono)',
           fontSize: '10px',
-          color: '#3A9E6A',
-          backgroundColor: '#3A9E6A20',
-          border: '0.5px solid #3A9E6A40',
+          color: 'var(--fc-accent-strong)',
+          backgroundColor: 'var(--fc-accent-soft)',
+          border: '0.5px solid var(--fc-accent)',
           padding: '3px 10px',
           borderRadius: '5px',
           cursor: 'pointer',

@@ -86,8 +86,8 @@ export function ActionFab({
           style={{
             display: 'flex', alignItems: 'center', gap: '5px', padding: '6px 11px', borderRadius: '9999px',
             color: abierto ? TEXTO.pleno : TEXTO.suave,
-            background: 'rgba(13,24,16,0.92)', border: '1px solid rgba(255,255,255,0.12)',
-            boxShadow: '0 6px 18px rgba(0,0,0,0.45)', cursor: 'pointer',
+            background: 'var(--fc-surface)', border: '1px solid var(--fc-line)',
+            boxShadow: 'var(--fc-shadow-modal)', cursor: 'pointer',
           }}
         >
           {abierto ? <X size={13} /> : <Plus size={13} />}
@@ -105,9 +105,9 @@ export function ActionFab({
           style={{
             width: '62px', height: '62px', borderRadius: '50%',
             display: 'flex', alignItems: 'center', justifyContent: 'center',
-            color: TEXTO.sobreVerde, background: 'linear-gradient(180deg,#4DC98A,#2E7D52)',
-            border: '1px solid rgba(77,201,138,0.55)',
-            boxShadow: '0 10px 26px rgba(46,125,82,0.45)', cursor: 'pointer',
+            color: TEXTO.sobreVerde, background: 'var(--fc-accent)',
+            border: '1px solid var(--fc-accent)',
+            boxShadow: '0 10px 26px var(--fc-accent-soft)', cursor: 'pointer',
           }}
         >
           <Camera size={26} />
@@ -135,8 +135,8 @@ function AccionView({ accion, onEjecutar }: { accion: AccionFab; onEjecutar: () 
       <div style={{
         display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '1px',
         padding: '7px 12px', borderRadius: '9999px',
-        background: 'rgba(13,24,16,0.92)', border: '1px solid rgba(255,255,255,0.12)',
-        boxShadow: '0 6px 18px rgba(0,0,0,0.45)',
+        background: 'var(--fc-surface)', border: '1px solid var(--fc-line)',
+        boxShadow: 'var(--fc-shadow-modal)',
       }}>
         <div style={{ fontSize: '12px', fontWeight: 600, color: deshabilitado ? TEXTO.tenue : TEXTO.pleno, whiteSpace: 'nowrap' }}>
           {label}
@@ -150,9 +150,9 @@ function AccionView({ accion, onEjecutar }: { accion: AccionFab; onEjecutar: () 
         width: '46px', height: '46px', borderRadius: '50%', flex: '0 0 auto',
         display: 'flex', alignItems: 'center', justifyContent: 'center',
         color: deshabilitado ? TEXTO.tenue : TEXTO.verde,
-        background: deshabilitado ? 'rgba(8,18,12,0.90)' : 'rgba(13,24,16,0.95)',
-        border: `1px solid ${deshabilitado ? 'rgba(255,255,255,0.07)' : 'rgba(58,158,106,0.40)'}`,
-        boxShadow: '0 6px 18px rgba(0,0,0,0.45)',
+        background: deshabilitado ? 'var(--fc-surface-2)' : 'var(--fc-surface)',
+        border: `1px solid ${deshabilitado ? 'var(--fc-surface-3)' : 'var(--fc-accent-soft)'}`,
+        boxShadow: 'var(--fc-shadow-modal)',
       }}>
         <Icono size={19} />
       </div>

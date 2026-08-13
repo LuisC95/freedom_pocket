@@ -15,8 +15,8 @@ const scanEntryStyle: CSSProperties = {
   alignItems: 'center',
   justifyContent: 'center',
   gap: '8px',
-  backgroundColor: '#0E1512',
-  border: '0.5px dashed #2E7D5260',
+  backgroundColor: 'var(--fc-bg)',
+  border: '0.5px dashed var(--fc-accent)',
   borderRadius: '8px',
   padding: '10px 12px',
   fontFamily: 'var(--font-mono)',
@@ -27,10 +27,21 @@ const scanEntryStyle: CSSProperties = {
   boxSizing: 'border-box',
 }
 
+/**
+ * Paleta categórica del selector de color de categoría.
+ *
+ * A diferencia del resto de la app, estos NO son tokens: el color elegido se
+ * guarda en `categories.color` y tiene que seguir significando lo mismo en los
+ * dos temas y en cualquier versión futura de la paleta. Un `var(--fc-accent)`
+ * acá se guardaría literal en la base y se rompería fuera de la app.
+ *
+ * Lo que sí cambió: los quince valores están calibrados para tener contraste
+ * suficiente contra fondo claro Y oscuro, que es la condición nueva.
+ */
 const CATEGORY_COLORS = [
-  '#6366f1','#f59e0b','#3b82f6','#ef4444','#8b5cf6',
-  '#ec4899','#14b8a6','#0ea5e9','#f97316','#22c55e',
-  '#94a3b8','#2E7D52','#C69B30','#E84434','#3A9E6A',
+  '#6366F1', '#D97706', '#3B82F6', '#DC2626', '#8B5CF6',
+  '#DB2777', '#0D9488', '#0284C7', '#EA580C', '#16A34A',
+  '#64748B', '#2E7D52', '#C69B30', '#E84434', '#3A9E6A',
 ]
 
 const FREQ_OPTIONS: { value: RecurringFrequency; label: string }[] = [
@@ -92,14 +103,14 @@ function creditUsage(balance: number, limit: number | null) {
 }
 
 const INPUT_STYLE: React.CSSProperties = {
-  backgroundColor: '#0E1512',
-  border: '0.5px solid #2E7D5230',
+  backgroundColor: 'var(--fc-bg)',
+  border: '0.5px solid var(--fc-accent)',
   borderRadius: '8px',
   padding: '10px 12px',
   width: '100%',
   fontFamily: 'var(--font-mono)',
   fontSize: '13px',
-  color: '#F2F7F4',
+  color: 'var(--fc-text)',
   outline: 'none',
 }
 
@@ -108,7 +119,7 @@ const LABEL_STYLE: React.CSSProperties = {
   fontSize: '9px',
   textTransform: 'uppercase' as const,
   letterSpacing: '0.08em',
-  color: '#7A9A8A',
+  color: 'var(--fc-text-2)',
   display: 'block',
   marginBottom: '5px',
 }
@@ -205,8 +216,8 @@ export function AddTransactionModal({
   const [monthOfYear, setMonthOfYear] = useState(new Date().getMonth() + 1)
   const [customDays, setCustomDays] = useState('30')
 
-  const accentColor = type === 'expense' ? '#E84434' : '#2E7D52'
-  const accentColorLight = type === 'expense' ? '#E8443425' : '#2E7D5225'
+  const accentColor = type === 'expense' ? 'var(--fc-danger)' : 'var(--fc-accent)'
+  const accentColorLight = type === 'expense' ? 'var(--fc-danger-soft)' : 'var(--fc-accent-soft)'
 
   const filteredCategories = [...categories, ...extraCategories].filter(c =>
     (c.applies_to === 'expense' || c.applies_to === 'both') && !deletedCatIds.has(c.id)
@@ -490,10 +501,10 @@ export function AddTransactionModal({
       <div className="add-transaction-card">
         {/* Header */}
         <div className="add-transaction-header">
-          <p style={{ fontFamily: 'var(--font-sans)', fontSize: '14px', fontWeight: 500, color: '#F2F7F4' }}>
+          <p style={{ fontFamily: 'var(--font-sans)', fontSize: '14px', fontWeight: 500, color: 'var(--fc-text)' }}>
             {isEdit ? 'Editar transacción' : 'Nueva transacción'}
           </p>
-          <button onClick={onClose} style={{ fontFamily: 'var(--font-mono)', fontSize: '18px', color: '#7A9A8A', cursor: 'pointer', background: 'none', border: 'none', lineHeight: 1 }}>×</button>
+          <button onClick={onClose} style={{ fontFamily: 'var(--font-mono)', fontSize: '18px', color: 'var(--fc-text-2)', cursor: 'pointer', background: 'none', border: 'none', lineHeight: 1 }}>×</button>
         </div>
 
         <form id="add-tx-form" onSubmit={handleSubmit} className="add-transaction-form">
@@ -520,7 +531,7 @@ export function AddTransactionModal({
                 style={{ display: 'none' }}
               />
               {scanning ? (
-                <div style={{ ...scanEntryStyle, color: '#7A9A8A', cursor: 'wait' }}>
+                <div style={{ ...scanEntryStyle, color: 'var(--fc-text-2)', cursor: 'wait' }}>
                   <Loader2 size={14} className="animate-spin" />
                   Analizando factura…
                 </div>
@@ -530,7 +541,7 @@ export function AddTransactionModal({
                     type="button"
                     onClick={() => cameraInputRef.current?.click()}
                     disabled={scanning || pending}
-                    style={{ ...scanEntryStyle, flex: 2, minWidth: 0, color: '#3A9E6A', cursor: 'pointer' }}
+                    style={{ ...scanEntryStyle, flex: 2, minWidth: 0, color: 'var(--fc-accent-strong)', cursor: 'pointer' }}
                   >
                     <Camera size={14} />
                     Tomar foto
@@ -539,7 +550,7 @@ export function AddTransactionModal({
                     type="button"
                     onClick={() => galleryInputRef.current?.click()}
                     disabled={scanning || pending}
-                    style={{ ...scanEntryStyle, flex: 1, minWidth: 0, color: '#3A9E6A', cursor: 'pointer' }}
+                    style={{ ...scanEntryStyle, flex: 1, minWidth: 0, color: 'var(--fc-accent-strong)', cursor: 'pointer' }}
                   >
                     <ImagePlus size={14} />
                     Subir
@@ -552,7 +563,7 @@ export function AddTransactionModal({
                   fontSize: '10px',
                   marginTop: '5px',
                   lineHeight: 1.5,
-                  color: scanNotice.tone === 'ok' ? '#3A9E6A' : '#C69B30',
+                  color: scanNotice.tone === 'ok' ? 'var(--fc-accent-strong)' : 'var(--fc-warn)',
                 }}>
                   {scanNotice.text}
                 </p>
@@ -586,7 +597,7 @@ export function AddTransactionModal({
               </select>
             </div>
             {pricePerHour && parseFloat(amount) > 0 && (
-              <p style={{ fontFamily: 'var(--font-mono)', fontSize: '10px', color: '#C69B30', marginTop: '4px', textAlign: 'center' }}>
+              <p style={{ fontFamily: 'var(--font-mono)', fontSize: '10px', color: 'var(--fc-warn)', marginTop: '4px', textAlign: 'center' }}>
                 = {(parseFloat(amount) / pricePerHour).toFixed(1)}h de vida
               </p>
             )}
@@ -603,15 +614,15 @@ export function AddTransactionModal({
                     onClick={() => setCategoryId(cat.id)}
                     style={{
                       width: '100%',
-                      backgroundColor: categoryId === cat.id ? (cat.color ? `${cat.color}22` : accentColorLight) : '#0E1512',
-                      border: `0.5px solid ${categoryId === cat.id ? (cat.color ?? accentColor) : '#2E7D5225'}`,
+                      backgroundColor: categoryId === cat.id ? (cat.color ? `color-mix(in srgb, ${cat.color} 22%, transparent)` : accentColorLight) : 'var(--fc-bg)',
+                      border: `0.5px solid ${categoryId === cat.id ? (cat.color ?? accentColor) : 'var(--fc-accent-soft)'}`,
                       borderRadius: '8px',
                       padding: '8px 6px',
                       textAlign: 'center',
                       cursor: 'pointer',
                       fontFamily: 'var(--font-sans)',
                       fontSize: '11px',
-                      color: categoryId === cat.id ? (cat.color ?? accentColor) : '#7A9A8A',
+                      color: categoryId === cat.id ? (cat.color ?? accentColor) : 'var(--fc-text-2)',
                       transition: 'all 0.15s',
                     }}
                   >
@@ -624,8 +635,8 @@ export function AddTransactionModal({
                     style={{
                       position: 'absolute', top: '3px', right: '3px',
                       width: '14px', height: '14px', borderRadius: '50%',
-                      backgroundColor: '#1A2520', border: '0.5px solid #7A9A8A50',
-                      color: '#7A9A8A', fontSize: '10px', lineHeight: 1,
+                      backgroundColor: 'var(--fc-surface)', border: '0.5px solid var(--fc-line)',
+                      color: 'var(--fc-text-2)', fontSize: '10px', lineHeight: 1,
                       cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center',
                       padding: 0,
                     }}
@@ -637,15 +648,15 @@ export function AddTransactionModal({
                 type="button"
                 onClick={() => setShowNewCat(p => !p)}
                 style={{
-                  backgroundColor: showNewCat ? '#2E7D5215' : '#0E1512',
-                  border: `0.5px solid ${showNewCat ? '#2E7D52' : '#2E7D5225'}`,
+                  backgroundColor: showNewCat ? 'var(--fc-accent-soft)' : 'var(--fc-bg)',
+                  border: `0.5px solid ${showNewCat ? 'var(--fc-accent)' : 'var(--fc-accent-soft)'}`,
                   borderRadius: '8px',
                   padding: '8px 6px',
                   textAlign: 'center',
                   cursor: 'pointer',
                   fontFamily: 'var(--font-sans)',
                   fontSize: '11px',
-                  color: showNewCat ? '#2E7D52' : '#7A9A8A',
+                  color: showNewCat ? 'var(--fc-accent)' : 'var(--fc-text-2)',
                 }}
               >
                 <span style={{ display: 'block', marginBottom: '2px' }}>＋</span>
@@ -655,18 +666,18 @@ export function AddTransactionModal({
 
             {/* Confirmación eliminación — fase 1: sin transacciones */}
             {catToDelete && !hasLinkedTxs && (
-              <div style={{ marginTop: '10px', backgroundColor: '#0E1512', borderRadius: '10px', padding: '12px', border: '0.5px solid #E8443430' }}>
-                <p style={{ fontFamily: 'var(--font-sans)', fontSize: '12px', color: '#F2F7F4', marginBottom: '10px' }}>
-                  ¿Eliminar <strong style={{ color: '#E84434' }}>"{catToDelete.name}"</strong>? Esta acción no se puede deshacer.
+              <div style={{ marginTop: '10px', backgroundColor: 'var(--fc-bg)', borderRadius: '10px', padding: '12px', border: '0.5px solid var(--fc-danger)' }}>
+                <p style={{ fontFamily: 'var(--font-sans)', fontSize: '12px', color: 'var(--fc-text)', marginBottom: '10px' }}>
+                  ¿Eliminar <strong style={{ color: 'var(--fc-danger)' }}>"{catToDelete.name}"</strong>? Esta acción no se puede deshacer.
                 </p>
-                {deleteError && <p style={{ color: '#E84434', fontFamily: 'var(--font-mono)', fontSize: '10px', marginBottom: '8px' }}>{deleteError}</p>}
+                {deleteError && <p style={{ color: 'var(--fc-danger)', fontFamily: 'var(--font-mono)', fontSize: '10px', marginBottom: '8px' }}>{deleteError}</p>}
                 <div style={{ display: 'flex', gap: '8px' }}>
                   <button type="button" onClick={() => { setCatToDelete(null); setDeleteError(null) }}
-                    style={{ flex: 1, padding: '8px', borderRadius: '8px', backgroundColor: 'transparent', border: '0.5px solid #2E7D5240', fontFamily: 'var(--font-sans)', fontSize: '12px', color: '#7A9A8A', cursor: 'pointer' }}>
+                    style={{ flex: 1, padding: '8px', borderRadius: '8px', backgroundColor: 'transparent', border: '0.5px solid var(--fc-accent)', fontFamily: 'var(--font-sans)', fontSize: '12px', color: 'var(--fc-text-2)', cursor: 'pointer' }}>
                     Cancelar
                   </button>
                   <button type="button" onClick={handleDeleteCategory} disabled={deletingCat}
-                    style={{ flex: 1, padding: '8px', borderRadius: '8px', backgroundColor: '#E84434', border: 'none', fontFamily: 'var(--font-sans)', fontSize: '12px', fontWeight: 500, color: 'white', cursor: 'pointer', opacity: deletingCat ? 0.6 : 1 }}>
+                    style={{ flex: 1, padding: '8px', borderRadius: '8px', backgroundColor: 'var(--fc-danger)', border: 'none', fontFamily: 'var(--font-sans)', fontSize: '12px', fontWeight: 500, color: 'var(--fc-danger-ink)', cursor: 'pointer', opacity: deletingCat ? 0.6 : 1 }}>
                     {deletingCat ? '…' : 'Eliminar'}
                   </button>
                 </div>
@@ -675,9 +686,9 @@ export function AddTransactionModal({
 
             {/* Confirmación eliminación — fase 2: tiene transacciones, pide reemplazo */}
             {catToDelete && hasLinkedTxs && (
-              <div style={{ marginTop: '10px', backgroundColor: '#0E1512', borderRadius: '10px', padding: '12px', border: '0.5px solid #C69B3040' }}>
-                <p style={{ fontFamily: 'var(--font-sans)', fontSize: '12px', color: '#F2F7F4', marginBottom: '8px' }}>
-                  <strong style={{ color: '#C69B30' }}>"{catToDelete.name}"</strong> tiene transacciones. Elige una categoría de reemplazo:
+              <div style={{ marginTop: '10px', backgroundColor: 'var(--fc-bg)', borderRadius: '10px', padding: '12px', border: '0.5px solid var(--fc-warn)' }}>
+                <p style={{ fontFamily: 'var(--font-sans)', fontSize: '12px', color: 'var(--fc-text)', marginBottom: '8px' }}>
+                  <strong style={{ color: 'var(--fc-warn)' }}>"{catToDelete.name}"</strong> tiene transacciones. Elige una categoría de reemplazo:
                 </p>
                 <div className="add-transaction-replacement-grid">
                   {filteredCategories.filter(c => c.id !== catToDelete.id).map(cat => (
@@ -685,23 +696,23 @@ export function AddTransactionModal({
                       style={{
                         padding: '6px 4px', borderRadius: '7px', textAlign: 'center', cursor: 'pointer',
                         fontFamily: 'var(--font-sans)', fontSize: '10px',
-                        backgroundColor: replacementCatId === cat.id ? (cat.color ? `${cat.color}22` : '#2E7D5225') : '#1A2520',
-                        border: `0.5px solid ${replacementCatId === cat.id ? (cat.color ?? '#2E7D52') : '#2E7D5225'}`,
-                        color: replacementCatId === cat.id ? (cat.color ?? '#3A9E6A') : '#7A9A8A',
+                        backgroundColor: replacementCatId === cat.id ? (cat.color ? `color-mix(in srgb, ${cat.color} 22%, transparent)` : 'var(--fc-accent-soft)') : 'var(--fc-surface)',
+                        border: `0.5px solid ${replacementCatId === cat.id ? (cat.color ?? 'var(--fc-accent)') : 'var(--fc-accent-soft)'}`,
+                        color: replacementCatId === cat.id ? (cat.color ?? 'var(--fc-accent-strong)') : 'var(--fc-text-2)',
                       }}>
                       {cat.icon && <span style={{ display: 'block' }}>{cat.icon}</span>}
                       {cat.name}
                     </button>
                   ))}
                 </div>
-                {deleteError && <p style={{ color: '#E84434', fontFamily: 'var(--font-mono)', fontSize: '10px', marginBottom: '8px' }}>{deleteError}</p>}
+                {deleteError && <p style={{ color: 'var(--fc-danger)', fontFamily: 'var(--font-mono)', fontSize: '10px', marginBottom: '8px' }}>{deleteError}</p>}
                 <div style={{ display: 'flex', gap: '8px' }}>
                   <button type="button" onClick={() => { setCatToDelete(null); setHasLinkedTxs(false); setReplacementCatId(''); setDeleteError(null) }}
-                    style={{ flex: 1, padding: '8px', borderRadius: '8px', backgroundColor: 'transparent', border: '0.5px solid #2E7D5240', fontFamily: 'var(--font-sans)', fontSize: '12px', color: '#7A9A8A', cursor: 'pointer' }}>
+                    style={{ flex: 1, padding: '8px', borderRadius: '8px', backgroundColor: 'transparent', border: '0.5px solid var(--fc-accent)', fontFamily: 'var(--font-sans)', fontSize: '12px', color: 'var(--fc-text-2)', cursor: 'pointer' }}>
                     Cancelar
                   </button>
                   <button type="button" onClick={handleDeleteCategory} disabled={deletingCat || !replacementCatId}
-                    style={{ flex: 1, padding: '8px', borderRadius: '8px', backgroundColor: '#E84434', border: 'none', fontFamily: 'var(--font-sans)', fontSize: '12px', fontWeight: 500, color: 'white', cursor: 'pointer', opacity: (deletingCat || !replacementCatId) ? 0.4 : 1 }}>
+                    style={{ flex: 1, padding: '8px', borderRadius: '8px', backgroundColor: 'var(--fc-danger)', border: 'none', fontFamily: 'var(--font-sans)', fontSize: '12px', fontWeight: 500, color: 'var(--fc-danger-ink)', cursor: 'pointer', opacity: (deletingCat || !replacementCatId) ? 0.4 : 1 }}>
                     {deletingCat ? '…' : 'Reasignar y eliminar'}
                   </button>
                 </div>
@@ -710,7 +721,7 @@ export function AddTransactionModal({
 
             {/* Formulario nueva categoría inline */}
             {showNewCat && (
-              <div style={{ marginTop: '10px', backgroundColor: '#0E1512', borderRadius: '10px', padding: '12px', border: '0.5px solid #2E7D5230' }}>
+              <div style={{ marginTop: '10px', backgroundColor: 'var(--fc-bg)', borderRadius: '10px', padding: '12px', border: '0.5px solid var(--fc-accent)' }}>
                 <div style={{ marginBottom: '8px' }}>
                   <label style={LABEL_STYLE}>Nombre</label>
                   <input
@@ -743,7 +754,7 @@ export function AddTransactionModal({
                         style={{
                           width: '22px', height: '22px', borderRadius: '50%',
                           backgroundColor: c,
-                          border: newCatColor === c ? `2px solid #F2F7F4` : '2px solid transparent',
+                          border: newCatColor === c ? `2px solid var(--fc-text)` : '2px solid transparent',
                           cursor: 'pointer', flexShrink: 0,
                           boxShadow: newCatColor === c ? `0 0 0 1px ${c}` : 'none',
                         }}
@@ -755,7 +766,7 @@ export function AddTransactionModal({
                   <button
                     type="button"
                     onClick={() => setShowNewCat(false)}
-                    style={{ flex: 1, padding: '8px', borderRadius: '8px', backgroundColor: 'transparent', border: '0.5px solid #2E7D5240', fontFamily: 'var(--font-sans)', fontSize: '12px', color: '#7A9A8A', cursor: 'pointer' }}
+                    style={{ flex: 1, padding: '8px', borderRadius: '8px', backgroundColor: 'transparent', border: '0.5px solid var(--fc-accent)', fontFamily: 'var(--font-sans)', fontSize: '12px', color: 'var(--fc-text-2)', cursor: 'pointer' }}
                   >
                     Cancelar
                   </button>
@@ -763,7 +774,7 @@ export function AddTransactionModal({
                     type="button"
                     onClick={handleCreateCategory}
                     disabled={savingCat || !newCatName.trim()}
-                    style={{ flex: 1, padding: '8px', borderRadius: '8px', backgroundColor: newCatColor, border: 'none', fontFamily: 'var(--font-sans)', fontSize: '12px', fontWeight: 500, color: 'white', cursor: 'pointer', opacity: savingCat || !newCatName.trim() ? 0.5 : 1 }}
+                    style={{ flex: 1, padding: '8px', borderRadius: '8px', backgroundColor: newCatColor, border: 'none', fontFamily: 'var(--font-sans)', fontSize: '12px', fontWeight: 500, color: 'var(--fc-text)', cursor: 'pointer', opacity: savingCat || !newCatName.trim() ? 0.5 : 1 }}
                   >
                     {savingCat ? '…' : 'Crear'}
                   </button>
@@ -775,7 +786,7 @@ export function AddTransactionModal({
           {/* Método de pago */}
           <div style={{ marginBottom: '14px' }}>
             <label style={LABEL_STYLE}>Método de pago</label>
-            <div style={{ backgroundColor: '#0E1512', border: '0.5px solid #2a3a33', borderRadius: '8px', overflow: 'hidden' }}>
+            <div style={{ backgroundColor: 'var(--fc-bg)', border: '0.5px solid var(--fc-line)', borderRadius: '8px', overflow: 'hidden' }}>
               <button
                 type="button"
                 onClick={() => canExpandPaymentSelector && setSelectorExpanded(prev => !prev)}
@@ -785,7 +796,7 @@ export function AddTransactionModal({
                   border: 'none',
                   background: 'transparent',
                   cursor: canExpandPaymentSelector ? 'pointer' : 'default',
-                  color: '#F2F7F4',
+                  color: 'var(--fc-text)',
                   display: 'flex',
                   alignItems: 'center',
                   gap: '10px',
@@ -793,17 +804,17 @@ export function AddTransactionModal({
                 }}
               >
                 {paymentSource === 'credit_card' && selectedCard ? (
-                  <CreditCard size={20} color="#E84434" />
+                  <CreditCard size={20} style={{ color: "var(--fc-danger)" }} />
                 ) : (
-                  <WalletCards size={20} color="#7A9A8A" />
+                  <WalletCards size={20} style={{ color: "var(--fc-text-2)" }} />
                 )}
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '6px', minWidth: 0 }}>
-                    <span style={{ fontFamily: 'var(--font-sans)', fontSize: '13px', fontWeight: 500, color: '#F2F7F4', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                    <span style={{ fontFamily: 'var(--font-sans)', fontSize: '13px', fontWeight: 500, color: 'var(--fc-text)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                       {paymentSource === 'credit_card' && selectedCard ? selectedCard.name : selectedLiquidity ? selectedLiquidity.name : 'Selecciona cuenta o cash'}
                     </span>
                     {paymentSource === 'credit_card' && selectedCard?.id === defaultLiabilityId && (
-                      <span style={{ fontFamily: 'var(--font-mono)', fontSize: '9px', color: '#2E7D52', backgroundColor: '#2E7D5220', borderRadius: '3px', padding: '1px 5px', flexShrink: 0 }}>
+                      <span style={{ fontFamily: 'var(--font-mono)', fontSize: '9px', color: 'var(--fc-accent)', backgroundColor: 'var(--fc-accent-soft)', borderRadius: '3px', padding: '1px 5px', flexShrink: 0 }}>
                         default
                       </span>
                     )}
@@ -811,26 +822,26 @@ export function AddTransactionModal({
                   {paymentSource === 'credit_card' && selectedCard && (
                     <div style={{ marginTop: '4px' }}>
                       <div style={{ display: 'flex', justifyContent: 'space-between', gap: '12px' }}>
-                        <span style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', color: '#7A9A8A' }}>Después de este gasto</span>
-                        <span style={{ fontFamily: 'var(--font-mono)', fontSize: '13px', color: '#E84434', fontWeight: 500 }}>
+                        <span style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', color: 'var(--fc-text-2)' }}>Después de este gasto</span>
+                        <span style={{ fontFamily: 'var(--font-mono)', fontSize: '13px', color: 'var(--fc-danger)', fontWeight: 500 }}>
                           {fmtMoney(projectedCardBalance)}
                         </span>
                       </div>
                       {projectedCardUsage && (
                         <div style={{ marginTop: '6px' }}>
-                          <div style={{ height: '5px', borderRadius: '999px', backgroundColor: '#2a3a33', overflow: 'hidden' }}>
+                          <div style={{ height: '5px', borderRadius: '999px', backgroundColor: 'var(--fc-surface-2)', overflow: 'hidden' }}>
                             <div
                               style={{
                                 height: '100%',
                                 width: `${Math.min(projectedCardUsage.pct, 100)}%`,
                                 borderRadius: '999px',
-                                backgroundColor: projectedCardUsage.isOverLimit ? '#E84434' : '#C69B30',
+                                backgroundColor: projectedCardUsage.isOverLimit ? 'var(--fc-danger)' : 'var(--fc-warn)',
                               }}
                             />
                           </div>
                           <div style={{ marginTop: '3px', display: 'flex', justifyContent: 'space-between', gap: '8px' }}>
-                            <span style={{ fontFamily: 'var(--font-mono)', fontSize: '10px', color: '#7A9A8A' }}>{projectedCardUsage.pct.toFixed(0)}% del límite</span>
-                            <span style={{ fontFamily: 'var(--font-mono)', fontSize: '10px', color: projectedCardUsage.isOverLimit ? '#E84434' : '#7A9A8A' }}>
+                            <span style={{ fontFamily: 'var(--font-mono)', fontSize: '10px', color: 'var(--fc-text-2)' }}>{projectedCardUsage.pct.toFixed(0)}% del límite</span>
+                            <span style={{ fontFamily: 'var(--font-mono)', fontSize: '10px', color: projectedCardUsage.isOverLimit ? 'var(--fc-danger)' : 'var(--fc-text-2)' }}>
                               {projectedCardUsage.isOverLimit ? 'Sobre límite' : `${fmtMoney(projectedCardUsage.available)} disp.`}
                             </span>
                           </div>
@@ -840,28 +851,28 @@ export function AddTransactionModal({
                   )}
                   {paymentSource === 'cash_debit' && selectedLiquidity && (
                     <div style={{ marginTop: '2px', display: 'flex', justifyContent: 'space-between', gap: '12px' }}>
-                      <span style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', color: '#7A9A8A' }}>{selectedLiquidity.institution}</span>
-                      <span style={{ fontFamily: 'var(--font-mono)', fontSize: '13px', color: '#3A9E6A', fontWeight: 500 }}>
+                      <span style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', color: 'var(--fc-text-2)' }}>{selectedLiquidity.institution}</span>
+                      <span style={{ fontFamily: 'var(--font-mono)', fontSize: '13px', color: 'var(--fc-accent-strong)', fontWeight: 500 }}>
                         {fmtMoney(selectedLiquidity.current_value)}
                       </span>
                     </div>
                   )}
                 </div>
                 {paymentSource === 'credit_card' && selectedCard && (
-                  <span style={{ fontFamily: 'var(--font-mono)', fontSize: '12px', color: '#E84434', flexShrink: 0 }}>
+                  <span style={{ fontFamily: 'var(--font-mono)', fontSize: '12px', color: 'var(--fc-danger)', flexShrink: 0 }}>
                     {fmtMoney(selectedCard.current_balance)}
                   </span>
                 )}
                 {canExpandPaymentSelector && (
-                  selectorExpanded ? <ChevronUp size={16} color="#7A9A8A" /> : <ChevronDown size={16} color="#7A9A8A" />
+                  selectorExpanded ? <ChevronUp size={16} style={{ color: "var(--fc-text-2)" }} /> : <ChevronDown size={16} style={{ color: "var(--fc-text-2)" }} />
                 )}
               </button>
 
               {selectorExpanded && (
-                <div style={{ borderTop: '0.5px solid #2a3a33' }}>
+                <div style={{ borderTop: '0.5px solid var(--fc-line)' }}>
                   <div style={{ padding: '9px 12px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                    <span style={{ fontFamily: 'var(--font-mono)', fontSize: '12px', color: '#7A9A8A' }}>Selecciona un método</span>
-                    <ChevronUp size={16} color="#7A9A8A" />
+                    <span style={{ fontFamily: 'var(--font-mono)', fontSize: '12px', color: 'var(--fc-text-2)' }}>Selecciona un método</span>
+                    <ChevronUp size={16} style={{ color: "var(--fc-text-2)" }} />
                   </div>
                   {liquidityAccounts.map(account => {
                     const selected = paymentSource === 'cash_debit' && selectedLiquidityAssetId === account.id
@@ -874,26 +885,26 @@ export function AddTransactionModal({
                           width: '100%',
                           padding: '11px 12px',
                           border: 'none',
-                          borderTop: '0.5px solid #2a3a33',
-                          borderLeft: selected ? '3px solid #3A9E6A' : '3px solid transparent',
-                          backgroundColor: selected ? '#2E7D5210' : 'transparent',
-                          color: '#F2F7F4',
+                          borderTop: '0.5px solid var(--fc-line)',
+                          borderLeft: selected ? '3px solid var(--fc-accent)' : '3px solid transparent',
+                          backgroundColor: selected ? 'var(--fc-accent-soft)' : 'transparent',
+                          color: 'var(--fc-text)',
                           cursor: 'pointer',
                           display: 'flex',
                           alignItems: 'center',
                           gap: '10px',
                         }}
                       >
-                        <WalletCards size={18} color={selected ? '#3A9E6A' : '#7A9A8A'} />
+                        <WalletCards size={18} style={{ color: selected ? 'var(--fc-accent-strong)' : 'var(--fc-text-2)' }} />
                         <div style={{ flex: 1, minWidth: 0 }}>
                           <span style={{ fontFamily: 'var(--font-sans)', fontSize: '13px', fontWeight: 500 }}>
                             {account.name}
                           </span>
-                          <span style={{ display: 'block', fontFamily: 'var(--font-mono)', fontSize: '10px', color: '#7A9A8A' }}>
+                          <span style={{ display: 'block', fontFamily: 'var(--font-mono)', fontSize: '10px', color: 'var(--fc-text-2)' }}>
                             {account.liquidity_kind === 'cash' ? 'Cash' : account.institution}
                           </span>
                         </div>
-                        <span style={{ fontFamily: 'var(--font-mono)', fontSize: '12px', color: '#3A9E6A' }}>
+                        <span style={{ fontFamily: 'var(--font-mono)', fontSize: '12px', color: 'var(--fc-accent-strong)' }}>
                           {fmtMoney(account.current_value)}
                         </span>
                       </button>
@@ -910,10 +921,10 @@ export function AddTransactionModal({
                           width: '100%',
                           padding: '11px 12px',
                           border: 'none',
-                          borderTop: '0.5px solid #2a3a33',
-                          borderLeft: selected ? '3px solid #E84434' : '3px solid transparent',
-                          backgroundColor: selected ? '#E8443410' : 'transparent',
-                          color: '#F2F7F4',
+                          borderTop: '0.5px solid var(--fc-line)',
+                          borderLeft: selected ? '3px solid var(--fc-danger)' : '3px solid transparent',
+                          backgroundColor: selected ? 'var(--fc-danger-soft)' : 'transparent',
+                          color: 'var(--fc-text)',
                           cursor: 'pointer',
                           display: 'flex',
                           alignItems: 'center',
@@ -921,31 +932,31 @@ export function AddTransactionModal({
                           textAlign: 'left',
                         }}
                       >
-                        <CreditCard size={18} color={selected ? '#E84434' : '#7A9A8A'} />
+                        <CreditCard size={18} style={{ color: selected ? 'var(--fc-danger)' : 'var(--fc-text-2)' }} />
                         <div style={{ flex: 1, minWidth: 0 }}>
                           <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
                             <span style={{ fontFamily: 'var(--font-sans)', fontSize: '13px', fontWeight: 500, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                               {card.name}
                             </span>
                             {card.owner_name && (
-                              <span style={{ fontFamily: 'var(--font-mono)', fontSize: '9px', color: '#5a7a6a', backgroundColor: '#2a3a33', borderRadius: '3px', padding: '1px 5px', flexShrink: 0 }}>
+                              <span style={{ fontFamily: 'var(--font-mono)', fontSize: '9px', color: 'var(--fc-text-3)', backgroundColor: 'var(--fc-surface-2)', borderRadius: '3px', padding: '1px 5px', flexShrink: 0 }}>
                                 de {card.owner_name}
                               </span>
                             )}
                           </div>
                           {card.credit_limit && (
-                            <span style={{ display: 'block', marginTop: '2px', fontFamily: 'var(--font-mono)', fontSize: '10px', color: '#7A9A8A' }}>
+                            <span style={{ display: 'block', marginTop: '2px', fontFamily: 'var(--font-mono)', fontSize: '10px', color: 'var(--fc-text-2)' }}>
                               {creditUsage(card.current_balance, card.credit_limit)?.pct.toFixed(0)}% usado · {fmtMoney(creditUsage(card.current_balance, card.credit_limit)?.available ?? 0)} disp.
                             </span>
                           )}
                         </div>
-                        <span style={{ fontFamily: 'var(--font-mono)', fontSize: '12px', color: '#E84434' }}>
+                        <span style={{ fontFamily: 'var(--font-mono)', fontSize: '12px', color: 'var(--fc-danger)' }}>
                           {fmtMoney(card.current_balance)}
                         </span>
                       </button>
                     )
                   })}
-                  <label style={{ borderTop: '0.5px solid #2a3a33', padding: '11px 12px', display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer' }}>
+                  <label style={{ borderTop: '0.5px solid var(--fc-line)', padding: '11px 12px', display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer' }}>
                     <button
                       type="button"
                       onClick={() => setRememberAsDefault(prev => !prev)}
@@ -953,8 +964,8 @@ export function AddTransactionModal({
                         width: '16px',
                         height: '16px',
                         borderRadius: '4px',
-                        border: '0.5px solid #3a4a43',
-                        backgroundColor: rememberAsDefault ? '#2E7D52' : 'transparent',
+                        border: '0.5px solid var(--fc-line)',
+                        backgroundColor: rememberAsDefault ? 'var(--fc-accent)' : 'transparent',
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'center',
@@ -962,9 +973,9 @@ export function AddTransactionModal({
                         cursor: 'pointer',
                       }}
                     >
-                      {rememberAsDefault && <Check size={12} color="#F2F7F4" />}
+                      {rememberAsDefault && <Check size={12} style={{ color: "var(--fc-text)" }} />}
                     </button>
-                    <span style={{ fontFamily: 'var(--font-sans)', fontSize: '11px', color: '#7A9A8A' }}>
+                    <span style={{ fontFamily: 'var(--font-sans)', fontSize: '11px', color: 'var(--fc-text-2)' }}>
                       Recordar como default
                     </span>
                   </label>
@@ -986,7 +997,7 @@ export function AddTransactionModal({
                 border: 'none',
                 fontFamily: 'var(--font-mono)',
                 fontSize: '11px',
-                color: '#7A9A8A',
+                color: 'var(--fc-text-2)',
                 cursor: 'pointer',
                 padding: '0',
                 textAlign: 'left',
@@ -996,7 +1007,7 @@ export function AddTransactionModal({
             </button>
           )}
           {!isEdit && paymentSource === 'cash_debit' && isMultiSplit && (
-            <div style={{ marginBottom: '14px', backgroundColor: '#0E1512', border: '0.5px solid #2a3a33', borderRadius: '8px', overflow: 'hidden' }}>
+            <div style={{ marginBottom: '14px', backgroundColor: 'var(--fc-bg)', border: '0.5px solid var(--fc-line)', borderRadius: '8px', overflow: 'hidden' }}>
               <div style={{ padding: '10px 12px' }}>
                 {cashSplits.map((split, i) => {
                   const acc = liquidityAccounts.find(a => a.id === split.asset_id)
@@ -1008,7 +1019,7 @@ export function AddTransactionModal({
                         style={{ ...INPUT_STYLE, padding: '8px 10px', fontSize: '12px', appearance: 'none' as const }}
                       >
                         {liquidityAccounts.map(a => (
-                          <option key={a.id} value={a.id} style={{ background: '#0E1512' }}>
+                          <option key={a.id} value={a.id} style={{ background: 'var(--fc-bg)' }}>
                             {a.name} ({fmtMoney(a.current_value)})
                           </option>
                         ))}
@@ -1025,27 +1036,27 @@ export function AddTransactionModal({
                       <button
                         type="button"
                         onClick={() => removeCashSplit(i)}
-                        style={{ width: '26px', height: '34px', borderRadius: '6px', background: '#E8443418', border: '0.5px solid #E8443440', color: '#E84434', fontSize: '14px', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}
+                        style={{ width: '26px', height: '34px', borderRadius: '6px', background: 'var(--fc-danger-soft)', border: '0.5px solid var(--fc-danger)', color: 'var(--fc-danger)', fontSize: '14px', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}
                       >−</button>
                     </div>
                   )
                 })}
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: '6px' }}>
                   <button type="button" onClick={addCashSplit}
-                    style={{ background: 'none', border: 'none', fontFamily: 'var(--font-mono)', fontSize: '11px', color: '#3A9E6A', cursor: 'pointer', padding: 0 }}>
+                    style={{ background: 'none', border: 'none', fontFamily: 'var(--font-mono)', fontSize: '11px', color: 'var(--fc-accent-strong)', cursor: 'pointer', padding: 0 }}>
                     + Agregar cuenta
                   </button>
                   <span style={{
                     fontFamily: 'var(--font-mono)', fontSize: '11px', fontWeight: 500,
-                    color: Math.abs(splitsTotal - (parseFloat(amount) || 0)) <= 0.01 && splitsTotal > 0 ? '#3A9E6A' : '#7A9A8A',
+                    color: Math.abs(splitsTotal - (parseFloat(amount) || 0)) <= 0.01 && splitsTotal > 0 ? 'var(--fc-accent-strong)' : 'var(--fc-text-2)',
                   }}>
                     {fmtMoney(splitsTotal)} / {fmtMoney(parseFloat(amount) || 0)}
                   </span>
                 </div>
               </div>
-              <div style={{ borderTop: '0.5px solid #2a3a33', padding: '7px 12px' }}>
+              <div style={{ borderTop: '0.5px solid var(--fc-line)', padding: '7px 12px' }}>
                 <button type="button" onClick={exitSplitMode}
-                  style={{ background: 'none', border: 'none', fontFamily: 'var(--font-mono)', fontSize: '11px', color: '#7A9A8A', cursor: 'pointer', padding: 0 }}>
+                  style={{ background: 'none', border: 'none', fontFamily: 'var(--font-mono)', fontSize: '11px', color: 'var(--fc-text-2)', cursor: 'pointer', padding: 0 }}>
                   ← Usar una sola cuenta
                 </button>
               </div>
@@ -1083,18 +1094,19 @@ export function AddTransactionModal({
                   onClick={() => setIsRecurring(p => !p)}
                   style={{
                     width: '36px', height: '20px', borderRadius: '10px',
-                    backgroundColor: isRecurring ? accentColor : '#0E1512',
-                    border: `0.5px solid ${isRecurring ? accentColor : '#2E7D5230'}`,
+                    backgroundColor: isRecurring ? accentColor : 'var(--fc-bg)',
+                    border: `0.5px solid ${isRecurring ? accentColor : 'var(--fc-accent-soft)'}`,
                     position: 'relative', cursor: 'pointer', transition: 'all 0.2s', flexShrink: 0,
                   }}
                 >
                   <div style={{
-                    width: '14px', height: '14px', borderRadius: '50%', backgroundColor: 'white',
+                    width: '14px', height: '14px', borderRadius: '50%',
+                    backgroundColor: isRecurring ? 'var(--fc-accent-ink)' : 'var(--fc-surface)',
                     position: 'absolute', top: '3px', left: isRecurring ? '19px' : '3px',
                     transition: 'left 0.2s',
                   }} />
                 </div>
-                <span style={{ fontFamily: 'var(--font-sans)', fontSize: '12px', color: '#7A9A8A' }}>
+                <span style={{ fontFamily: 'var(--font-sans)', fontSize: '12px', color: 'var(--fc-text-2)' }}>
                   ¿Es un gasto habitual?
                 </span>
               </label>
@@ -1113,9 +1125,9 @@ export function AddTransactionModal({
                           style={{
                             padding: '4px 10px', borderRadius: '6px',
                             fontFamily: 'var(--font-sans)', fontSize: '11px',
-                            backgroundColor: frequency === opt.value ? accentColorLight : '#0E1512',
-                            border: `0.5px solid ${frequency === opt.value ? accentColor : '#2E7D5230'}`,
-                            color: frequency === opt.value ? accentColor : '#7A9A8A',
+                            backgroundColor: frequency === opt.value ? accentColorLight : 'var(--fc-bg)',
+                            border: `0.5px solid ${frequency === opt.value ? accentColor : 'var(--fc-accent-soft)'}`,
+                            color: frequency === opt.value ? accentColor : 'var(--fc-text-2)',
                             cursor: 'pointer',
                           }}
                         >{opt.label}</button>
@@ -1165,18 +1177,19 @@ export function AddTransactionModal({
                       onClick={() => setRegisterToday(p => !p)}
                       style={{
                         width: '32px', height: '18px', borderRadius: '9px',
-                        backgroundColor: registerToday ? '#2E7D52' : '#0E1512',
-                        border: `0.5px solid ${registerToday ? '#2E7D52' : '#2E7D5230'}`,
+                        backgroundColor: registerToday ? 'var(--fc-accent)' : 'var(--fc-bg)',
+                        border: `0.5px solid ${registerToday ? 'var(--fc-accent)' : 'var(--fc-accent-soft)'}`,
                         position: 'relative', cursor: 'pointer', transition: 'all 0.2s', flexShrink: 0,
                       }}
                     >
                       <div style={{
-                        width: '12px', height: '12px', borderRadius: '50%', backgroundColor: 'white',
+                        width: '12px', height: '12px', borderRadius: '50%',
+                        backgroundColor: registerToday ? 'var(--fc-accent-ink)' : 'var(--fc-surface)',
                         position: 'absolute', top: '3px', left: registerToday ? '17px' : '3px',
                         transition: 'left 0.2s',
                       }} />
                     </div>
-                    <span style={{ fontFamily: 'var(--font-sans)', fontSize: '11px', color: '#7A9A8A' }}>
+                    <span style={{ fontFamily: 'var(--font-sans)', fontSize: '11px', color: 'var(--fc-text-2)' }}>
                       También registrar el gasto de hoy
                     </span>
                   </label>
@@ -1187,7 +1200,7 @@ export function AddTransactionModal({
           )}
 
           {error && (
-            <p style={{ color: '#E84434', fontFamily: 'var(--font-mono)', fontSize: '11px' }}>
+            <p style={{ color: 'var(--fc-danger)', fontFamily: 'var(--font-mono)', fontSize: '11px' }}>
               {error}
             </p>
           )}
@@ -1195,14 +1208,14 @@ export function AddTransactionModal({
         </form>
 
         {/* Footer — fuera del area scrollable para que siempre sea visible */}
-        <div className="add-transaction-actions" style={{ flexShrink: 0, marginTop: '14px', paddingTop: '14px', borderTop: '0.5px solid rgba(255,255,255,0.08)' }}>
+        <div className="add-transaction-actions" style={{ flexShrink: 0, marginTop: '14px', paddingTop: '14px', borderTop: '0.5px solid var(--fc-line)' }}>
           <button
             type="button"
             onClick={onClose}
             style={{
               flex: 1, padding: '12px', borderRadius: '10px',
-              backgroundColor: 'transparent', border: '0.5px solid #2E7D5240',
-              fontFamily: 'var(--font-sans)', fontSize: '13px', color: '#7A9A8A', cursor: 'pointer',
+              backgroundColor: 'transparent', border: '0.5px solid var(--fc-accent)',
+              fontFamily: 'var(--font-sans)', fontSize: '13px', color: 'var(--fc-text-2)', cursor: 'pointer',
             }}
             disabled={pending}
           >
@@ -1214,7 +1227,7 @@ export function AddTransactionModal({
             style={{
               flex: 1, padding: '12px', borderRadius: '10px',
               backgroundColor: accentColor, border: 'none',
-              fontFamily: 'var(--font-sans)', fontSize: '13px', fontWeight: 500, color: 'white', cursor: 'pointer',
+              fontFamily: 'var(--font-sans)', fontSize: '13px', fontWeight: 500, color: 'var(--fc-text)', cursor: 'pointer',
               opacity: pending ? 0.7 : 1,
             }}
             disabled={pending}

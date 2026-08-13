@@ -71,7 +71,7 @@ export function FixedScanFlow({
   return (
     <div style={{
       marginTop: '10px', padding: '11px 12px', borderRadius: '12px',
-      background: 'rgba(46,125,82,0.14)', border: '1px solid rgba(58,158,106,0.35)',
+      background: 'var(--fc-accent-soft)', border: '1px solid var(--fc-accent)',
     }}>
       {/* capture y multiple son excluyentes: por eso van dos inputs */}
       <input ref={camaraRef} type="file" accept="image/*" capture="environment"
@@ -114,7 +114,7 @@ export function FixedScanFlow({
                 onChange={e => setMonto(e.target.value)}
                 style={{
                   width: '100%', padding: '9px 10px', borderRadius: '10px',
-                  background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.10)',
+                  background: 'var(--fc-surface-2)', border: '1px solid var(--fc-line)',
                   color: TEXTO.primario, fontFamily: 'var(--font-mono)', fontSize: '14px',
                 }}
               />
@@ -139,9 +139,9 @@ export function FixedScanFlow({
               onClick={() => onConfirmar(montoNum, leido != null)}
               style={{
                 flex: 1, padding: '9px 12px', borderRadius: '10px', border: 'none',
-                background: montoValido && !pendiente ? 'linear-gradient(180deg,#3A9E6A,#2E7D52)' : 'rgba(255,255,255,0.06)',
+                background: montoValido && !pendiente ? 'var(--fc-accent)' : 'var(--fc-surface-2)',
                 fontSize: '12px', fontWeight: 600,
-                color: montoValido && !pendiente ? '#EEF5F0' : TEXTO.tenue,
+                color: montoValido && !pendiente ? 'var(--fc-text)' : TEXTO.tenue,
                 cursor: montoValido && !pendiente ? 'pointer' : 'not-allowed',
               }}
             >
@@ -157,12 +157,12 @@ export function FixedScanFlow({
 const btnEscanear: React.CSSProperties = {
   display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px',
   padding: '9px 10px', borderRadius: '10px', minWidth: 0,
-  background: 'rgba(255,255,255,0.05)', border: '1px dashed rgba(58,158,106,0.45)',
-  fontSize: '11px', color: '#3A9E6A', cursor: 'pointer', whiteSpace: 'nowrap',
+  background: 'var(--fc-surface-2)', border: '1px dashed var(--fc-accent)',
+  fontSize: '11px', color: 'var(--fc-accent-strong)', cursor: 'pointer', whiteSpace: 'nowrap',
 }
 
 const btnSec: React.CSSProperties = {
   flex: '0 0 auto', padding: '9px 13px', borderRadius: '10px',
-  border: '1px solid rgba(255,255,255,0.10)', background: 'transparent',
-  fontSize: '12px', color: 'rgba(238,245,240,0.55)', cursor: 'pointer',
+  border: '1px solid var(--fc-line)', background: 'transparent',
+  fontSize: '12px', color: 'var(--fc-text-2)', cursor: 'pointer',
 }

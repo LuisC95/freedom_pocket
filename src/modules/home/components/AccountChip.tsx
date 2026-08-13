@@ -25,11 +25,11 @@ export function AccountChip({
   // Tres estados visuales distintos: elegible para pago, abierto en detalle, y normal.
   const { fondo, borde } = seleccionable
     ? seleccionado
-      ? { fondo: 'rgba(46,125,82,0.30)', borde: '#4DC98A' }
-      : { fondo: 'rgba(46,125,82,0.12)', borde: 'rgba(58,158,106,0.45)' }
+      ? { fondo: 'var(--fc-accent-soft)', borde: 'var(--fc-accent-strong)' }
+      : { fondo: 'var(--fc-accent-soft)', borde: 'var(--fc-accent-soft)' }
     : abierto
-      ? { fondo: 'rgba(255,255,255,0.10)', borde: 'rgba(255,255,255,0.22)' }
-      : { fondo: 'rgba(255,255,255,0.055)', borde: 'rgba(255,255,255,0.10)' }
+      ? { fondo: 'var(--fc-line)', borde: 'var(--fc-line-strong)' }
+      : { fondo: 'var(--fc-surface-2)', borde: 'var(--fc-line)' }
 
   const Icono = iconoCuenta(chip.account.liquidity_kind)
 
@@ -52,7 +52,7 @@ export function AccountChip({
       <div style={{
         width: '32px', height: '32px', borderRadius: '10px', flex: '0 0 auto',
         display: 'flex', alignItems: 'center', justifyContent: 'center',
-        color: TEXTO.verde, background: 'rgba(46,125,82,0.18)',
+        color: TEXTO.verde, background: 'var(--fc-accent-soft)',
       }}>
         <Icono size={17} />
       </div>
@@ -91,7 +91,7 @@ export function AccountChipDetail({
   return (
     <div style={{
       margin: '11px 14px 0', padding: '11px 12px', borderRadius: '14px',
-      background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.09)',
+      background: 'var(--fc-surface-2)', border: '1px solid var(--fc-line)',
     }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: '9px', gap: '10px' }}>
         <div style={{ fontSize: '13px', fontWeight: 600, color: TEXTO.primario }}>{chip.account.name}</div>

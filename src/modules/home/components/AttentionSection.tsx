@@ -22,7 +22,7 @@ export function AttentionSection({
   return (
     <div style={{ padding: '20px 16px 0' }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: '7px', marginBottom: '10px' }}>
-        <AlertTriangle size={13} color={TEXTO.ambar} />
+        <AlertTriangle size={13} style={{ color: TEXTO.ambar }} />
         <div style={{ ...labelMicro, color: TEXTO.ambar }}>necesita tu atención</div>
       </div>
 
@@ -42,7 +42,7 @@ export function AttentionSection({
               {/* Más grande que una fila normal de deuda a propósito: estas son
                   las únicas que piden algo hoy y tienen que ganar la mirada. */}
               <div style={{ display: 'flex', alignItems: 'center', gap: '11px' }}>
-                <div style={badge(color.text, color.bg, 44)}>
+                <div style={badge(color.text, color.badgeBg, color.badgeBorder, 44)}>
                   <Icono size={21} />
                 </div>
 

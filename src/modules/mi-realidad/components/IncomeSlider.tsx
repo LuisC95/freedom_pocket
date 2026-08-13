@@ -152,13 +152,13 @@ export function IncomeSlider({
   const entriesPanel = (
     <div className="shrink-0 w-full min-w-0">
       {groups.length === 0 ? (
-        <div className="bg-[#EAF0EC] rounded-xl p-4 text-center">
-          <p className="text-[13px] text-[#7A9A8A]">Sin registros de pago aún</p>
+        <div className="bg-[var(--fc-surface-2)] rounded-xl p-4 text-center">
+          <p className="text-[13px] text-[var(--fc-text-2)]">Sin registros de pago aún</p>
           {periodId && (
             <button
               type="button"
               onClick={onRegisterPayment}
-              className="mt-2 text-[12px] font-medium text-[#2E7D52] hover:text-[#3A9E6A]"
+              className="mt-2 text-[12px] font-medium text-[var(--fc-accent)] hover:text-[var(--fc-accent-strong)]"
             >
               Registrar primer pago
             </button>
@@ -169,10 +169,10 @@ export function IncomeSlider({
           {groups.map(group => {
             const isExpanded = !!expandedGroups[group.key]
             return (
-              <div key={group.key} className="mi-realidad-payment-card border-[0.5px] border-[#D0DDD6] rounded-xl mb-2 overflow-hidden bg-white">
+              <div key={group.key} className="mi-realidad-payment-card border-[0.5px] border-[var(--fc-line)] rounded-xl mb-2 overflow-hidden bg-[var(--fc-surface)]">
 
                 {/* Header — área de toggle + botón eliminar separado */}
-                <div className="mi-realidad-payment-header flex items-center pr-[10px] hover:bg-[#FAFCFB] transition-colors">
+                <div className="mi-realidad-payment-header flex items-center pr-[10px] hover:bg-[var(--fc-surface)] transition-colors">
 
                   {/* Área clickeable para expandir */}
                   <button
@@ -185,35 +185,35 @@ export function IncomeSlider({
                   >
                     {/* Fecha de pago + momento de registro */}
                     <div className="min-w-0">
-                      <p className="font-medium text-[13px] text-[#141F19] truncate">
+                      <p className="font-medium text-[13px] text-[var(--fc-text)] truncate">
                         {fmtDate(group.date)}
-                        <span className="font-normal text-[#7A9A8A]"> · {fmtTime(group.registeredAt)}</span>
+                        <span className="font-normal text-[var(--fc-text-2)]"> · {fmtTime(group.registeredAt)}</span>
                       </p>
-                      <p className="text-[11px] text-[#7A9A8A] truncate">{group.groupName}</p>
+                      <p className="text-[11px] text-[var(--fc-text-2)] truncate">{group.groupName}</p>
                       {group.entries[0]?.registered_by_name && (
-                        <p className="text-[10px] text-[#7A9A8A] truncate">Registró {group.entries[0].registered_by_name}</p>
+                        <p className="text-[10px] text-[var(--fc-text-2)] truncate">Registró {group.entries[0].registered_by_name}</p>
                       )}
                     </div>
 
                     {/* Summary: earn | div | ded | div | net */}
                     <div className="mi-realidad-payment-summary flex items-center gap-[10px] ml-auto shrink-0">
-                      <span className="font-mono text-[12px] text-[#2E7D52]">
+                      <span className="font-mono text-[12px] text-[var(--fc-accent)]">
                         +{fmtMoney(group.totalEarnings, group.currency)}
                       </span>
 
-                      <div className="w-px h-3 bg-[#D0DDD6]" />
+                      <div className="w-px h-3 bg-[var(--fc-surface-3)]" />
 
                       {group.totalDeductions > 0 ? (
-                        <span className="font-mono text-[12px] text-[#E24B4A]">
+                        <span className="font-mono text-[12px] text-[var(--fc-danger)]">
                           -{fmtMoney(group.totalDeductions, group.currency)}
                         </span>
                       ) : (
-                        <span className="text-[12px] text-[#7A9A8A]">—</span>
+                        <span className="text-[12px] text-[var(--fc-text-2)]">—</span>
                       )}
 
-                      <div className="w-px h-3 bg-[#D0DDD6]" />
+                      <div className="w-px h-3 bg-[var(--fc-surface-3)]" />
 
-                      <span className="font-mono text-[13px] font-medium text-[#141F19] min-w-[70px] text-right">
+                      <span className="font-mono text-[13px] font-medium text-[var(--fc-text)] min-w-[70px] text-right">
                         {fmtMoney(group.net, group.currency)}
                       </span>
                     </div>
@@ -232,8 +232,8 @@ export function IncomeSlider({
                     }}
                     className={`mi-realidad-payment-delete shrink-0 text-[11px] px-2 py-1 rounded-md transition-colors ml-1 ${
                       confirmingDelete === group.key
-                        ? 'bg-[#FCEBEB] text-[#A32D2D] font-medium'
-                        : 'text-[#7A9A8A] hover:text-[#E84434]'
+                        ? 'bg-[var(--fc-danger-soft)] text-[var(--fc-danger)] font-medium'
+                        : 'text-[var(--fc-text-2)] hover:text-[var(--fc-danger)]'
                     }`}
                     title="Eliminar registro completo"
                   >
@@ -250,7 +250,7 @@ export function IncomeSlider({
                     className="mi-realidad-payment-chevron shrink-0 ml-1 p-1"
                   >
                     <span
-                      className="text-[11px] text-[#7A9A8A] transition-transform duration-200"
+                      className="text-[11px] text-[var(--fc-text-2)] transition-transform duration-200"
                       style={{ display: 'inline-block', transform: isExpanded ? 'rotate(180deg)' : 'rotate(0deg)' }}
                     >
                       ▼
@@ -261,35 +261,35 @@ export function IncomeSlider({
 
                 {/* Detalle expandible */}
                 {isExpanded && (
-                  <div className="border-t-[0.5px] border-[#D0DDD6]">
+                  <div className="border-t-[0.5px] border-[var(--fc-line)]">
                     {group.entries.map((entry, idx) => (
                       <div
                         key={entry.id}
                         className={`mi-realidad-entry-row flex items-center px-[14px] pl-6 py-2 gap-2 ${
-                          idx < group.entries.length - 1 ? 'border-b-[0.5px] border-[#D0DDD6]' : ''
+                          idx < group.entries.length - 1 ? 'border-b-[0.5px] border-[var(--fc-line)]' : ''
                         }`}
                       >
                         <div className="flex-1 min-w-0">
                           {entry.entry_type === 'deduction' ? (
                             <>
-                              <span className="text-[12px] text-[#141F19] font-medium truncate block">
+                              <span className="text-[12px] text-[var(--fc-text)] font-medium truncate block">
                                 {entry.deduction_category ? DEDUCTION_CATEGORY_LABELS[entry.deduction_category] : 'Deducción'}
                               </span>
-                              <span className="text-[10px] text-[#7A9A8A] truncate block">{entry.incomeName}</span>
+                              <span className="text-[10px] text-[var(--fc-text-2)] truncate block">{entry.incomeName}</span>
                             </>
                           ) : (
-                            <span className="text-[12px] text-[#7A9A8A] truncate block">{entry.incomeName}</span>
+                            <span className="text-[12px] text-[var(--fc-text-2)] truncate block">{entry.incomeName}</span>
                           )}
                         </div>
                         <span className={`text-[10px] px-2 py-0.5 rounded-full shrink-0 ${
                           entry.entry_type === 'earning'
-                            ? 'bg-[#EAF3DE] text-[#3B6D11]'
-                            : 'bg-[#FCEBEB] text-[#A32D2D]'
+                            ? 'bg-[var(--fc-ok-soft)] text-[var(--fc-ok)]'
+                            : 'bg-[var(--fc-danger-soft)] text-[var(--fc-danger)]'
                         }`}>
                           {entry.entry_type === 'earning' ? 'ganancia' : 'deducción'}
                         </span>
                         <span className={`font-mono text-[12px] font-medium shrink-0 ${
-                          entry.entry_type === 'earning' ? 'text-[#2E7D52]' : 'text-[#E24B4A]'
+                          entry.entry_type === 'earning' ? 'text-[var(--fc-accent)]' : 'text-[var(--fc-danger)]'
                         }`}>
                           {entry.entry_type === 'earning' ? '+' : '-'}
                           {fmtMoney(entry.amount, entry.currency)}
@@ -297,7 +297,7 @@ export function IncomeSlider({
                         <button
                           type="button"
                           onClick={() => onEditEntry(entry, incomeTypeMap.get(entry.income_id) === 'hourly')}
-                          className="text-[10px] text-[#7A9A8A] hover:text-[#2E7D52] transition-colors shrink-0"
+                          className="text-[10px] text-[var(--fc-text-2)] hover:text-[var(--fc-accent)] transition-colors shrink-0"
                         >
                           Editar
                         </button>
@@ -305,7 +305,7 @@ export function IncomeSlider({
                           type="button"
                           onClick={() => onDeleteEntry(entry.id)}
                           disabled={deletingId === entry.id}
-                          className="text-[10px] text-[#7A9A8A] hover:text-[#E84434] transition-colors shrink-0 disabled:opacity-40"
+                          className="text-[10px] text-[var(--fc-text-2)] hover:text-[var(--fc-danger)] transition-colors shrink-0 disabled:opacity-40"
                         >
                           {deletingId === entry.id ? '…' : 'Eliminar'}
                         </button>
@@ -327,13 +327,13 @@ export function IncomeSlider({
   const incomesPanel = (
     <div className="shrink-0 w-full min-w-0">
       {ingresos.length === 0 ? (
-        <div className="bg-[#EAF0EC] rounded-xl p-4 text-center">
-          <p className="text-[13px] text-[#7A9A8A]">Sin fuentes de ingreso — crea una para comenzar</p>
+        <div className="bg-[var(--fc-surface-2)] rounded-xl p-4 text-center">
+          <p className="text-[13px] text-[var(--fc-text-2)]">Sin fuentes de ingreso — crea una para comenzar</p>
           {periodId && (
             <button
               type="button"
               onClick={onNewIncome}
-              className="mt-2 text-[12px] font-medium text-[#2E7D52] hover:text-[#3A9E6A]"
+              className="mt-2 text-[12px] font-medium text-[var(--fc-accent)] hover:text-[var(--fc-accent-strong)]"
             >
               + Nueva fuente
             </button>
@@ -342,30 +342,30 @@ export function IncomeSlider({
       ) : (
         <div className="space-y-2">
           {ingresos.map(income => (
-            <div key={income.id} className="mi-realidad-income-card bg-white border border-[#EAF0EC] rounded-xl px-4 py-3">
+            <div key={income.id} className="mi-realidad-income-card bg-[var(--fc-surface)] border border-[var(--fc-line)] rounded-xl px-4 py-3">
               <div className="mi-realidad-income-card-inner flex items-center justify-between">
                 <div className="min-w-0 mr-3">
                   <div className="flex items-center gap-2">
-                    <p className="text-[14px] font-medium text-[#141F19] truncate">{income.label}</p>
-                    <span className="text-[10px] bg-[#EAF0EC] text-[#7A9A8A] px-2 py-0.5 rounded-full shrink-0">
+                    <p className="text-[14px] font-medium text-[var(--fc-text)] truncate">{income.label}</p>
+                    <span className="text-[10px] bg-[var(--fc-surface-2)] text-[var(--fc-text-2)] px-2 py-0.5 rounded-full shrink-0">
                       {INCOME_TYPE_BADGE[income.type]}
                     </span>
                   </div>
-                  <p className="text-[12px] text-[#7A9A8A] mt-0.5">
+                  <p className="text-[12px] text-[var(--fc-text-2)] mt-0.5">
                     Este mes:{' '}
-                    <span className="font-mono font-semibold text-[#141F19]">
+                    <span className="font-mono font-semibold text-[var(--fc-text)]">
                       {fmt(income.total_mes_calculado, income.currency)}
                     </span>
                   </p>
                   {income.registered_by_name && (
-                    <p className="text-[10px] text-[#7A9A8A] mt-0.5">Registró {income.registered_by_name}</p>
+                    <p className="text-[10px] text-[var(--fc-text-2)] mt-0.5">Registró {income.registered_by_name}</p>
                   )}
                 </div>
                 <div className="mi-realidad-income-actions flex gap-1 shrink-0">
                   <button
                     type="button"
                     onClick={() => onEditIncome(income)}
-                    className="text-[#7A9A8A] hover:text-[#2E7D52] text-[12px] px-2 py-1 rounded transition-colors"
+                    className="text-[var(--fc-text-2)] hover:text-[var(--fc-accent)] text-[12px] px-2 py-1 rounded transition-colors"
                   >
                     Configurar
                   </button>
@@ -373,7 +373,7 @@ export function IncomeSlider({
                     type="button"
                     onClick={() => onDeleteIncome(income.id)}
                     disabled={deletingId === income.id}
-                    className="text-[#7A9A8A] hover:text-[#E84434] text-[12px] px-2 py-1 rounded transition-colors disabled:opacity-40"
+                    className="text-[var(--fc-text-2)] hover:text-[var(--fc-danger)] text-[12px] px-2 py-1 rounded transition-colors disabled:opacity-40"
                   >
                     {deletingId === income.id ? '…' : 'Eliminar'}
                   </button>
@@ -392,7 +392,7 @@ export function IncomeSlider({
     <section className="mb-4 min-w-0">
       {/* Header */}
       <div className="mi-realidad-slider-header flex items-center justify-between mb-3">
-        <h2 className="text-[13px] font-semibold text-[#141F19]">
+        <h2 className="text-[13px] font-semibold text-[var(--fc-text)]">
           {activePanel === 0 ? 'Registros de pago' : 'Fuentes de ingreso'}
         </h2>
         {periodId && (
@@ -400,7 +400,7 @@ export function IncomeSlider({
             <button
               type="button"
               onClick={onRegisterPayment}
-              className="text-[12px] font-medium text-[#2E7D52] hover:text-[#3A9E6A] transition-colors"
+              className="text-[12px] font-medium text-[var(--fc-accent)] hover:text-[var(--fc-accent-strong)] transition-colors"
             >
               + Registrar pago
             </button>
@@ -408,7 +408,7 @@ export function IncomeSlider({
             <button
               type="button"
               onClick={onNewIncome}
-              className="text-[12px] font-medium text-[#7A9A8A] hover:text-[#141F19] transition-colors"
+              className="text-[12px] font-medium text-[var(--fc-text-2)] hover:text-[var(--fc-text)] transition-colors"
             >
               + Nueva fuente
             </button>
@@ -441,12 +441,12 @@ export function IncomeSlider({
           >
             <span
               className={`block w-1.5 h-1.5 rounded-full transition-colors ${
-                activePanel === i ? 'bg-[#2E7D52]' : 'bg-[#D0DDD6] group-hover:bg-[#7A9A8A]'
+                activePanel === i ? 'bg-[var(--fc-accent)]' : 'bg-[var(--fc-surface-3)] group-hover:bg-[var(--fc-surface-2)]'
               }`}
             />
             <span
               className={`text-[10px] transition-colors ${
-                activePanel === i ? 'text-[#2E7D52] font-medium' : 'text-[#7A9A8A] group-hover:text-[#141F19]'
+                activePanel === i ? 'text-[var(--fc-accent)] font-medium' : 'text-[var(--fc-text-2)] group-hover:text-[var(--fc-text)]'
               }`}
             >
               {label}

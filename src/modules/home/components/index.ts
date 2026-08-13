@@ -14,5 +14,5 @@ export type { EstadoPago } from './InlinePayFlow'
 export { iconoCuenta, iconoDeuda, iconoFijo } from './iconos'
 export {
   ESTADO_COLOR, TEXTO, badge, btnApagado, btnEliminar, btnPrimario, btnSecundario,
-  colorDeEstado, conAlfa, labelMicro, money, moneyCorto, textoVencimiento,
+  colorDeEstado, labelMicro, money, moneyCorto, textoVencimiento,
 } from './estilos'

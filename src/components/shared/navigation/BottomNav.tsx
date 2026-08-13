@@ -95,10 +95,10 @@ export function BottomNav({ isAdmin = false }: BottomNavProps) {
             className={cn(
               'flex flex-col items-center gap-0.5 px-2 py-1.5 rounded-full transition-all duration-150 shrink-0',
               isActive
-                ? 'text-[#4DC98A]'
-                : 'text-[rgba(238,245,240,0.35)] hover:text-[rgba(238,245,240,0.65)]'
+                ? 'text-[var(--fc-accent-strong)]'
+                : 'text-[var(--fc-text-3)] hover:text-[var(--fc-text-2)]'
             )}
-            style={isActive ? { background: 'rgba(58,158,106,0.18)' } : undefined}
+            style={isActive ? { background: 'var(--fc-accent-soft)' } : undefined}
           >
             {item.icon}
             <span className="text-[9px] font-medium" style={{ fontFamily: 'var(--font-sans)' }}>

@@ -1,6 +1,8 @@
 import type { Config } from "tailwindcss";
 
 const config: Config = {
+  // El script de tema en layout.tsx escribe `class="dark"` y `data-theme="dark"`
+  // a la vez, así que basta con la estrategia de clase.
   darkMode: ["class"],
   content: [
     "./src/pages/**/*.{js,ts,jsx,tsx,mdx}",
@@ -40,32 +42,71 @@ const config: Config = {
         border: "hsl(var(--border))",
         input: "hsl(var(--input))",
         ring: "hsl(var(--ring))",
+
+        // ── Paleta v5 "Slate + acero" ──
+        // Los tokens semánticos cambian con el tema; las escalas crudas no.
+        // Reparto de roles (ver el kit "Paleta v5"):
+        //   verde → acción y valores positivos. Único relleno de botón.
+        //   acero → links e interactivos. Nunca un estado ni un valor.
+        //   ámbar → vence en 1 a 3 días, y Motor AI.
+        //   rojo  → vencido, vence hoy, valores negativos.
+        //   slate → todo lo demás. La mayoría de la pantalla.
         fc: {
-          base:          '#F2F7F4',
-          surface:       '#EAF0EC',
-          'surface-white': '#FFFFFF',
-          dark:          '#1A2520',
-          sidebar:       '#1A2520',
-          'card-dark':   '#243028',
-          accent:        '#2E7D52',
-          'accent-hover':'#3A9E6A',
-          'accent-ghost':'#2E7D5228',
-          gold:          '#C69B30',
-          premium:       '#C69B30',
-          'gold-bg':     '#C69B3018',
-          'gold-border': '#C69B3040',
-          danger:        '#E84434',
-          'danger-bg':   '#E8443418',
-          'text-primary':   '#141F19',
-          'text-secondary': '#7A9A8A',
-          'text-on-dark':   '#F2F7F4',
-          'score-mint':     '#5DCAA5',
-          'border-light':   '#EAF0EC',
+          // Semánticos (siguen al tema)
+          bg:            'var(--fc-bg)',
+          surface:       'var(--fc-surface)',
+          'surface-2':   'var(--fc-surface-2)',
+          'surface-3':   'var(--fc-surface-3)',
+          line:          'var(--fc-line)',
+          'line-strong': 'var(--fc-line-strong)',
+          text:          'var(--fc-text)',
+          'text-2':      'var(--fc-text-2)',
+          'text-3':      'var(--fc-text-3)',
+          accent:        'var(--fc-accent)',
+          'accent-strong': 'var(--fc-accent-strong)',
+          'accent-soft': 'var(--fc-accent-soft)',
+          'accent-ink':  'var(--fc-accent-ink)',
+          link:          'var(--fc-link)',
+          'link-hover':  'var(--fc-link-hover)',
+          'link-soft':   'var(--fc-link-soft)',
+          'link-line':   'var(--fc-link-line)',
+          danger:        'var(--fc-danger)',
+          'danger-soft': 'var(--fc-danger-soft)',
+          warn:          'var(--fc-warn)',
+          'warn-soft':   'var(--fc-warn-soft)',
+          ok:            'var(--fc-ok)',
+          'ok-soft':     'var(--fc-ok-soft)',
+
+          // Escalas crudas (fijas, no siguen al tema)
+          green: {
+            950: '#0A1D14', 800: '#16352A', 700: '#1E5637', 600: '#2E7D52',
+            500: '#3A9E6A', 400: '#5DCAA5', 300: '#8BE0C0', 100: '#E3F6EC',
+          },
+          slate: {
+            0: '#FFFFFF', 50: '#F4F6F7', 100: '#E9EDEF', 200: '#D7DDE0',
+            300: '#B9C3C8', 400: '#7E8C93', 500: '#64727A', 600: '#4C5A61',
+            700: '#364248', 800: '#232D33', 850: '#1A2328', 900: '#10171B',
+            950: '#0B1014',
+          },
+          steel: {
+            950: '#0E1D24', 900: '#12252E', 700: '#2B5F78', 600: '#3D7F9E',
+            400: '#7FB4CE', 300: '#A8CFE2', 100: '#E4EEF3',
+          },
+          amber: {
+            950: '#2E2410', 700: '#8A6A18', 600: '#C69B30', 400: '#E0B44E', 100: '#F6E9C6',
+          },
+          red: {
+            950: '#2E1512', 700: '#A62B1F', 600: '#E84434', 400: '#F0776A', 100: '#FBDDD8',
+          },
         },
       },
       fontFamily: {
-        sans: ['IBM Plex Sans', 'sans-serif'],
-        mono: ['IBM Plex Mono', 'monospace'],
+        // Manrope: la voz de la interfaz.
+        sans:  ['var(--font-sans)', 'system-ui', 'sans-serif'],
+        // Instrument Serif: solo titulares.
+        serif: ['var(--font-serif)', 'Georgia', 'serif'],
+        // JetBrains Mono: solo cifras y micro-labels.
+        mono:  ['var(--font-mono)', 'ui-monospace', 'monospace'],
       },
       fontSize: {
         'fc-micro': '9px',
@@ -76,7 +117,9 @@ const config: Config = {
         'fc-lg':    '16px',
         'fc-xl':    '19px',
         'fc-2xl':   '22px',
-        'fc-hero':  '38px',
+        'fc-serif-lg':  '26px',
+        'fc-serif-xl':  '34px',
+        'fc-hero':  '46px',
       },
       borderRadius: {
         lg: "var(--radius)",
@@ -87,12 +130,12 @@ const config: Config = {
         'fc-lg':   '12px',
         'fc-xl':   '16px',
         'fc-2xl':  '20px',
+        'fc-3xl':  '22px',
         'fc-full': '9999px',
       },
       boxShadow: {
-        'fc-card':  '0 1px 3px rgba(20,31,25,0.08), 0 1px 2px rgba(20,31,25,0.04)',
-        'fc-modal': '0 20px 60px rgba(0,0,0,0.35)',
-        'fc-fab':   '0 4px 16px rgba(46,125,82,0.4)',
+        'fc-card':  'var(--fc-shadow-card)',
+        'fc-modal': 'var(--fc-shadow-modal)',
       },
     },
   },

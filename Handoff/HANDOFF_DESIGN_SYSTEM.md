@@ -15,42 +15,106 @@ El codebase de referencia está en: `github.com/LuisC95/freedom_pocket`
 
 ## Design Tokens
 
-### Colores — Paleta "B Crecimiento"
-```css
---color-base:           #F2F7F4;   /* Fondo general */
---color-dark:           #1A2520;   /* Sidebar, hero cards, modales */
---color-card-dark:      #243028;   /* Variante card oscura */
---color-accent:         #2E7D52;   /* CTAs, logo, activo */
---color-accent-hover:   #3A9E6A;   /* Hover, valores positivos */
---color-accent-ghost:   #2E7D5228; /* Fondo ghost nav activo */
---color-surface:        #EAF0EC;   /* Mini cards, tabs bg, empty states */
---color-gold:           #C69B30;   /* Motor AI y gamification ONLY */
---color-gold-bg:        #C69B3018; /* Chip gold background */
---color-gold-border:    #C69B3040; /* Chip gold border */
---color-danger:         #E84434;   /* Errores, gastos, negativo */
---color-danger-bg:      #E8443418;
---color-text-primary:   #141F19;   /* Títulos, valores */
---color-text-secondary: #7A9A8A;   /* Labels, metadata */
---color-text-on-dark:   #F2F7F4;   /* Texto sobre fondos oscuros */
+### Colores — Paleta v5 "Slate + acero"
 
-/* Score ring only */
---color-score-mint: #5DCAA5;
+> Reemplaza a la paleta "B Crecimiento". Los valores viven en
+> `src/app/globals.css`; acá solo se documenta el reparto de roles, que es lo
+> que decide qué token va en cada lugar.
+
+**Reparto de roles.** Es la regla que ordena la pantalla:
+
+| Rol | Cuándo | Token |
+|---|---|---|
+| Verde | Acción disponible y valores positivos. **Único relleno de botón.** Ya no marca "informativo" ni "activo genérico". | `--fc-accent`, `--fc-accent-strong`, `--fc-accent-soft` |
+| Acero | Links, filas navegables, foco de campo, tap targets secundarios. **Nunca un estado ni un valor.** | `--fc-link`, `--fc-link-hover`, `--fc-link-soft` |
+| Ámbar | Vence en 1 a 3 días. También los chips de Motor AI y gamificación. | `--fc-warn`, `--fc-warn-soft` |
+| Rojo | Vencido, vence hoy, valores negativos. Si aparece en algo que no exige acción hoy, está mal usado. | `--fc-danger`, `--fc-danger-soft` |
+| Slate | Todo lo que no pide nada hoy. La mayoría de la pantalla. | `--fc-text*`, `--fc-surface*`, `--fc-line*` |
+
+**Superficies.** La jerarquía se hace con escalones de fondo, no con bordes:
+`--fc-bg` → `--fc-surface` → `--fc-surface-2` → `--fc-surface-3`.
+
+**Tinta sobre relleno saturado.** Un botón verde no lleva texto blanco: lleva
+`--fc-accent-ink`. Lo mismo con `--fc-danger-ink`, `--fc-warn-ink` y
+`--fc-ok-ink`. En modo oscuro los tokens de estado se aclaran y un texto blanco
+encima quedaría ilegible.
+
+**Sin gradientes.** Los tintes son alphas de estos mismos tokens. La única
+excepción es `.meter-track`, donde el degradado no decora: ES la escala contra
+la que se ubica el marcador.
+
+### Temas
+
+Claro y oscuro con el mismo nivel de acabado. El tema lo fija un script inline
+en `src/app/layout.tsx` **antes del primer paint**, y escribe las dos marcas:
+`class="dark"` (lo lee `darkMode: ["class"]` de Tailwind) y `data-theme="dark"`
+(lo leen los tokens). La preferencia vive en `localStorage` bajo `fc-theme` y se
+cambia desde Configuración → Preferencias → Apariencia (`useTheme`, en
+`src/hooks/use-theme.ts`).
+
+Es una preferencia **del dispositivo**, no de la cuenta: no viaja a la base.
+
+### Tipografía v2 — Manrope + Instrument Serif + JetBrains Mono
+
+Tres familias con un trabajo cada una. Se cargan con `next/font` en `layout.tsx`.
+
+| Rol | Familia | Spec | Clase |
+|---|---|---|---|
+| Micro-label | JetBrains Mono | 9px / 500, `ls 0.12em`, mayúsculas | `.fc-label-micro` |
+| Metadata | Manrope | 12px / 500 | `.fc-meta` |
+| Cuerpo | Manrope | 13px / 500, `lh 1.5` | `.fc-body` |
+| Label de fila | Manrope | 14px / 600 | `.fc-row-label` |
+| Valor secundario | JetBrains Mono | 19px / 500, `ls −0.03em` | `.fc-value-xl` |
+| Header de sección | Instrument Serif | 26px / 400, `lh 1.15` | `.fc-h2` |
+| Título de módulo | Instrument Serif | 34px / 400, `lh 1.05` | `.fc-h1` |
+| Cifra protagonista | JetBrains Mono | 46px / 700, `ls −0.05em` | `.fc-value-hero` |
+
+> **Reglas críticas**
+> - **Mono solo en cifras y micro-labels.** Las fechas, los estados y los textos
+>   de ayuda son Manrope. Antes eran mono y ensuciaban el ritmo.
+> - **Un peso por rol en Manrope**: 500 cuerpo y metadata, 600 labels de fila,
+>   700 headers chicos, 800 botón principal. **Nada de 400.**
+> - **Instrument Serif solo titula**, con un único peso (400). Entra grande y
+>   sin peso extra: la cifra sigue siendo el punto de llegada porque es la única
+>   en color.
+> - **Tracking negativo obligatorio en cifras grandes.** JetBrains abre mucho
+>   por defecto; sin `−0.05em` la cifra de 46px se desarma.
+> - **Minúsculas en headers.** Sin title case. Excepciones: nombres de módulo y
+>   "Precio Real por Hora".
+
+### Tokens en SVG — la trampa
+
+`var()` **no se resuelve en atributos de presentación SVG** en Chrome ni Safari
+(sí en Firefox). Esto se ve negro o directamente invisible:
+
+```jsx
+<circle stroke="var(--fc-accent)" />        {/* ✗ no pinta */}
+<stop stopColor={color} />                  {/* ✗ tampoco */}
+<Icono color="var(--fc-text-2)" />          {/* ✗ lucide lo manda a stroke= */}
 ```
 
-### Tipografía
-| Uso | Fuente | Tamaño | Peso |
-|---|---|---|---|
-| Valor hero | IBM Plex Mono | 38px | 600 |
-| H1 módulo | IBM Plex Sans | 22px | 700 |
-| Score ring | IBM Plex Mono | 22px | 700 |
-| Valor asset | IBM Plex Mono | 20px | 600 |
-| KPI secundario | IBM Plex Mono | 19px | 500 |
-| Section heading | IBM Plex Sans | 13px | 600 |
-| UI body | IBM Plex Sans | 13px | 500 |
-| Metadata | IBM Plex Sans | 11px | 400 |
-| Micro label | IBM Plex Mono | 9px | 400, uppercase, `letter-spacing: 0.09em` |
+Hay que pasarlo como CSS, donde sí hay sustitución de variables:
 
-> **Regla crítica**: TODOS los números, valores monetarios y métricas van en IBM Plex Mono. El texto de UI va en IBM Plex Sans. Nunca mezclar.
+```jsx
+<circle style={{ stroke: 'var(--fc-accent)' }} />
+<stop style={{ stopColor: color }} />
+<Icono style={{ color: 'var(--fc-text-2)' }} />   {/* stroke queda en currentColor */}
+```
+
+**Recharts es un caso aparte**: recibe `fill`/`stroke` como props, los escribe
+como atributos y además los usa para pintar la leyenda, así que no alcanza con
+mover el color a `style`. Ahí los tokens se resuelven a color concreto con
+`useTokenColors` (`src/hooks/use-token-colors.ts`), que relee al cambiar de tema.
+
+### Tintes — nunca concatenar un alfa
+
+`` `${color}22` `` funcionaba con hex y produce CSS inválido con un token:
+`var(--fc-danger)22` no es un color y el elemento queda sin fondo. Usar
+`color-mix`, que acepta las dos formas:
+
+```js
+background: `color-mix(in srgb, ${color} 14%, transparent)`
+```
 
 ### Espaciado
 `4 / 8 / 12 / 16 / 20 / 24 / 32 / 40px`
@@ -82,12 +146,12 @@ box-shadow: 0 4px 16px rgba(46,125,82,0.4);
 ## Layout
 
 ### Desktop
-- Sidebar fijo izquierdo: `width: 68px`, `bg: #1A2520`
+- Sidebar fijo izquierdo: `width: 68px`, `bg: var(--fc-surface)`
 - Contenido: `margin-left: 68px`
 - Max content width: `max-w-2xl` (672px), `mx-auto`, `p-4`
 
 ### Mobile
-- Bottom nav flotante: `position: fixed; bottom: 12px; left: 16px; right: 16px; height: 64px; border-radius: 999px; bg: #1A2520`
+- Bottom nav flotante: `position: fixed; bottom: 12px; left: 16px; right: 16px; height: 64px; border-radius: 999px; bg: var(--fc-surface)`
 - Contenido: `padding-bottom: 88px`
 
 ---
@@ -102,18 +166,18 @@ box-shadow: 0 4px 16px rgba(46,125,82,0.4);
 **Componentes**:
 
 #### Hero Card Dark
-- `bg: #1A2520`, `border-radius: 20px`, `p: 20px`
-- Micro label 9px Mono caps `#3A9E6A`: `"precio real por hora"`
-- Valor hero 38px Mono 600 `#3A9E6A`: `"$18.40"`
-- Gold chip derecha: `bg: #C69B3018`, `border: 0.5px solid #C69B3040`, `border-radius: 999px`, `p: 4px 10px`, texto 11px Mono `#C69B30`: `"↑ +$2.10 vs 2024"`
+- `bg: var(--fc-surface)`, `border-radius: 20px`, `p: 20px`
+- Micro label 9px Mono caps (`.fc-label-micro`) `var(--fc-accent-strong)`: `"precio real por hora"`
+- Valor hero 38px Mono 600 `var(--fc-accent-strong)`: `"$18.40"`
+- Gold chip derecha: `bg: var(--fc-warn-soft)`, `border: 0.5px solid var(--fc-warn)40`, `border-radius: 999px`, `p: 4px 10px`, texto 11px Mono `var(--fc-warn)`: `"↑ +$2.10 vs 2024"`
 - Secondary row: `bg: rgba(46,125,82,0.1)`, `border-radius: 999px`, 19px Mono values (verde/blanco)
 - Desglose horas: grid 2–3 cols de mini-pills con `bg: rgba(255,255,255,0.06)`, `border-radius: 8px`
 
 #### Income Sources Section
 - Section title 13px Sans 600 + ghost button `"+ Nueva fuente"`
-- Cards white con `border: 1px solid #EAF0EC`, `border-radius: 12px`, p-14px
-- Badges: `bg: #EAF0EC`, `color: #7A9A8A`, `border-radius: 5px`
-- Expandible: `border-top: 1px solid #EAF0EC`, entries con fecha + monto mono verde
+- Cards de superficie con `border: 1px solid var(--fc-surface-2)`, `border-radius: 12px`, p-14px
+- Badges: `bg: var(--fc-surface-2)`, `color: var(--fc-text-2)`, `border-radius: 5px`
+- Expandible: `border-top: 1px solid var(--fc-surface-2)`, entries con fecha + monto mono verde
 
 **Estados**:
 - `sin_datos`: Hero oscuro con valor placeholder, steps de onboarding
@@ -133,13 +197,13 @@ box-shadow: 0 4px 16px rgba(46,125,82,0.4);
 - Barra retención: 6px, verde sobre rojo ghost
 
 **Tabs** (`Gastos / Presupuestos / Recurrentes`):
-- `bg: #EAF0EC`, `border-radius: 999px`, `p: 4px`
+- `bg: var(--fc-surface-2)`, `border-radius: 999px`, `p: 4px`
 - Tab activo: `bg: white`, shadow sutil, `border-radius: 999px`
 
 **Tab Gastos**:
 - Agrupado por fecha (label micro caps)
 - Card white por grupo: `border-radius: 12px`, `p: 0 14px`
-- Cada transacción: dot de color de categoría + nombre/categoría + monto 14px Mono bold (verde ingreso / rojo gasto) + chip horas 9px `#C69B30`
+- Cada transacción: dot de color de categoría + nombre/categoría + monto 14px Mono bold (verde ingreso / rojo gasto) + chip horas 9px `var(--fc-warn)`
 
 **Tab Presupuestos**:
 - Row por categoría: nombre + monto/promedio + barra progreso 5px
@@ -150,10 +214,10 @@ box-shadow: 0 4px 16px rgba(46,125,82,0.4);
 
 **FAB**:
 - `position: fixed`, `bottom: 80px` desktop / `bottom: 80px` mobile, `right: 20px`
-- `width/height: 52px`, `border-radius: 999px`, `bg: #2E7D52`
+- `width/height: 52px`, `border-radius: 999px`, `bg: var(--fc-accent)`
 - Icon: `+` blanco, `box-shadow: 0 4px 16px rgba(46,125,82,0.4)`
 
-**Modal AddTransaction** (`bg: #1A2520`, sheet desde abajo):
+**Modal AddTransaction** (`bg: var(--fc-surface)`, sheet desde abajo):
 - Toggle Gasto/Ingreso cambia color de acción (rojo/verde)
 - Campo monto: Mono 18px
 - Select categoría, date picker
@@ -164,9 +228,9 @@ box-shadow: 0 4px 16px rgba(46,125,82,0.4);
 **Propósito**: Patrimonio neto, vehículos de riqueza (activos/negocios), pasivos, metas de libertad, score Fastlane.
 
 **Hero Card Dark**:
-- Score ring SVG: `r=36`, `stroke: #5DCAA5`, `strokeWidth: 6`; número 22px Mono bold
-- Métricas: Días libertad (22px Mono), ingreso pasivo (16px), neto (16px `#5DCAA5`)
-- 4 Dimension pills: `bg: rgba(255,255,255,0.06)`, `border-radius: 12px`, barra 3px `#5DCAA5`
+- Score ring SVG: `r=36`, `stroke: var(--fc-green-400)`, `strokeWidth: 6`; número 22px Mono bold
+- Métricas: Días libertad (22px Mono), ingreso pasivo (16px), neto (16px `var(--fc-green-400)`)
+- 4 Dimension pills: `bg: rgba(255,255,255,0.06)`, `border-radius: 12px`, barra 3px `var(--fc-green-400)`
 
 **Summary pills**: Grid 3 cols, cards white, label micro + valor 15–16px Mono
 
@@ -174,24 +238,24 @@ box-shadow: 0 4px 16px rgba(46,125,82,0.4);
 
 **Asset Card** (white card):
 - Nombre 13px + badge tipo + badge Líquido (verde)
-- Valor 20px Mono 600 `#141F19`
+- Valor 20px Mono 600 `var(--fc-text)`
 - Yield: 11px muted
 
 **Liability Card** (white card):
-- Badge deuda: `bg: #FFF0EF`, `color: #E84434`, `border-radius: 5px`
-- Valor 20px Mono 600 `#E84434`
+- Badge deuda: `bg: #FFF0EF`, `color: var(--fc-danger)`, `border-radius: 5px`
+- Valor 20px Mono 600 `var(--fc-danger)`
 
 **Freedom Goal Row**:
-- Checkbox circular: `border-radius: 50%`, completado `bg: #2E7D52` + checkmark SVG blanco
-- Barra progreso 5px `#2E7D52`
-- Completado: `bg: #EAF0EC`, texto tachado `#7A9A8A`
+- Checkbox circular: `border-radius: 50%`, completado `bg: var(--fc-accent)` + checkmark SVG blanco
+- Barra progreso 5px `var(--fc-accent)`
+- Completado: `bg: var(--fc-surface-2)`, texto tachado `var(--fc-text-2)`
 
 ---
 
 ### 4. Ideas (`/ideas`)
 **Propósito**: Sesiones de desarrollo de ideas de negocio con IA.
 
-- CTA primario full-width: `bg: #2E7D52`, `border-radius: 999px`, 13px Sans 600
+- CTA primario full-width: `bg: var(--fc-accent)`, `border-radius: 999px`, 13px Sans 600
 - Lista de sesiones: cards white con badge status + fecha
 - Promo Motor AI: empty state con icono gold
 
@@ -201,10 +265,10 @@ box-shadow: 0 4px 16px rgba(46,125,82,0.4);
 
 | Elemento | Hover | Active/Press |
 |---|---|---|
-| Ghost buttons | `color: #3A9E6A` | — |
-| Nav items | `color: #3A9E6A` | `bg: #2E7D5228` |
-| Primary button | `bg: #3A9E6A` | — |
-| FAB | `bg: #3A9E6A` | `scale(0.93)` |
+| Ghost buttons | `color: var(--fc-accent-strong)` | — |
+| Nav items | `color: var(--fc-accent-strong)` | `bg: var(--fc-accent-soft)` |
+| Primary button | `bg: var(--fc-accent-strong)` | — |
+| FAB | `bg: var(--fc-accent-strong)` | `scale(0.93)` |
 | Cards | — | — |
 
 - **Pending states**: `opacity: 0.5` + `transition: opacity 0.15s` en el contenedor
@@ -217,9 +281,9 @@ box-shadow: 0 4px 16px rgba(46,125,82,0.4);
 - **Idioma**: Español latinoamericano
 - **Casing**: Labels micro en UPPERCASE vía CSS; secciones en minúsculas; módulos capitalizados
 - **Pronombre**: Tú/tus (informal)
-- **Números**: Siempre en IBM Plex Mono, formato `Intl.NumberFormat` con símbolo de moneda
-- **Positivos**: prefijo `+`, color `#3A9E6A`
-- **Negativos**: prefijo `−`, color `#E84434`
+- **Números**: Siempre en JetBrains Mono, formato `Intl.NumberFormat` con símbolo de moneda
+- **Positivos**: prefijo `+`, color `var(--fc-accent-strong)`
+- **Negativos**: prefijo `−`, color `var(--fc-danger)`
 - **Emoji**: Nunca
 - **CTAs**: siempre prefijo `+` (e.g. `+ Nueva fuente`, `+ Agregar`)
 
@@ -229,7 +293,7 @@ box-shadow: 0 4px 16px rgba(46,125,82,0.4);
 - Sin librería de iconos — todos son SVGs inline custom
 - `viewBox="0 0 24 24"`, `fill="none"`, `stroke="currentColor"`, `strokeWidth={1.8}`, `strokeLinecap="round"`, `strokeLinejoin="round"`
 - Tamaño estándar: `w-5 h-5` (20px)
-- Activo: `#3A9E6A` | Inactivo: `#6A8A7A`
+- Activo: `var(--fc-accent-strong)` | Inactivo: `#6A8A7A`
 
 ---
 

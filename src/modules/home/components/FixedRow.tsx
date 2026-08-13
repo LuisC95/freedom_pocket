@@ -74,8 +74,9 @@ export function FixedRow({
   const Icono = iconoFijo(t.name, t.category?.name)
   // Un fijo cubierto se pinta con el verde del estado; uno pendiente queda
   // neutro porque el color de urgencia ya lo aporta el motor compartido.
-  const colorBadge = row.pendiente ? TEXTO.suave : 'rgba(58,158,106,0.85)'
-  const fondoBadge = row.pendiente ? 'rgba(255,255,255,0.07)' : color.bg
+  const colorBadge = row.pendiente ? TEXTO.suave : 'var(--fc-estado-pagado-text)'
+  const fondoBadge = row.pendiente ? 'var(--fc-surface-2)' : color.badgeBg
+  const bordeBadge = row.pendiente ? 'var(--fc-line)' : color.badgeBorder
 
   return (
     <div style={{
@@ -86,7 +87,7 @@ export function FixedRow({
         onClick={() => setExpandido(v => !v)}
         style={{ padding: '12px 13px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '11px' }}
       >
-        <div style={badge(colorBadge, fondoBadge)}>
+        <div style={badge(colorBadge, fondoBadge, bordeBadge)}>
           <Icono size={19} />
         </div>
 
@@ -114,7 +115,7 @@ export function FixedRow({
 
       {expandido && (
         <div style={{ padding: '2px 13px 13px' }}>
-          <div style={{ height: '1px', background: 'rgba(255,255,255,0.08)', marginBottom: '11px' }} />
+          <div style={{ height: '1px', background: 'var(--fc-surface-3)', marginBottom: '11px' }} />
           <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
             <button
               type="button"
@@ -176,7 +177,7 @@ export function FixedRow({
                       style={{
                         display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px',
                         padding: '8px 10px', borderRadius: '10px', textAlign: 'left',
-                        background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.10)',
+                        background: 'var(--fc-surface-2)', border: '1px solid var(--fc-line)',
                         cursor: pendiente ? 'not-allowed' : 'pointer',
                       }}
                     >
@@ -200,7 +201,7 @@ export function FixedRow({
             {confirmarBorrado ? (
               <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' }}>
                 <span style={{ fontSize: '11px', color: TEXTO.medio }}>¿Eliminar este fijo?</span>
-                <button type="button" onClick={onEliminar} style={{ ...btnSecundario, color: TEXTO.rojo, borderColor: 'rgba(232,68,52,0.35)' }}>
+                <button type="button" onClick={onEliminar} style={{ ...btnSecundario, color: TEXTO.rojo, borderColor: 'var(--fc-danger)' }}>
                   Sí, eliminar
                 </button>
                 <button type="button" onClick={() => setConfirmarBorrado(false)} style={btnSecundario}>Cancelar</button>

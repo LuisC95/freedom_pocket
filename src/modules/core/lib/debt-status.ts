@@ -14,13 +14,50 @@ export type DebtStatus = 'hoy' | 'pronto' | 'neutro' | 'auto' | 'pagado'
 /**
  * Paleta por estado. `neutro` y `auto` comparten colores a propósito: ninguno
  * de los dos te pide nada. Se diferencian por el texto del subtítulo.
+ *
+ * Son referencias a tokens, no colores literales: los valores viven en
+ * `globals.css` por tema (ver el bloque "Estado de deuda"), porque un rgba
+ * calibrado para fondo oscuro es ilegible en modo claro.
+ *
+ * `badge` es el cuadro de identidad de la fila. Antes se derivaba en runtime
+ * multiplicando el alfa del fondo, y esa aritmética no sobrevive a un `var()`:
+ * ahora cada estado trae su par de tokens ya calibrado.
  */
-export const ESTADO_COLOR: Record<DebtStatus, { dot: string; text: string; bg: string; border: string }> = {
-  hoy:    { dot: '#E84434',                text: '#F2675A',                bg: 'rgba(232,68,52,0.22)',  border: 'rgba(232,68,52,0.55)' },
-  pronto: { dot: '#C69B30',                text: '#C69B30',                bg: 'rgba(198,155,48,0.20)', border: 'rgba(198,155,48,0.50)' },
-  neutro: { dot: 'rgba(238,245,240,0.32)', text: 'rgba(238,245,240,0.75)', bg: 'rgba(255,255,255,0.06)', border: 'rgba(255,255,255,0.12)' },
-  auto:   { dot: 'rgba(238,245,240,0.32)', text: 'rgba(238,245,240,0.75)', bg: 'rgba(255,255,255,0.06)', border: 'rgba(255,255,255,0.12)' },
-  pagado: { dot: '#2E7D52',                text: 'rgba(58,158,106,0.85)',  bg: 'rgba(46,125,82,0.15)',  border: 'rgba(46,125,82,0.42)' },
+export interface EstadoColor {
+  dot: string
+  text: string
+  bg: string
+  border: string
+  badgeBg: string
+  badgeBorder: string
+}
+
+export const ESTADO_COLOR: Record<DebtStatus, EstadoColor> = {
+  hoy: {
+    dot: 'var(--fc-estado-hoy-dot)', text: 'var(--fc-estado-hoy-text)',
+    bg: 'var(--fc-estado-hoy-bg)', border: 'var(--fc-estado-hoy-border)',
+    badgeBg: 'var(--fc-estado-hoy-badge-bg)', badgeBorder: 'var(--fc-estado-hoy-badge-border)',
+  },
+  pronto: {
+    dot: 'var(--fc-estado-pronto-dot)', text: 'var(--fc-estado-pronto-text)',
+    bg: 'var(--fc-estado-pronto-bg)', border: 'var(--fc-estado-pronto-border)',
+    badgeBg: 'var(--fc-estado-pronto-badge-bg)', badgeBorder: 'var(--fc-estado-pronto-badge-border)',
+  },
+  neutro: {
+    dot: 'var(--fc-estado-neutro-dot)', text: 'var(--fc-estado-neutro-text)',
+    bg: 'var(--fc-estado-neutro-bg)', border: 'var(--fc-estado-neutro-border)',
+    badgeBg: 'var(--fc-estado-neutro-badge-bg)', badgeBorder: 'var(--fc-estado-neutro-badge-border)',
+  },
+  auto: {
+    dot: 'var(--fc-estado-neutro-dot)', text: 'var(--fc-estado-neutro-text)',
+    bg: 'var(--fc-estado-neutro-bg)', border: 'var(--fc-estado-neutro-border)',
+    badgeBg: 'var(--fc-estado-neutro-badge-bg)', badgeBorder: 'var(--fc-estado-neutro-badge-border)',
+  },
+  pagado: {
+    dot: 'var(--fc-estado-pagado-dot)', text: 'var(--fc-estado-pagado-text)',
+    bg: 'var(--fc-estado-pagado-bg)', border: 'var(--fc-estado-pagado-border)',
+    badgeBg: 'var(--fc-estado-pagado-badge-bg)', badgeBorder: 'var(--fc-estado-pagado-badge-border)',
+  },
 }
 
 /** Piso y porcentaje de la fórmula de mínimo más común entre emisores. */
@@ -77,7 +114,7 @@ const COLOR_POR_NIVEL: Record<NivelUrgencia, keyof typeof ESTADO_COLOR> = {
 export function colorDeEstado(
   status: DebtStatus,
   daysUntilDue: number | null
-): { dot: string; text: string; bg: string; border: string } {
+): EstadoColor {
   return ESTADO_COLOR[COLOR_POR_NIVEL[nivelDeUrgencia(status, daysUntilDue)]]
 }
 

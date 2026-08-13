@@ -65,7 +65,7 @@ function DevLoginForm() {
   return (
     <form onSubmit={handleSubmit} className="flex flex-col items-center gap-8 w-80">
       <div className="text-center">
-        <h1 className="text-white text-xl font-semibold">Fastlane Compass</h1>
+        <h1 className="text-[var(--fc-text)] text-xl font-semibold">Fastlane Compass</h1>
         <p className="text-slate-400 text-sm mt-1">Acceso de desarrollo</p>
       </div>
 
@@ -75,7 +75,7 @@ function DevLoginForm() {
           <span
             key={i}
             className={`text-2xl font-mono transition-colors ${
-              i < pin.length ? 'text-white' : 'text-slate-600'
+              i < pin.length ? 'text-[var(--fc-text)]' : 'text-slate-600'
             }`}
           >
             {dot}
@@ -115,7 +115,7 @@ function DevLoginForm() {
                   className={`w-[76px] h-[52px] rounded-xl text-lg font-medium transition-all active:scale-95 ${
                     key === '⌫'
                       ? 'bg-slate-700 text-slate-300 hover:bg-slate-600'
-                      : 'bg-slate-800 text-white hover:bg-slate-700'
+                      : 'bg-slate-800 text-[var(--fc-text)] hover:bg-slate-700'
                   }`}
                 >
                   {key}
@@ -130,7 +130,7 @@ function DevLoginForm() {
       <button
         type="submit"
         disabled={loading || pin.length < 4}
-        className="w-full max-w-[260px] bg-[#D4A853] text-[#1A1A2E] font-semibold rounded-xl py-3.5 text-[15px] hover:bg-[#E0B860] active:bg-[#C49A48] transition-all disabled:opacity-30 disabled:cursor-not-allowed"
+        className="w-full max-w-[260px] bg-[var(--fc-warn)] text-[var(--fc-warn-ink)] font-semibold rounded-xl py-3.5 text-[15px] hover:bg-[var(--fc-warn)] active:bg-[var(--fc-warn)] transition-all disabled:opacity-30 disabled:cursor-not-allowed"
       >
         {loading ? 'Verificando...' : 'Entrar'}
       </button>
@@ -140,7 +140,7 @@ function DevLoginForm() {
 
 export default function DevLogin() {
   return (
-    <div className="min-h-screen flex items-center justify-center" style={{ background: 'linear-gradient(135deg, #0F0F1A 0%, #1A1A2E 50%, #0F0F1A 100%)' }}>
+    <div className="min-h-screen flex items-center justify-center" style={{ background: 'var(--fc-bg)' }}>
       <Suspense>
         <DevLoginForm />
       </Suspense>
