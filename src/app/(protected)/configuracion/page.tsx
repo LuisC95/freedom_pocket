@@ -1,15 +1,14 @@
-import { cookies } from 'next/headers'
 import { createAdminClient } from '@/lib/supabase/server'
 import { VALID_USER_IDS } from '@/lib/dev-auth'
+import { getSessionUserId } from '@/lib/dev-user'
 import { redirect } from 'next/navigation'
 import { SettingsClient } from '@/modules/settings/components/SettingsClient'
 import type { SettingsPageData } from '@/modules/settings/types'
 
 export default async function ConfiguracionPage() {
-  const cookieStore = await cookies()
-  const userId = cookieStore.get('dev_access')?.value
+  const userId = await getSessionUserId()
 
-  if (!userId || !VALID_USER_IDS.has(userId)) redirect('/dev-login')
+  if (!userId) redirect(VALID_USER_IDS.size > 0 ? '/dev-login' : '/login')
 
   const supabase = createAdminClient()
 

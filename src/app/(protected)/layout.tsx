@@ -1,15 +1,14 @@
 import { redirect } from 'next/navigation'
-import { cookies } from 'next/headers'
 import { createClient, createAdminClient } from '@/lib/supabase/server'
 import { Sidebar } from '@/components/shared/layout/Sidebar'
 import { BottomNav } from '@/components/shared/navigation/BottomNav'
 import { VALID_USER_IDS } from '@/lib/dev-auth'
+import { getSessionUserId } from '@/lib/dev-user'
 
 async function getAuthState(): Promise<{ authenticated: boolean; isAdmin: boolean }> {
   if (VALID_USER_IDS.size > 0) {
-    const cookieStore = await cookies()
-    const userId = cookieStore.get('dev_access')?.value
-    if (!userId || !VALID_USER_IDS.has(userId)) return { authenticated: false, isAdmin: false }
+    const userId = await getSessionUserId()
+    if (!userId) return { authenticated: false, isAdmin: false }
 
     const supabase = createAdminClient()
     const { data: profile } = await supabase.from('profiles').select('is_admin').eq('id', userId).single()

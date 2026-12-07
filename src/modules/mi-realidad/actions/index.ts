@@ -725,6 +725,12 @@ export async function scanPaystub(
   fileBase64: string,
   mimeType: string
 ): Promise<{ data: unknown | null; error: string | null }> {
+  try {
+    await getDevUserId()
+  } catch {
+    return { data: null, error: 'No hay sesión activa' }
+  }
+
   if (mimeType !== 'application/pdf') {
     return { data: null, error: 'Solo se soportan PDFs. Convierte la imagen a PDF primero.' }
   }
