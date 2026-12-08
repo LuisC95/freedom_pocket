@@ -807,7 +807,7 @@ export async function getLiabilityPaymentHistory(
   const assetIds = Array.from(new Set((rows ?? []).map(r => r.asset_id).filter(Boolean)))
   let assetNames: Record<string, string> = {}
   if (assetIds.length > 0) {
-    const { data: assetRows } = await supabase.from('assets').select('id, name').in('id', assetIds)
+    const { data: assetRows } = await supabase.from('assets').select('id, name').in('id', assetIds).in('user_id', visibleUserIds)
     assetNames = (assetRows ?? []).reduce<Record<string, string>>((acc, a) => {
       acc[a.id] = a.name
       return acc
