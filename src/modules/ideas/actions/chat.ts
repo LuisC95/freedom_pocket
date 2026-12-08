@@ -50,9 +50,16 @@ async function buildSystemPrompt(
       .from('ideas')
       .select('title, concept')
       .eq('id', input.context.ideaId)
+      // C-5 (S9): solo ideas propias entran en el prompt (D-7).
+      .eq('user_id', userId)
       .maybeSingle()
 
-    const { data: progress } = input.context.sprintId
+    // C-5: el progreso solo se lee si el sprint es del usuario.
+    const { data: ownSprint } = input.context.sprintId
+      ? await supabase.from('sprints').select('id').eq('id', input.context.sprintId).eq('user_id', userId).maybeSingle()
+      : { data: null }
+
+    const { data: progress } = ownSprint
       ? await supabase
           .from('sprint_day_progress')
           .select('day_number, notes, completed')

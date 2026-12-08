@@ -1,6 +1,7 @@
 import { createAdminClient } from '@/lib/supabase/server'
 import { assertServerRuntime } from '@/lib/assert-server-runtime'
 import { getHouseholdScope } from '@/lib/household'
+import { actorFromScope, canMoveMoney } from '@/lib/authz/policy'
 import { redondear2 } from '@/modules/dashboard/lib/metrics'
 import type { LiquidityAccount, LiquidityKind } from '@/types/liquidity'
 
@@ -149,10 +150,8 @@ export async function adjustLiquidityBalance(
     return { error: 'No se puede usar cash para esta operación' }
   }
 
-  const canManage =
-    asset.user_id === input.currentUserId ||
-    asset.account_ownership === 'joint' ||
-    Boolean(asset.household_manage_access)
+  // Misma regla que el resto de la app (C-5 / D-2): src/lib/authz/policy.ts.
+  const canManage = canMoveMoney(actorFromScope(input.currentUserId, scope), asset)
 
   if (!canManage) return { error: 'Esta cuenta no permite manejo por otros miembros del household' }
 

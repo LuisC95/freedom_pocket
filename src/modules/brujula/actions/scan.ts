@@ -12,6 +12,7 @@ import { createAdminClient } from '@/lib/supabase/server'
 import { getDevUserId } from '@/lib/dev-user'
 import { getHouseholdScope } from '@/lib/household'
 import { adjustLiquidityBalance, getLiquidityAccounts } from '@/lib/liquidity'
+import { guardAccountMovement, guardLiability, loadActor } from '@/lib/authz/guards'
 import { geminiVisionJson, type VisionImage } from '@/lib/ai/gemini'
 
 export interface BalanceCandidate {
@@ -256,6 +257,18 @@ export async function applyBalanceSnapshot(
   const scope = await getHouseholdScope(supabase, userId)
   const visibleUserIds = scope.householdId ? scope.memberUserIds : [userId]
 
+  // C-5: antes de escribir nada se verifica el permiso sobre CADA cuenta y
+  // deuda del lote. Si alguna no está permitida, no se aplica ninguna.
+  const actor = await loadActor(supabase, userId)
+  for (const update of updates) {
+    const g = update.kind === 'asset'
+      ? await guardAccountMovement(supabase, actor, update.id, { allowCash: true })
+      : await guardLiability(supabase, actor, update.id)
+    if (!g.ok) {
+      return { data: null, error: `${g.error}${update.detected_label ? ` — ${update.detected_label}` : ''}. No se aplicó ningún cambio.` }
+    }
+  }
+
   const result: BalanceApplyResult = { applied: 0, skipped: 0, errors: [] }
   const today = new Date().toISOString().slice(0, 10)
 
@@ -392,6 +405,7 @@ export async function applyBalanceSnapshot(
         updated_at: new Date().toISOString(),
       })
       .eq('id', liability.id)
+      .eq('user_id', userId)
 
     if (updateError) {
       await supabase.from('transactions').delete().eq('id', txRow.id)

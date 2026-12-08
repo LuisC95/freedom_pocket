@@ -147,7 +147,7 @@ export async function convertPatternToIdea(
     if (!pattern) return { ok: false, error: 'Patrón no encontrado' }
     if (pattern.idea_id) {
       // Ya tiene idea — devolver la existente
-      const { data: idea } = await supabase.from('ideas').select('*').eq('id', pattern.idea_id).single()
+      const { data: idea } = await supabase.from('ideas').select('*').eq('id', pattern.idea_id).eq('user_id', userId).single()
       if (idea) return { ok: true, data: mapIdea(idea) }
     }
 
@@ -170,6 +170,7 @@ export async function convertPatternToIdea(
       .from('observation_patterns')
       .update({ idea_id: idea.id })
       .eq('id', patternId)
+      .eq('user_id', userId)
 
     return { ok: true, data: mapIdea(idea) }
   } catch (e) {

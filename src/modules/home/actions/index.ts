@@ -7,8 +7,9 @@
 import { revalidatePath } from 'next/cache'
 import { createAdminClient } from '@/lib/supabase/server'
 import { getDevUserId } from '@/lib/dev-user'
-import { getHouseholdScope, getHouseholdVisibilityScope } from '@/lib/household'
+import { getHouseholdVisibilityScope } from '@/lib/household'
 import { getLiquidityAccounts } from '@/lib/liquidity'
+import { guardAccountMovement, guardLiability, guardTemplate, loadActor } from '@/lib/authz/guards'
 import { countsAsLiquidityExpense, getPricePerHour, redondear2, usdAmount, ventanaRodante } from '@/modules/dashboard/lib/metrics'
 import { diasHastaProximo, isTemplatePending } from '@/modules/dashboard/lib/recurrencia'
 import { approveRecurringTransaction, registerLiabilityPayment } from '@/modules/dashboard/actions'
@@ -507,14 +508,19 @@ export async function payDebtFromAccount(input: {
 
   const DEV_USER_ID = await getDevUserId()
   const supabase = createAdminClient()
-  const household = await getHouseholdScope(supabase, DEV_USER_ID)
+  // C-5: deuda del titular y cuenta con permiso de movimiento, antes de nada.
+  const actor = await loadActor(supabase, DEV_USER_ID)
+  const liabilityGuard = await guardLiability(supabase, actor, input.liability_id)
+  if (!liabilityGuard.ok) return { error: liabilityGuard.error }
+  const accountGuard = await guardAccountMovement(supabase, actor, input.liquidity_asset_id, { allowCash: false })
+  if (!accountGuard.ok) return { error: accountGuard.error }
 
   const { data: liability } = await supabase
     .from('liabilities')
     .select('*')
     .eq('id', input.liability_id)
     .eq('is_active', true)
-    .in('user_id', household.householdId ? household.memberUserIds : [DEV_USER_ID])
+    .eq('user_id', DEV_USER_ID)
     .maybeSingle()
 
   if (!liability) return { error: 'Deuda no encontrada' }
@@ -554,6 +560,7 @@ export async function payDebtFromAccount(input: {
       .from('liabilities')
       .update({ last_paid_cycle: new Date().toISOString().slice(0, 10) })
       .eq('id', input.liability_id)
+      .eq('user_id', DEV_USER_ID)
   }
 
   revalidatePath('/home')
@@ -581,14 +588,16 @@ export async function markDebtVerified(
 ): Promise<{ error: string | null; parcial?: boolean; restante?: number }> {
   const DEV_USER_ID = await getDevUserId()
   const supabase = createAdminClient()
-  const household = await getHouseholdScope(supabase, DEV_USER_ID)
+  // C-5: solo el titular confirma el débito de su deuda.
+  const liabilityGuard = await guardLiability(supabase, await loadActor(supabase, DEV_USER_ID), liabilityId)
+  if (!liabilityGuard.ok) return { error: liabilityGuard.error }
 
   const { data: liability } = await supabase
     .from('liabilities')
     .select('*')
     .eq('id', liabilityId)
     .eq('is_active', true)
-    .in('user_id', household.householdId ? household.memberUserIds : [DEV_USER_ID])
+    .eq('user_id', DEV_USER_ID)
     .maybeSingle()
 
   if (!liability) return { error: 'Deuda no encontrada' }
@@ -732,11 +741,15 @@ export async function linkTransactionToTemplate(
   if (!tx) return { error: 'Transacción no encontrada' }
   // Dos toques rápidos no pueden vincularla dos veces.
   if (tx.recurring_template_id) return { error: 'Esa transacción ya está vinculada a un gasto fijo' }
+  // C-5 (S10): la plantilla debe ser visible del hogar ANTES de escribir el vínculo.
+  const templateGuard = await guardTemplate(supabase, await loadActor(supabase, DEV_USER_ID), templateId)
+  if (!templateGuard.ok) return { error: templateGuard.error }
 
   const { error: txError } = await supabase
     .from('transactions')
     .update({ recurring_template_id: templateId })
     .eq('id', transactionId)
+    .in('user_id', scope.visibleExpenseUserIds)
   if (txError) return { error: txError.message }
 
   const { error: tplError } = await supabase

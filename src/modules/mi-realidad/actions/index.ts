@@ -4,6 +4,8 @@ import { createAdminClient } from '@/lib/supabase/server'
 import { getDevUserId } from '@/lib/dev-user'
 import { getHouseholdVisibilityScope } from '@/lib/household'
 import { adjustLiquidityBalance, ensureCashLiquidityAccount, getLiquidityAccounts } from '@/lib/liquidity'
+import { guardAccountMovement, guardOwnPeriod, loadActor, loadVisible, type DbLike } from '@/lib/authz/guards'
+import { canDeleteRecord, canEditSharedRecord, stripOwnershipFields, type Actor } from '@/lib/authz/policy'
 import type {
   Income,
   IncomeInsert,
@@ -283,20 +285,34 @@ export async function createIncome(
 ): Promise<{ data: Income | null; error: string | null }> {
   const DEV_USER_ID = await getDevUserId()
   const supabase = createAdminClient()
+  // C-5: periodo propio; dueño y hogar los fija el servidor.
+  const actor = await loadActor(supabase, DEV_USER_ID)
+  const periodGuard = await guardOwnPeriod(supabase, actor, data.period_id)
+  if (!periodGuard.ok) return { data: null, error: periodGuard.error }
 
   const { data: row, error } = await supabase
     .from('incomes')
     .insert({
-      ...data,
+      ...stripOwnershipFields(data),
+      period_id: data.period_id,
       user_id: DEV_USER_ID,
       contributed_by: DEV_USER_ID,
-      household_id: data.household_id ?? (await getHouseholdVisibilityScope(supabase, DEV_USER_ID)).householdId,
-    })
+      household_id: actor.householdId,
+    } as typeof data & { user_id: string; contributed_by: string })
     .select()
     .single()
 
   if (error) return { data: null, error: error.message }
   return { data: { ...row, amount: Number(row.amount) }, error: null }
+}
+
+/** C-5: verifica TODAS las cuentas que se van a tocar antes de escribir. */
+async function guardAccounts(db: DbLike, actor: Actor, assetIds: Iterable<string>): Promise<string | null> {
+  for (const assetId of new Set(assetIds)) {
+    const g = await guardAccountMovement(db, actor, assetId, { allowCash: true })
+    if (!g.ok) return g.error
+  }
+  return null
 }
 
 // ─── updateIncome ─────────────────────────────────────────────────────────────
@@ -308,7 +324,9 @@ export async function updateIncome(
   const supabase = createAdminClient()
   const scope = await getHouseholdVisibilityScope(supabase, DEV_USER_ID)
 
-  const { id, ...fields } = data
+  const { id, ...rawFields } = data
+  // C-5 / D-3: el hogar edita, pero nunca la titularidad, el hogar ni el periodo.
+  const fields = stripOwnershipFields(rawFields)
 
   const query = supabase
     .from('incomes')
@@ -342,6 +360,8 @@ export async function deleteIncome(id: string): Promise<{ error: string | null }
     .delete()
     .select('id')
     .eq('id', id)
+    // C-5 / D-3: solo el titular borra (aún no hay aprobación del titular).
+    .eq('user_id', DEV_USER_ID)
     .in('user_id', scope.visibleIncomeUserIds)
 
   const scopedQuery =
@@ -363,6 +383,9 @@ export async function upsertRealHours(
 ): Promise<{ data: RealHours | null; error: string | null }> {
   const DEV_USER_ID = await getDevUserId()
   const supabase = createAdminClient()
+  // C-5: solo en periodos propios.
+  const periodGuard = await guardOwnPeriod(supabase, await loadActor(supabase, DEV_USER_ID), data.period_id)
+  if (!periodGuard.ok) return { data: null, error: periodGuard.error }
 
   const { data: existing } = await supabase
     .from('real_hours')
@@ -400,17 +423,29 @@ export async function deleteIncomeEntry(id: string): Promise<{ error: string | n
   const supabase = createAdminClient()
   const scope = await getHouseholdVisibilityScope(supabase, DEV_USER_ID)
 
-  const { data: entry } = await supabase
-    .from('income_entries')
-    .select('id,user_id,amount,entry_type,liquidity_asset_id,batch_id')
-    .eq('id', id)
-    .maybeSingle()
+  // C-5 / D-3: solo el titular borra; las cuentas a revertir se verifican antes.
+  const actor = await loadActor(supabase, DEV_USER_ID)
+  const entry = await loadVisible(supabase, actor, 'income_entries', id,
+    'id,user_id,amount,entry_type,liquidity_asset_id,batch_id')
+  if (!entry) return { error: 'Registro no encontrado' }
+  if (!canDeleteRecord(actor, entry)) return { error: 'Solo el titular puede eliminar este registro' }
+  const touched: string[] = []
+  if (entry.batch_id) {
+    const { data: mv } = await supabase.from('liquidity_movements').select('asset_id')
+      .eq('related_income_entry_batch_id', entry.batch_id)
+    touched.push(...((mv ?? []) as { asset_id: string }[]).map(m => m.asset_id))
+  } else if (entry.liquidity_asset_id) {
+    touched.push(entry.liquidity_asset_id)
+  }
+  const accountError = await guardAccounts(supabase, actor, touched)
+  if (accountError) return { error: accountError }
 
   const { data, error } = await supabase
     .from('income_entries')
     .delete()
     .select('id')
     .eq('id', id)
+    .eq('user_id', DEV_USER_ID)
     .in('user_id', scope.visibleIncomeUserIds)
 
   if (error) return { error: error.message }
@@ -453,16 +488,33 @@ export async function deleteIncomeEntries(ids: string[]): Promise<{ error: strin
 
   const { data: entries } = await supabase
     .from('income_entries')
-    .select('id,amount,entry_type,liquidity_asset_id,batch_id')
+    .select('id,user_id,amount,entry_type,liquidity_asset_id,batch_id')
     .in('id', ids)
     .in('user_id', scope.visibleIncomeUserIds)
+
+  // C-5 / D-3: todos deben ser del titular y todas las cuentas a revertir
+  // deben permitir el movimiento. Si uno falla, no se borra ninguno.
+  const actor = await loadActor(supabase, DEV_USER_ID)
+  if ((entries ?? []).length !== new Set(ids).size) return { error: 'Registro no encontrado' }
+  if ((entries ?? []).some(e => !canDeleteRecord(actor, e))) {
+    return { error: 'Solo el titular puede eliminar estos registros. No se eliminó ninguno.' }
+  }
+  const batchIdsToCheck = Array.from(new Set((entries ?? []).map(e => e.batch_id).filter(Boolean)))
+  const touched: string[] = (entries ?? []).filter(e => !e.batch_id && e.liquidity_asset_id).map(e => e.liquidity_asset_id as string)
+  if (batchIdsToCheck.length > 0) {
+    const { data: mv } = await supabase.from('liquidity_movements').select('asset_id')
+      .in('related_income_entry_batch_id', batchIdsToCheck)
+    touched.push(...((mv ?? []) as { asset_id: string }[]).map(m => m.asset_id))
+  }
+  const accountError = await guardAccounts(supabase, actor, touched)
+  if (accountError) return { error: `${accountError}. No se eliminó ningún registro.` }
 
   const { data, error } = await supabase
     .from('income_entries')
     .delete()
     .select('id')
     .in('id', ids)
-    .in('user_id', scope.visibleIncomeUserIds)
+    .eq('user_id', DEV_USER_ID)
 
   if (error) return { error: error.message }
   if (!data?.length) return { error: 'No tienes permiso para eliminar estos registros' }
@@ -506,16 +558,27 @@ export async function updateIncomeEntry(
   const supabase = createAdminClient()
   const scope = await getHouseholdVisibilityScope(supabase, DEV_USER_ID)
 
-  const { data: previous } = await supabase
-    .from('income_entries')
-    .select('id,amount,entry_type,liquidity_asset_id')
-    .eq('id', id)
-    .maybeSingle()
+  // C-5 (S11): registro visible del hogar (D-3 permite editar); si mueve dinero,
+  // la cuenta debe permitir el movimiento. Solo campos permitidos.
+  const actor = await loadActor(supabase, DEV_USER_ID)
+  const previous = await loadVisible(supabase, actor, 'income_entries', id, 'id,user_id,amount,entry_type,liquidity_asset_id')
+  if (!previous || !canEditSharedRecord(actor, previous)) return { data: null, error: 'Registro no encontrado' }
+  if (previous.liquidity_asset_id) {
+    const accountError = await guardAccounts(supabase, actor, [previous.liquidity_asset_id])
+    if (accountError) return { data: null, error: accountError }
+  }
+  const safeFields = {
+    amount: fields.amount,
+    entry_date: fields.entry_date,
+    hours_worked: fields.hours_worked,
+    notes: fields.notes,
+  }
 
   const { data: row, error } = await supabase
     .from('income_entries')
-    .update(fields)
+    .update(safeFields)
     .eq('id', id)
+    .eq('user_id', previous.user_id as string)
     .in('user_id', scope.visibleIncomeUserIds)
     .select()
     .single()
@@ -527,7 +590,7 @@ export async function updateIncomeEntry(
     const delta = nextSigned - previousSigned
     if (delta !== 0) {
       const liquidityResult = await adjustLiquidityBalance(supabase, {
-        assetId: previous.liquidity_asset_id,
+        assetId: previous.liquidity_asset_id as string,
         currentUserId: DEV_USER_ID,
         delta,
         movementType: 'manual_adjustment',
@@ -550,6 +613,10 @@ export async function registerPayment(
   const scope = await getHouseholdVisibilityScope(supabase, DEV_USER_ID)
 
   if (!payload.liquidity_splits?.length) return { data: null, error: 'Selecciona al menos una cuenta de destino' }
+  if (payload.liquidity_splits.some(split => !(split.amount > 0))) return { data: null, error: 'Cada monto debe ser mayor a 0' }
+  // C-5: todas las cuentas de destino deben permitir el movimiento (D-2), antes de escribir.
+  const accountError = await guardAccounts(supabase, await loadActor(supabase, DEV_USER_ID), payload.liquidity_splits.map(split => split.asset_id))
+  if (accountError) return { data: null, error: accountError }
 
   // Validar que todos los income_ids sean visibles dentro del grupo familiar
   const incomeIds = [...new Set(payload.components.map(c => c.income_id))]

@@ -182,6 +182,7 @@ Responde SOLO en JSON con este formato exacto, sin markdown:
       .from('sprints')
       .update({ status: 'abandoned' })
       .eq('idea_id', ideaId)
+      .eq('user_id', userId)
       .eq('status', 'active')
 
     const { data: sprint, error } = await supabase
@@ -192,7 +193,7 @@ Responde SOLO en JSON con este formato exacto, sin markdown:
 
     if (error) return { ok: false, error: error.message }
 
-    await supabase.from('ideas').update({ status: 'en_sprint' }).eq('id', ideaId)
+    await supabase.from('ideas').update({ status: 'en_sprint' }).eq('id', ideaId).eq('user_id', userId)
 
     return { ok: true, data: mapSprint(sprint, []) }
   } catch (e) {
@@ -379,7 +380,7 @@ export async function completeSprint(
 
     if (error || !sprint) return { ok: false, error: 'Sprint no encontrado' }
 
-    await supabase.from('ideas').update({ status: 'sprint_completado' }).eq('id', sprint.idea_id)
+    await supabase.from('ideas').update({ status: 'sprint_completado' }).eq('id', sprint.idea_id).eq('user_id', userId)
 
     return { ok: true, data: mapSprint(sprint) }
   } catch (e) {
@@ -405,7 +406,7 @@ export async function abandonSprint(
 
     if (error || !sprint) return { ok: false, error: 'Sprint no encontrado' }
 
-    await supabase.from('ideas').update({ status: 'nueva' }).eq('id', sprint.idea_id)
+    await supabase.from('ideas').update({ status: 'nueva' }).eq('id', sprint.idea_id).eq('user_id', userId)
 
     return { ok: true, data: mapSprint(sprint) }
   } catch (e) {

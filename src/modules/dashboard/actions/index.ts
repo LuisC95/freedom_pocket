@@ -5,6 +5,8 @@ import { createAdminClient } from '@/lib/supabase/server'
 import { getDevUserId } from '@/lib/dev-user'
 import { getHouseholdScope, getHouseholdVisibilityScope } from '@/lib/household'
 import { adjustLiquidityBalance, getLiquidityAccounts } from '@/lib/liquidity'
+import { guardAccountMovement, guardCategory, guardLiability, guardMoneyRefs, guardOwnPeriod, guardTemplate, loadActor, loadVisible } from '@/lib/authz/guards'
+import { canDeleteRecord, canEditSharedRecord, stripOwnershipFields } from '@/lib/authz/policy'
 import type { ActionResult } from '@/types/actions'
 import { countsAsLiquidityExpense, getCompleteExpenseBucket, getPricePerHour, redondear2, usdAmount, ventanaRodante } from '../lib/metrics'
 import { getOrCreateLiabilityPaymentCategory } from '../lib/categories'
@@ -201,6 +203,12 @@ export async function updateDefaultPayment(
 
   if (settingsPayload.default_payment_source === 'credit_card' && !settingsPayload.default_liability_id) {
     return { ok: false, error: 'Selecciona una tarjeta de credito' }
+  }
+  if (settingsPayload.default_liability_id) {
+    // C-5: solo una tarjeta propia puede ser la forma de pago por defecto.
+    const actor = await loadActor(supabase, DEV_USER_ID)
+    const card = await guardLiability(supabase, actor, settingsPayload.default_liability_id, { creditCardOnly: true })
+    if (!card.ok) return { ok: false, error: card.error }
   }
 
   const { error } = await (supabase as any)
@@ -639,12 +647,15 @@ export async function getMonthlyHistory(months: number): Promise<MonthlySnapshot
 async function adjustLiabilityBalance(
   supabase: ReturnType<typeof createAdminClient>,
   liability_id: string,
-  delta: number
+  delta: number,
+  ownerId: string
 ) {
+  // C-5: solo ajusta deudas del titular indicado (los llamadores ya verificaron permiso).
   const { data: lib } = await supabase
     .from('liabilities')
     .select('current_balance, currency')
     .eq('id', liability_id)
+    .eq('user_id', ownerId)
     .single()
   if (!lib) return
   const newBalance = Math.max(0, redondear2(Number(lib.current_balance) + delta))
@@ -655,6 +666,7 @@ async function adjustLiabilityBalance(
       balance_in_usd: lib.currency === 'USD' ? newBalance : null,
     })
     .eq('id', liability_id)
+    .eq('user_id', ownerId)
 }
 
 // ─── createTransaction ────────────────────────────────────────────────────────
@@ -682,11 +694,26 @@ export async function createTransaction(
     return { data: null, error: 'Selecciona una cuenta o cash' }
   }
 
+  // C-5: todas las referencias del cliente se verifican ANTES de escribir.
+  const actor = await loadActor(supabase, DEV_USER_ID)
+  const refs = await guardMoneyRefs(supabase, actor, {
+    category_id: data.category_id,
+    period_id: data.period_id,
+    liability_id: paymentFields.liability_id,
+    payment_source: paymentFields.payment_source,
+    liquidity_asset_id: data.liquidity_asset_id,
+    recurring_template_id: (data as { recurring_template_id?: string | null }).recurring_template_id,
+  }, { requirePeriod: true })
+  if (!refs.ok) return { data: null, error: refs.error }
+  const requestedHousehold = (data as { household_id?: string | null }).household_id ?? null
+
   const { data: row, error } = await supabase
     .from('transactions')
     .insert({
-      ...data,
+      ...stripOwnershipFields(data),
       ...paymentFields,
+      period_id: data.period_id,
+      household_id: requestedHousehold && requestedHousehold === actor.householdId ? requestedHousehold : null,
       user_id: DEV_USER_ID,
       price_per_hour_snapshot: data.price_per_hour_snapshot ?? pricePerHour,
       status: data.status ?? 'confirmed',
@@ -730,7 +757,6 @@ export async function updateTransaction(
 ): Promise<{ data: Transaction | null; error: string | null }> {
   const DEV_USER_ID = await getDevUserId()
   const supabase = createAdminClient()
-  const scope = await getHouseholdVisibilityScope(supabase, DEV_USER_ID)
   const paymentFields: Partial<{ payment_source: PaymentSource; liability_id: string | null }> = data.payment_source
     ? normalizePaymentFields(data)
     : {}
@@ -742,17 +768,36 @@ export async function updateTransaction(
     return { data: null, error: 'Selecciona una cuenta o cash' }
   }
 
-  const { data: previous } = await supabase
-    .from('transactions')
-    .select('id, amount, type, payment_source, liability_id, liquidity_asset_id')
-    .eq('id', id)
-    .maybeSingle()
+  // C-5 (S4): la transacción previa debe ser visible y editable (D-3: el hogar
+  // edita registros compartidos, sin cambiar titularidad). Si toca dinero, el
+  // actor necesita permiso sobre la cuenta y la tarjeta, antes y después.
+  const actor = await loadActor(supabase, DEV_USER_ID)
+  const previous = await loadVisible(supabase, actor, 'transactions', id,
+    'id, user_id, amount, type, payment_source, liability_id, liquidity_asset_id')
+  if (!previous || !canEditSharedRecord(actor, previous)) return { data: null, error: 'Transacción no encontrada' }
+  if (previous.liability_id) {
+    const g = await guardLiability(supabase, actor, previous.liability_id, { allowInactive: true })
+    if (!g.ok) return { data: null, error: g.error }
+  }
+  if (previous.type === 'expense' && previous.payment_source === 'cash_debit' && previous.liquidity_asset_id) {
+    const g = await guardAccountMovement(supabase, actor, previous.liquidity_asset_id, { allowCash: true })
+    if (!g.ok) return { data: null, error: g.error }
+  }
+  const safeData = stripOwnershipFields(data)
+  const refs = await guardMoneyRefs(supabase, actor, {
+    category_id: safeData.category_id,
+    liability_id: paymentFields.liability_id,
+    payment_source: paymentFields.payment_source,
+    liquidity_asset_id: safeData.liquidity_asset_id,
+    recurring_template_id: safeData.recurring_template_id,
+  })
+  if (!refs.ok) return { data: null, error: refs.error }
 
   const { data: row, error } = await supabase
     .from('transactions')
-    .update({ ...data, ...paymentFields } as any)
+    .update({ ...safeData, ...paymentFields } as any)
     .eq('id', id)
-    .in('user_id', data.type === 'income' ? scope.visibleIncomeUserIds : scope.visibleExpenseUserIds)
+    .eq('user_id', previous.user_id as string)
     .select('*, transaction_categories(*)')
     .single()
 
@@ -761,12 +806,12 @@ export async function updateTransaction(
   if (previous?.type === 'expense') {
     if (previous.payment_source === 'cash_debit' && previous.liquidity_asset_id) {
       await adjustLiquidityBalance(supabase, {
-        assetId: previous.liquidity_asset_id,
+        assetId: previous.liquidity_asset_id as string,
         currentUserId: DEV_USER_ID,
         delta: Number(previous.amount),
         movementType: 'manual_adjustment',
         allowCash: true,
-        relatedTransactionId: previous.id,
+        relatedTransactionId: previous.id as string,
       })
     }
   }
@@ -815,6 +860,9 @@ export async function deleteTransaction(id: string): Promise<{ error: string | n
     visiblePeriodIds.includes(txn.period_id)
 
   if (!canDelete) return { error: 'No tienes permiso para eliminar esta transacción' }
+  // C-5 / D-3: borrar un registro ajeno exige aprobación del titular (aún no existe).
+  const actor = await loadActor(supabase, DEV_USER_ID)
+  if (!canDeleteRecord(actor, txn)) return { error: 'Solo el titular puede eliminar este registro' }
 
   const { data: paymentMovement } = await supabase
     .from('liquidity_movements')
@@ -847,7 +895,8 @@ export async function deleteTransaction(id: string): Promise<{ error: string | n
     await adjustLiabilityBalance(
       supabase,
       paymentMovement.related_liability_id,
-      Number(paymentMovement.amount)
+      Number(paymentMovement.amount),
+      DEV_USER_ID
     )
   }
 
@@ -880,13 +929,16 @@ export async function registerLiabilityPayment({
   const DEV_USER_ID = await getDevUserId()
   const supabase = createAdminClient()
 
-  const { data: liability } = await supabase
-    .from('liabilities')
-    .select('id, name, current_balance, currency')
-    .eq('id', liability_id)
-    .eq('is_active', true)
-    .maybeSingle()
-  if (!liability) return { error: 'Deuda no encontrada' }
+  // C-5 (S1): deuda del titular, cuenta con permiso de movimiento y periodo
+  // propio, todo verificado antes de la primera escritura.
+  const actor = await loadActor(supabase, DEV_USER_ID)
+  const liabilityGuard = await guardLiability(supabase, actor, liability_id)
+  if (!liabilityGuard.ok) return { error: liabilityGuard.error }
+  const accountGuard = await guardAccountMovement(supabase, actor, liquidity_asset_id, { allowCash: false })
+  if (!accountGuard.ok) return { error: accountGuard.error }
+  const periodGuard = await guardOwnPeriod(supabase, actor, period_id)
+  if (!periodGuard.ok) return { error: periodGuard.error }
+  const liability = liabilityGuard.row as unknown as { id: string; name: string; current_balance: number; currency: string | null }
   if (amount > Number(liability.current_balance)) return { error: 'El monto supera la deuda actual' }
 
   const category = await getOrCreateLiabilityPaymentCategory(supabase, DEV_USER_ID)
@@ -933,7 +985,7 @@ export async function registerLiabilityPayment({
     return { error: liquidityResult.error }
   }
 
-  await adjustLiabilityBalance(supabase, liability_id, -amount)
+  await adjustLiabilityBalance(supabase, liability_id, -amount, DEV_USER_ID)
   await recalculateBudgetAvgs(DEV_USER_ID)
   revalidarPantallas()
   return { error: null }
@@ -968,13 +1020,13 @@ export async function createLiabilityPaymentTemplate(input: {
 
   const DEV_USER_ID = await getDevUserId()
   const supabase = createAdminClient()
-  const { data: liability } = await supabase
-    .from('liabilities')
-    .select('name, currency')
-    .eq('id', input.liability_id)
-    .eq('is_active', true)
-    .maybeSingle()
-  if (!liability) return { data: null, error: 'Deuda no encontrada' }
+  // C-5 (S8): la deuda debe ser del titular y la cuenta debe permitir movimientos.
+  const actor = await loadActor(supabase, DEV_USER_ID)
+  const liabilityGuard = await guardLiability(supabase, actor, input.liability_id)
+  if (!liabilityGuard.ok) return { data: null, error: liabilityGuard.error }
+  const accountGuard = await guardAccountMovement(supabase, actor, input.liquidity_asset_id, { allowCash: false })
+  if (!accountGuard.ok) return { data: null, error: accountGuard.error }
+  const liability = liabilityGuard.row as unknown as { name: string; currency: string | null }
 
   const category = await getOrCreateLiabilityPaymentCategory(supabase, DEV_USER_ID)
   if (!category) return { data: null, error: 'No se pudo preparar la categoría de pago de deuda' }
@@ -1061,6 +1113,9 @@ export async function deleteCategory(
 
   if (count && count > 0) {
     if (!replacementCategoryId) return { error: null, hasLinkedTransactions: true }
+    // C-5: la categoría de reemplazo debe ser del sistema o del hogar.
+    const replacement = await guardCategory(supabase, await loadActor(supabase, DEV_USER_ID), replacementCategoryId)
+    if (!replacement.ok) return { error: replacement.error }
     // Reassign transactions to replacement
     const { error: reassignError } = await supabase
       .from('transactions')
@@ -1115,6 +1170,9 @@ export async function upsertBudget(
 ): Promise<{ error: string | null }> {
   const DEV_USER_ID = await getDevUserId()
   const supabase = createAdminClient()
+  // C-5: solo presupuestos sobre categorías del sistema o del hogar.
+  const categoryGuard = await guardCategory(supabase, await loadActor(supabase, DEV_USER_ID), category_id)
+  if (!categoryGuard.ok) return { error: categoryGuard.error }
 
   const { data: existing } = await supabase
     .from('budgets')
@@ -1260,13 +1318,27 @@ export async function approveRecurringTransaction(
   const DEV_USER_ID = await getDevUserId()
   const supabase = createAdminClient()
 
+  // C-5 (S7): la plantilla debe ser visible del hogar y el actor necesita
+  // permiso sobre la tarjeta/deuda y la cuenta que usa. Todo antes de escribir.
+  const actor = await loadActor(supabase, DEV_USER_ID)
+  const templateGuard = await guardTemplate(supabase, actor, template_id)
+  if (!templateGuard.ok) return { error: templateGuard.error }
+
   const [{ data: template }, { data: period }] = await Promise.all([
-    supabase.from('recurring_templates').select('*').eq('id', template_id).single(),
+    supabase.from('recurring_templates').select('*').eq('id', template_id).in('user_id', [...actor.memberIds]).single(),
     supabase.from('periods').select('id').eq('user_id', DEV_USER_ID).eq('is_active', true).single(),
   ])
 
   if (!template) return { error: 'Plantilla no encontrada' }
   if (!period) return { error: 'Sin período activo' }
+
+  const refsGuard = await guardMoneyRefs(supabase, actor, {
+    category_id: template.category_id,
+    liability_id: template.liability_id,
+    payment_source: template.payment_source === 'credit_card' ? 'credit_card' : undefined,
+    liquidity_asset_id: template.liquidity_asset_id,
+  })
+  if (!refsGuard.ok) return { error: refsGuard.error }
 
   // Un solo monto para TODO el flujo. Si el insert y los ajustes de saldo
   // usaran números distintos, la transacción y la cuenta dirían cosas distintas.
@@ -1278,6 +1350,15 @@ export async function approveRecurringTransaction(
     template.type === 'expense' &&
     (template.payment_source ?? 'cash_debit') === 'cash_debit' &&
     Boolean(template.liability_id)
+
+  // Validaciones que antes ocurrían DESPUÉS de insertar (dejaban un gasto huérfano).
+  if (isLiabilityPayment && ajustarSaldo && !template.liquidity_asset_id) {
+    return { error: 'Esta recurrencia no tiene cuenta bancaria configurada' }
+  }
+  if (!isLiabilityPayment && ajustarSaldo && template.type === 'expense'
+      && (template.payment_source ?? 'cash_debit') === 'cash_debit' && !template.liquidity_asset_id) {
+    return { error: 'Esta recurrencia no tiene cuenta o cash configurado' }
+  }
 
   const { data: txRow, error } = await supabase.from('transactions').insert({
     user_id: DEV_USER_ID,
@@ -1319,11 +1400,12 @@ export async function approveRecurringTransaction(
       await supabase.from('transactions').delete().eq('id', txRow.id)
       return { error: liquidityResult.error }
     }
-    await adjustLiabilityBalance(supabase, template.liability_id, -monto)
+    await adjustLiabilityBalance(supabase, template.liability_id, -monto, DEV_USER_ID)
     await supabase
       .from('recurring_templates')
       .update({ last_confirmed_at: new Date().toISOString() })
       .eq('id', template_id)
+      .in('user_id', [...actor.memberIds])
     await recalculateBudgetAvgs(DEV_USER_ID)
     revalidarPantallas()
     return { error: null }
@@ -1334,7 +1416,7 @@ export async function approveRecurringTransaction(
   // contrarrestarlo: es la única forma, porque el disparador no se puede saltear.
   if (!ajustarSaldo && template.type === 'expense'
       && (template.payment_source ?? 'cash_debit') === 'credit_card' && template.liability_id) {
-    await adjustLiabilityBalance(supabase, template.liability_id, -monto)
+    await adjustLiabilityBalance(supabase, template.liability_id, -monto, DEV_USER_ID)
   }
   if (ajustarSaldo && template.type === 'expense' && (template.payment_source ?? 'cash_debit') === 'cash_debit') {
     if (!template.liquidity_asset_id) return { error: 'Esta recurrencia no tiene cuenta o cash configurado' }
@@ -1347,13 +1429,18 @@ export async function approveRecurringTransaction(
       allowCash: true,
       notes: template.name,
     })
-    if (liquidityResult.error) return { error: liquidityResult.error }
+    if (liquidityResult.error) {
+      // Sin cambios parciales: si la cuenta rechaza el movimiento, se retira el gasto.
+      if (txRow?.id) await supabase.from('transactions').delete().eq('id', txRow.id).eq('user_id', DEV_USER_ID)
+      return { error: liquidityResult.error }
+    }
   }
 
   await supabase
     .from('recurring_templates')
     .update({ last_confirmed_at: new Date().toISOString() })
     .eq('id', template_id)
+    .in('user_id', [...actor.memberIds])
 
   await recalculateBudgetAvgs(DEV_USER_ID)
   revalidarPantallas()
@@ -1368,9 +1455,25 @@ export async function createRecurringTemplate(
   const DEV_USER_ID = await getDevUserId()
   const supabase = createAdminClient()
 
+  // C-5: categoría, deuda/tarjeta y cuenta verificadas; titularidad fijada por el servidor.
+  const actor = await loadActor(supabase, DEV_USER_ID)
+  const refs = await guardMoneyRefs(supabase, actor, {
+    category_id: data.category_id,
+    liability_id: data.liability_id,
+    payment_source: data.payment_source === 'credit_card' ? 'credit_card' : undefined,
+    liquidity_asset_id: data.liquidity_asset_id,
+  })
+  if (!refs.ok) return { data: null, error: refs.error }
+  const requestedHousehold = (data as { household_id?: string | null }).household_id ?? null
+
   const { data: row, error } = await supabase
     .from('recurring_templates')
-    .insert({ ...data, user_id: DEV_USER_ID, is_active: true })
+    .insert({
+      ...stripOwnershipFields(data),
+      household_id: requestedHousehold && requestedHousehold === actor.householdId ? requestedHousehold : null,
+      user_id: DEV_USER_ID,
+      is_active: true,
+    } as any)
     .select('*, transaction_categories(*)')
     .single()
 
@@ -1394,9 +1497,22 @@ export async function updateRecurringTemplate(
   const DEV_USER_ID = await getDevUserId()
   const supabase = createAdminClient()
 
+  // C-5: solo el titular la modifica; nuevas referencias verificadas.
+  const actor = await loadActor(supabase, DEV_USER_ID)
+  const owned = await guardTemplate(supabase, actor, id, 'owner')
+  if (!owned.ok) return { error: owned.error }
+  const safeData = stripOwnershipFields(data)
+  const refs = await guardMoneyRefs(supabase, actor, {
+    category_id: safeData.category_id,
+    liability_id: safeData.liability_id,
+    payment_source: safeData.payment_source === 'credit_card' ? 'credit_card' : undefined,
+    liquidity_asset_id: safeData.liquidity_asset_id,
+  })
+  if (!refs.ok) return { error: refs.error }
+
   const { error } = await supabase
     .from('recurring_templates')
-    .update({ ...data, updated_at: new Date().toISOString() })
+    .update({ ...safeData, updated_at: new Date().toISOString() } as any)
     .eq('id', id)
     .eq('user_id', DEV_USER_ID)
 
@@ -1416,6 +1532,8 @@ export async function deleteRecurringTemplate(id: string): Promise<{ error: stri
     .delete()
     .select('id')
     .eq('id', id)
+    // C-5 / D-3: solo el titular borra (antes: cualquier miembro del hogar).
+    .eq('user_id', DEV_USER_ID)
     .in('user_id', scope.visibleExpenseUserIds)
 
   if (error) return { error: error.message }
@@ -1452,6 +1570,16 @@ export async function transferBetweenLiquidityAccounts(input: {
 
   const DEV_USER_ID = await getDevUserId()
   const supabase = createAdminClient()
+
+  // C-5: los dos extremos se verifican antes de mover nada.
+  const actor = await loadActor(supabase, DEV_USER_ID)
+  const fromGuard = await guardAccountMovement(supabase, actor, input.fromAssetId, { allowCash: true })
+  if (!fromGuard.ok) return { error: fromGuard.error }
+  const toGuard = await guardAccountMovement(supabase, actor, input.toAssetId, { allowCash: true })
+  if (!toGuard.ok) return { error: toGuard.error }
+  if (redondear2(Number(fromGuard.row.current_value) - input.amount) < 0) {
+    return { error: `Saldo insuficiente en ${String(fromGuard.row.name ?? 'la cuenta')}` }
+  }
 
   // Descontar de origen
   const deductResult = await adjustLiquidityBalance(supabase, {

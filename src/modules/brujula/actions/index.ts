@@ -4,6 +4,8 @@ import { createAdminClient } from '@/lib/supabase/server'
 import { getDevUserId } from '@/lib/dev-user'
 import { getHouseholdScope, getHouseholdVisibilityScope } from '@/lib/household'
 import { adjustLiquidityBalance, getLiquidityAccounts } from '@/lib/liquidity'
+import { guardAccountMovement, guardAccountOwner, guardLiability, loadActor } from '@/lib/authz/guards'
+import { stripOwnershipFields } from '@/lib/authz/policy'
 import { getPricePerHour, usdAmount } from '@/modules/dashboard/lib/metrics'
 import { getOrCreateLiabilityPaymentCategory } from '@/modules/dashboard/lib/categories'
 import type {
@@ -354,9 +356,10 @@ export async function createAsset(data: AssetInsert): Promise<{ data: Asset | nu
   const { data: row, error } = await supabase
     .from('assets')
     .insert({
-      ...data,
+      // C-5: dueño y hogar los fija el servidor, nunca el cliente.
+      ...stripOwnershipFields(data),
       user_id: DEV_USER_ID,
-      household_id: data.household_id ?? household.householdId,
+      household_id: household.householdId,
       is_shared: household.householdId ? true : data.is_shared,
     })
     .select()
@@ -368,13 +371,16 @@ export async function createAsset(data: AssetInsert): Promise<{ data: Asset | nu
 export async function updateAsset(data: AssetUpdate): Promise<{ data: Asset | null; error: string | null }> {
   const DEV_USER_ID = await getDevUserId()
   const supabase = createAdminClient()
-  const household = await getHouseholdScope(supabase, DEV_USER_ID)
-  const { id, ...fields } = data
+  // C-5 / D-2: editar una cuenta o activo (datos, permisos, titularidad) es solo del dueño.
+  const { id, ...rawFields } = data
+  const owned = await guardAccountOwner(supabase, await loadActor(supabase, DEV_USER_ID), id)
+  if (!owned.ok) return { data: null, error: owned.error }
+  const fields = stripOwnershipFields(rawFields)
   const { data: row, error } = await supabase
     .from('assets')
     .update(fields)
     .eq('id', id)
-    .in('user_id', household.householdId ? household.memberUserIds : [DEV_USER_ID])
+    .eq('user_id', DEV_USER_ID)
     .select()
     .single()
   if (error) return { data: null, error: mapLiquiditySchemaError(error.message) }
@@ -384,8 +390,10 @@ export async function updateAsset(data: AssetUpdate): Promise<{ data: Asset | nu
 export async function deleteAsset(id: string): Promise<{ error: string | null }> {
   const DEV_USER_ID = await getDevUserId()
   const supabase = createAdminClient()
-  const household = await getHouseholdScope(supabase, DEV_USER_ID)
-  const { error } = await supabase.from('assets').delete().eq('id', id).in('user_id', household.householdId ? household.memberUserIds : [DEV_USER_ID])
+  // C-5 / D-3: solo el titular borra su cuenta o activo.
+  const owned = await guardAccountOwner(supabase, await loadActor(supabase, DEV_USER_ID), id)
+  if (!owned.ok) return { error: owned.error }
+  const { error } = await supabase.from('assets').delete().eq('id', id).eq('user_id', DEV_USER_ID)
   return { error: error?.message ?? null }
 }
 
@@ -398,9 +406,10 @@ export async function createLiability(data: LiabilityInsert): Promise<{ data: Li
   const { data: row, error } = await supabase
     .from('liabilities')
     .insert({
-      ...data,
+      // C-5: dueño y hogar los fija el servidor, nunca el cliente.
+      ...stripOwnershipFields(data),
       user_id: DEV_USER_ID,
-      household_id: data.household_id ?? household.householdId,
+      household_id: household.householdId,
       is_shared: household.householdId ? true : data.is_shared,
     })
     .select()
@@ -412,13 +421,16 @@ export async function createLiability(data: LiabilityInsert): Promise<{ data: Li
 export async function updateLiability(data: LiabilityUpdate): Promise<{ data: Liability | null; error: string | null }> {
   const DEV_USER_ID = await getDevUserId()
   const supabase = createAdminClient()
-  const household = await getHouseholdScope(supabase, DEV_USER_ID)
-  const { id, ...fields } = data
+  // C-5: deudas y tarjetas solo las edita su titular.
+  const { id, ...rawFields } = data
+  const owned = await guardLiability(supabase, await loadActor(supabase, DEV_USER_ID), id, { allowInactive: true })
+  if (!owned.ok) return { data: null, error: owned.error }
+  const fields = stripOwnershipFields(rawFields)
   const { data: row, error } = await supabase
     .from('liabilities')
     .update(fields)
     .eq('id', id)
-    .in('user_id', household.householdId ? household.memberUserIds : [DEV_USER_ID])
+    .eq('user_id', DEV_USER_ID)
     .select()
     .single()
   if (error) return { data: null, error: error.message }
@@ -428,8 +440,10 @@ export async function updateLiability(data: LiabilityUpdate): Promise<{ data: Li
 export async function deleteLiability(id: string): Promise<{ error: string | null }> {
   const DEV_USER_ID = await getDevUserId()
   const supabase = createAdminClient()
-  const household = await getHouseholdScope(supabase, DEV_USER_ID)
-  const { error } = await supabase.from('liabilities').delete().eq('id', id).in('user_id', household.householdId ? household.memberUserIds : [DEV_USER_ID])
+  // C-5 / D-3: solo el titular borra su deuda o tarjeta.
+  const owned = await guardLiability(supabase, await loadActor(supabase, DEV_USER_ID), id, { allowInactive: true })
+  if (!owned.ok) return { error: owned.error }
+  const { error } = await supabase.from('liabilities').delete().eq('id', id).eq('user_id', DEV_USER_ID)
   return { error: error?.message ?? null }
 }
 
@@ -444,16 +458,26 @@ export async function payOffCreditCard({
   if (totalAmount <= 0) return { data: null, error: 'El monto debe ser mayor a 0' }
   if (!splits.length) return { data: null, error: 'Selecciona al menos una cuenta bancaria' }
 
+  if (splits.some(split => !(split.amount > 0))) return { data: null, error: 'Cada monto debe ser mayor a 0' }
+  if (new Set(splits.map(split => split.asset_id)).size !== splits.length) {
+    return { data: null, error: 'Cada cuenta solo puede aparecer una vez' }
+  }
+
   const DEV_USER_ID = await getDevUserId()
   const supabase = createAdminClient()
-  const household = await getHouseholdScope(supabase, DEV_USER_ID)
-  const { data: lib } = await supabase
-    .from('liabilities')
-    .select('current_balance, currency, name')
-    .eq('id', liability_id)
-    .in('user_id', household.householdId ? household.memberUserIds : [DEV_USER_ID])
-    .single()
-  if (!lib) return { data: null, error: 'Deuda no encontrada' }
+  // C-5: la deuda es del titular y TODAS las cuentas permiten el movimiento y
+  // tienen saldo, verificado antes de escribir nada.
+  const actor = await loadActor(supabase, DEV_USER_ID)
+  const liabilityGuard = await guardLiability(supabase, actor, liability_id)
+  if (!liabilityGuard.ok) return { data: null, error: liabilityGuard.error }
+  for (const split of splits) {
+    const g = await guardAccountMovement(supabase, actor, split.asset_id, { allowCash: false })
+    if (!g.ok) return { data: null, error: g.error }
+    if (Number(g.row.current_value) - split.amount < -0.005) {
+      return { data: null, error: `Saldo insuficiente en ${String(g.row.name ?? 'la cuenta')}` }
+    }
+  }
+  const lib = liabilityGuard.row as unknown as { current_balance: number; currency: string | null; name: string }
   if (totalAmount > Number(lib.current_balance)) {
     return { data: null, error: 'El monto total supera la deuda actual' }
   }
@@ -827,7 +851,8 @@ export async function updateBusiness(data: BusinessUpdate): Promise<{ data: Busi
   const { id, ...fields } = data
   const { data: row, error } = await supabase
     .from('businesses')
-    .update(fields)
+    // C-5: no se puede cambiar el dueño ni el hogar de un registro.
+    .update(stripOwnershipFields(fields))
     .eq('id', id)
     .eq('user_id', DEV_USER_ID)
     .select()
@@ -863,7 +888,8 @@ export async function updateFreedomGoal(data: FreedomGoalUpdate): Promise<{ data
   const { id, ...fields } = data
   const { data: row, error } = await supabase
     .from('freedom_goals')
-    .update(fields)
+    // C-5: no se puede cambiar el dueño ni el hogar de un registro.
+    .update(stripOwnershipFields(fields))
     .eq('id', id)
     .eq('user_id', DEV_USER_ID)
     .select()

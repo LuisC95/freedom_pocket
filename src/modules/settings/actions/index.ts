@@ -99,16 +99,18 @@ export async function revokeInvitationCode(id: string): Promise<{ error: string 
 
   const supabase = createAdminClient()
 
+  // C-5: cada admin revoca solo los códigos que creó.
   const { data: code } = await supabase
     .from('invitation_codes')
     .select('used_by')
     .eq('id', id)
+    .eq('created_by', result)
     .single()
 
   if (!code) return { error: 'Código no encontrado' }
   if (code.used_by) return { error: 'No se puede eliminar un código ya utilizado' }
 
-  const { error } = await supabase.from('invitation_codes').delete().eq('id', id)
+  const { error } = await supabase.from('invitation_codes').delete().eq('id', id).eq('created_by', result).is('used_by', null)
   if (error) return { error: error.message }
 
   revalidatePath('/configuracion')
