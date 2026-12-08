@@ -4,6 +4,7 @@ import { Suspense, useState, useRef } from 'react'
 import { useSearchParams, useRouter } from 'next/navigation'
 import { validateDevPin } from './actions'
 import { safeInternalPath } from '@/lib/safe-redirect'
+import { MIN_PIN_DIGITS, MAX_PIN_DIGITS } from '@/lib/pin'
 
 const KEYS = [
   ['1', '2', '3'],
@@ -25,7 +26,7 @@ function DevLoginForm() {
     if (key === '⌫') {
       setPin(prev => prev.slice(0, -1))
       setError(false)
-    } else if (pin.length < 6) {
+    } else if (pin.length < MAX_PIN_DIGITS) {
       setPin(prev => prev + key)
       setError(false)
     }
@@ -33,7 +34,7 @@ function DevLoginForm() {
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
-    if (pin.length < 4) return
+    if (pin.length < MIN_PIN_DIGITS) return
     setLoading(true)
     setError(false)
 
@@ -53,12 +54,12 @@ function DevLoginForm() {
     }
   }
 
-  const pinDots = Array.from({ length: 6 }, (_, i) =>
+  const pinDots = Array.from({ length: Math.max(6, pin.length) }, (_, i) =>
     i < pin.length ? '●' : '○'
   )
 
   function handleInputChange(e: React.ChangeEvent<HTMLInputElement>) {
-    const val = e.target.value.replace(/\D/g, '').slice(0, 6)
+    const val = e.target.value.replace(/\D/g, '').slice(0, MAX_PIN_DIGITS)
     setPin(val)
     setError(false)
   }
@@ -71,7 +72,7 @@ function DevLoginForm() {
       </div>
 
       {/* Indicador PIN */}
-      <div className="flex gap-3 items-center justify-center">
+      <div className={`flex ${pin.length > 8 ? 'gap-1.5' : 'gap-3'} items-center justify-center`}>
         {pinDots.map((dot, i) => (
           <span
             key={i}
@@ -130,7 +131,7 @@ function DevLoginForm() {
       {/* Botón entrar */}
       <button
         type="submit"
-        disabled={loading || pin.length < 4}
+        disabled={loading || pin.length < MIN_PIN_DIGITS}
         className="w-full max-w-[260px] bg-[var(--fc-warn)] text-[var(--fc-warn-ink)] font-semibold rounded-xl py-3.5 text-[15px] hover:bg-[var(--fc-warn)] active:bg-[var(--fc-warn)] transition-all disabled:opacity-30 disabled:cursor-not-allowed"
       >
         {loading ? 'Verificando...' : 'Entrar'}
