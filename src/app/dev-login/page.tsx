@@ -3,6 +3,7 @@
 import { Suspense, useState, useRef } from 'react'
 import { useSearchParams, useRouter } from 'next/navigation'
 import { validateDevPin } from './actions'
+import { safeInternalPath } from '@/lib/safe-redirect'
 
 const KEYS = [
   ['1', '2', '3'],
@@ -18,7 +19,7 @@ function DevLoginForm() {
   const [loading, setLoading] = useState(false)
   const inputRef = useRef<HTMLInputElement>(null)
   const searchParams = useSearchParams()
-  const from = searchParams.get('from') || '/dashboard'
+  const from = safeInternalPath(searchParams.get('from'))
 
   function handleKey(key: string) {
     if (key === '⌫') {
@@ -43,7 +44,7 @@ function DevLoginForm() {
         setPin('')
         setLoading(false)
       } else {
-        router.push(result.redirectTo)
+        router.push(safeInternalPath(result.redirectTo))
       }
     } catch {
       setError(true)

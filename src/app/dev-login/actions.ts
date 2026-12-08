@@ -2,8 +2,9 @@
 
 import { cookies } from 'next/headers'
 import { PIN_TO_USER } from '@/lib/dev-auth'
+import { safeInternalPath } from '@/lib/safe-redirect'
 
-export async function validateDevPin(pin: string, from: string) {
+export async function validateDevPin(pin: string, from: unknown) {
   const userId = PIN_TO_USER[pin]
 
   if (!userId) {
@@ -19,5 +20,6 @@ export async function validateDevPin(pin: string, from: string) {
     maxAge: 60 * 60 * 24 * 30,
   })
 
-  return { error: false as const, redirectTo: from || '/home' }
+  // Solo destinos internos: un enlace preparado no puede sacar al usuario de la app.
+  return { error: false as const, redirectTo: safeInternalPath(from) }
 }
