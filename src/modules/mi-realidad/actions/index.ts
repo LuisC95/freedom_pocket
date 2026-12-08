@@ -1,5 +1,7 @@
 'use server'
 
+import { incomeEntryUpdateSchema, registerPaymentSchema } from '@/lib/validations/finance'
+import { incomeCreateSchema, incomeUpdateSchema, parseInput, realHoursSchema } from '@/lib/validations/finance'
 import { createAdminClient } from '@/lib/supabase/server'
 import { getDevUserId } from '@/lib/dev-user'
 import { getHouseholdVisibilityScope } from '@/lib/household'
@@ -283,6 +285,10 @@ export async function getMiRealidadData(): Promise<MiRealidadData> {
 export async function createIncome(
   data: IncomeInsert
 ): Promise<{ data: Income | null; error: string | null }> {
+  // C-6: solo los campos de la lista blanca; el resto se rechaza sin escribir.
+  const parsedInput = parseInput(incomeCreateSchema, data)
+  if (!parsedInput.ok) return { data: null, error: parsedInput.error }
+  data = parsedInput.data as unknown as typeof data
   const DEV_USER_ID = await getDevUserId()
   const supabase = createAdminClient()
   // C-5: periodo propio; dueño y hogar los fija el servidor.
@@ -320,6 +326,10 @@ async function guardAccounts(db: DbLike, actor: Actor, assetIds: Iterable<string
 export async function updateIncome(
   data: IncomeUpdate
 ): Promise<{ data: Income | null; error: string | null }> {
+  // C-6: solo los campos de la lista blanca; el resto se rechaza sin escribir.
+  const parsedInput = parseInput(incomeUpdateSchema, data)
+  if (!parsedInput.ok) return { data: null, error: parsedInput.error }
+  data = parsedInput.data as unknown as typeof data
   const DEV_USER_ID = await getDevUserId()
   const supabase = createAdminClient()
   const scope = await getHouseholdVisibilityScope(supabase, DEV_USER_ID)
@@ -381,6 +391,10 @@ export async function deleteIncome(id: string): Promise<{ error: string | null }
 export async function upsertRealHours(
   data: RealHoursUpsert
 ): Promise<{ data: RealHours | null; error: string | null }> {
+  // C-6: solo los campos de la lista blanca; el resto se rechaza sin escribir.
+  const parsedInput = parseInput(realHoursSchema, data)
+  if (!parsedInput.ok) return { data: null, error: parsedInput.error }
+  data = parsedInput.data as unknown as typeof data
   const DEV_USER_ID = await getDevUserId()
   const supabase = createAdminClient()
   // C-5: solo en periodos propios.
@@ -554,6 +568,10 @@ export async function updateIncomeEntry(
   id: string,
   fields: { amount: number; entry_date: string; hours_worked: number | null; notes: string | null }
 ): Promise<{ data: IncomeEntry | null; error: string | null }> {
+  // C-6: solo los campos de la lista blanca; el resto se rechaza sin escribir.
+  const parsedInput = parseInput(incomeEntryUpdateSchema, fields)
+  if (!parsedInput.ok) return { data: null, error: parsedInput.error }
+  fields = parsedInput.data as unknown as typeof fields
   const DEV_USER_ID = await getDevUserId()
   const supabase = createAdminClient()
   const scope = await getHouseholdVisibilityScope(supabase, DEV_USER_ID)
@@ -608,6 +626,10 @@ export async function updateIncomeEntry(
 export async function registerPayment(
   payload: RegisterPaymentPayload
 ): Promise<{ data: IncomeEntry[] | null; error: string | null }> {
+  // C-6: solo los campos de la lista blanca; el resto se rechaza sin escribir.
+  const parsedInput = parseInput(registerPaymentSchema, payload)
+  if (!parsedInput.ok) return { data: null, error: parsedInput.error }
+  payload = parsedInput.data as unknown as typeof payload
   const DEV_USER_ID = await getDevUserId()
   const supabase = createAdminClient()
   const scope = await getHouseholdVisibilityScope(supabase, DEV_USER_ID)

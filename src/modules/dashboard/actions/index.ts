@@ -1,5 +1,6 @@
 'use server'
 
+import { categoryCreateSchema, parseInput, templateCreateSchema, templateUpdateSchema, transactionCreateSchema, transactionUpdateSchema } from '@/lib/validations/finance'
 import { revalidatePath } from 'next/cache'
 import { createAdminClient } from '@/lib/supabase/server'
 import { getDevUserId } from '@/lib/dev-user'
@@ -674,6 +675,10 @@ async function adjustLiabilityBalance(
 export async function createTransaction(
   data: TransactionInsert
 ): Promise<{ data: Transaction | null; error: string | null }> {
+  // C-6: solo los campos de la lista blanca; el resto se rechaza sin escribir.
+  const parsedInput = parseInput(transactionCreateSchema, data, ['household_id'])
+  if (!parsedInput.ok) return { data: null, error: parsedInput.error }
+  data = parsedInput.data as unknown as typeof data
   const DEV_USER_ID = await getDevUserId()
   const supabase = createAdminClient()
 
@@ -755,6 +760,10 @@ export async function updateTransaction(
   id: string,
   data: Partial<Omit<TransactionInsert, 'period_id'>>
 ): Promise<{ data: Transaction | null; error: string | null }> {
+  // C-6: solo los campos de la lista blanca; el resto se rechaza sin escribir.
+  const parsedInput = parseInput(transactionUpdateSchema, data)
+  if (!parsedInput.ok) return { data: null, error: parsedInput.error }
+  data = parsedInput.data as unknown as typeof data
   const DEV_USER_ID = await getDevUserId()
   const supabase = createAdminClient()
   const paymentFields: Partial<{ payment_source: PaymentSource; liability_id: string | null }> = data.payment_source
@@ -1082,6 +1091,10 @@ export async function createCategory(data: {
   color?: string | null
   icon?: string | null
 }): Promise<{ data: TransactionCategory | null; error: string | null }> {
+  // C-6: solo los campos de la lista blanca; el resto se rechaza sin escribir.
+  const parsedInput = parseInput(categoryCreateSchema, data)
+  if (!parsedInput.ok) return { data: null, error: parsedInput.error }
+  data = parsedInput.data as unknown as typeof data
   const DEV_USER_ID = await getDevUserId()
   const supabase = createAdminClient()
 
@@ -1452,6 +1465,10 @@ export async function approveRecurringTransaction(
 export async function createRecurringTemplate(
   data: RecurringTemplateInsert
 ): Promise<{ data: RecurringTemplate | null; error: string | null }> {
+  // C-6: solo los campos de la lista blanca; el resto se rechaza sin escribir.
+  const parsedInput = parseInput(templateCreateSchema, data, ['household_id'])
+  if (!parsedInput.ok) return { data: null, error: parsedInput.error }
+  data = parsedInput.data as unknown as typeof data
   const DEV_USER_ID = await getDevUserId()
   const supabase = createAdminClient()
 
@@ -1494,6 +1511,10 @@ export async function updateRecurringTemplate(
   id: string,
   data: Partial<RecurringTemplateInsert>
 ): Promise<{ error: string | null }> {
+  // C-6: solo los campos de la lista blanca; el resto se rechaza sin escribir.
+  const parsedInput = parseInput(templateUpdateSchema, data)
+  if (!parsedInput.ok) return { error: parsedInput.error }
+  data = parsedInput.data as unknown as typeof data
   const DEV_USER_ID = await getDevUserId()
   const supabase = createAdminClient()
 

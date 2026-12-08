@@ -1,5 +1,6 @@
 'use server'
 
+import { assetCreateSchema, assetUpdateSchema, businessCreateSchema, businessUpdateSchema, goalCreateSchema, goalUpdateSchema, liabilityCreateSchema, liabilityUpdateSchema, parseInput } from '@/lib/validations/finance'
 import { createAdminClient } from '@/lib/supabase/server'
 import { getDevUserId } from '@/lib/dev-user'
 import { getHouseholdScope, getHouseholdVisibilityScope } from '@/lib/household'
@@ -350,6 +351,10 @@ function mapLiquiditySchemaError(message: string): string {
 }
 
 export async function createAsset(data: AssetInsert): Promise<{ data: Asset | null; error: string | null }> {
+  // C-6: solo los campos de la lista blanca; el resto se rechaza sin escribir.
+  const parsedInput = parseInput(assetCreateSchema, data)
+  if (!parsedInput.ok) return { data: null, error: parsedInput.error }
+  data = parsedInput.data as unknown as typeof data
   const DEV_USER_ID = await getDevUserId()
   const supabase = createAdminClient()
   const household = await getHouseholdScope(supabase, DEV_USER_ID)
@@ -369,6 +374,10 @@ export async function createAsset(data: AssetInsert): Promise<{ data: Asset | nu
 }
 
 export async function updateAsset(data: AssetUpdate): Promise<{ data: Asset | null; error: string | null }> {
+  // C-6: solo los campos de la lista blanca; el resto se rechaza sin escribir.
+  const parsedInput = parseInput(assetUpdateSchema, data)
+  if (!parsedInput.ok) return { data: null, error: parsedInput.error }
+  data = parsedInput.data as unknown as typeof data
   const DEV_USER_ID = await getDevUserId()
   const supabase = createAdminClient()
   // C-5 / D-2: editar una cuenta o activo (datos, permisos, titularidad) es solo del dueño.
@@ -400,9 +409,18 @@ export async function deleteAsset(id: string): Promise<{ error: string | null }>
 // ─── Liabilities CRUD ─────────────────────────────────────────────────────────
 
 export async function createLiability(data: LiabilityInsert): Promise<{ data: Liability | null; error: string | null }> {
+  // C-6: solo los campos de la lista blanca; el resto se rechaza sin escribir.
+  const parsedInput = parseInput(liabilityCreateSchema, data)
+  if (!parsedInput.ok) return { data: null, error: parsedInput.error }
+  data = parsedInput.data as unknown as typeof data
   const DEV_USER_ID = await getDevUserId()
   const supabase = createAdminClient()
   const household = await getHouseholdScope(supabase, DEV_USER_ID)
+  // C-6: la cuenta de débito automático debe permitir el movimiento (D-2).
+  if (data.auto_debit_asset_id) {
+    const debit = await guardAccountMovement(supabase, await loadActor(supabase, DEV_USER_ID), data.auto_debit_asset_id, { allowCash: false })
+    if (!debit.ok) return { data: null, error: debit.error }
+  }
   const { data: row, error } = await supabase
     .from('liabilities')
     .insert({
@@ -419,12 +437,22 @@ export async function createLiability(data: LiabilityInsert): Promise<{ data: Li
 }
 
 export async function updateLiability(data: LiabilityUpdate): Promise<{ data: Liability | null; error: string | null }> {
+  // C-6: solo los campos de la lista blanca; el resto se rechaza sin escribir.
+  const parsedInput = parseInput(liabilityUpdateSchema, data)
+  if (!parsedInput.ok) return { data: null, error: parsedInput.error }
+  data = parsedInput.data as unknown as typeof data
   const DEV_USER_ID = await getDevUserId()
   const supabase = createAdminClient()
   // C-5: deudas y tarjetas solo las edita su titular.
   const { id, ...rawFields } = data
-  const owned = await guardLiability(supabase, await loadActor(supabase, DEV_USER_ID), id, { allowInactive: true })
+  const actor = await loadActor(supabase, DEV_USER_ID)
+  const owned = await guardLiability(supabase, actor, id, { allowInactive: true })
   if (!owned.ok) return { data: null, error: owned.error }
+  // C-6: la cuenta de débito automático debe permitir el movimiento (D-2).
+  if (rawFields.auto_debit_asset_id) {
+    const debit = await guardAccountMovement(supabase, actor, rawFields.auto_debit_asset_id, { allowCash: false })
+    if (!debit.ok) return { data: null, error: debit.error }
+  }
   const fields = stripOwnershipFields(rawFields)
   const { data: row, error } = await supabase
     .from('liabilities')
@@ -834,6 +862,10 @@ export async function getLiabilityPaymentHistory(
 // ─── Businesses CRUD ──────────────────────────────────────────────────────────
 
 export async function createBusiness(data: BusinessInsert): Promise<{ data: Business | null; error: string | null }> {
+  // C-6: solo los campos de la lista blanca; el resto se rechaza sin escribir.
+  const parsedInput = parseInput(businessCreateSchema, data)
+  if (!parsedInput.ok) return { data: null, error: parsedInput.error }
+  data = parsedInput.data as unknown as typeof data
   const DEV_USER_ID = await getDevUserId()
   const supabase = createAdminClient()
   const { data: row, error } = await supabase
@@ -846,6 +878,10 @@ export async function createBusiness(data: BusinessInsert): Promise<{ data: Busi
 }
 
 export async function updateBusiness(data: BusinessUpdate): Promise<{ data: Business | null; error: string | null }> {
+  // C-6: solo los campos de la lista blanca; el resto se rechaza sin escribir.
+  const parsedInput = parseInput(businessUpdateSchema, data)
+  if (!parsedInput.ok) return { data: null, error: parsedInput.error }
+  data = parsedInput.data as unknown as typeof data
   const DEV_USER_ID = await getDevUserId()
   const supabase = createAdminClient()
   const { id, ...fields } = data
@@ -871,6 +907,10 @@ export async function deleteBusiness(id: string): Promise<{ error: string | null
 // ─── Freedom Goals CRUD ───────────────────────────────────────────────────────
 
 export async function createFreedomGoal(data: FreedomGoalInsert): Promise<{ data: FreedomGoal | null; error: string | null }> {
+  // C-6: solo los campos de la lista blanca; el resto se rechaza sin escribir.
+  const parsedInput = parseInput(goalCreateSchema, data)
+  if (!parsedInput.ok) return { data: null, error: parsedInput.error }
+  data = parsedInput.data as unknown as typeof data
   const DEV_USER_ID = await getDevUserId()
   const supabase = createAdminClient()
   const { data: row, error } = await supabase
@@ -883,6 +923,10 @@ export async function createFreedomGoal(data: FreedomGoalInsert): Promise<{ data
 }
 
 export async function updateFreedomGoal(data: FreedomGoalUpdate): Promise<{ data: FreedomGoal | null; error: string | null }> {
+  // C-6: solo los campos de la lista blanca; el resto se rechaza sin escribir.
+  const parsedInput = parseInput(goalUpdateSchema, data)
+  if (!parsedInput.ok) return { data: null, error: parsedInput.error }
+  data = parsedInput.data as unknown as typeof data
   const DEV_USER_ID = await getDevUserId()
   const supabase = createAdminClient()
   const { id, ...fields } = data
