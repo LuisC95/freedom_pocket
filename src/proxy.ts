@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server'
 import type { NextRequest } from 'next/server'
 import { createServerClient } from '@supabase/ssr'
 import { VALID_USER_IDS } from '@/lib/dev-auth'
+import { getSessionSecret, verifySession } from '@/lib/session-token'
 
 const PUBLIC_PATHS = ['/login', '/register', '/forgot-password', '/reset-password', '/dev-login']
 
@@ -18,8 +19,10 @@ export async function proxy(request: NextRequest) {
 
   // Dev PIN mode — fast cookie check, no DB round-trip
   if (VALID_USER_IDS.size > 0) {
+    // C-3: solo vale una sesión firmada por el servidor, vigente y de un perfil configurado.
     const devCookie = request.cookies.get('dev_access')
-    if (devCookie?.value && VALID_USER_IDS.has(devCookie.value)) return NextResponse.next()
+    const userId = await verifySession(devCookie?.value, getSessionSecret())
+    if (userId && VALID_USER_IDS.has(userId)) return NextResponse.next()
     const loginUrl = new URL('/dev-login', request.url)
     loginUrl.searchParams.set('from', pathname)
     return NextResponse.redirect(loginUrl)
